@@ -9,3 +9,6 @@ data/audio/
 data/cache/
 runs/
 agents/
+data/derived/*/
+.pytest_cache/
+.ruff_cache/

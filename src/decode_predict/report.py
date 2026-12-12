@@ -1,0 +1,213 @@
+"""Local M6 artifacts. The CLI accepts only the repository's synthetic fixtures."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from matplotlib.figure import Figure
+
+from .content import ContentTwin
+from .score import METRICS, scoreboard
+from .tabular import TabularTwin
+
+
+def charts(rows, calibration, output):
+    table = pd.DataFrame(rows).set_index(["group", "twin"])
+    names = table.loc["all"].index
+    for file, groups, keys in [
+        ("twins", ["all", "all"], METRICS),
+        ("coverage", ["covered", "uncovered"], ["accuracy"] * 2),
+    ]:
+        fig = Figure(figsize=(10, 4), layout="constrained")
+        for ax, group, key in zip(fig.subplots(1, 2), groups, keys, strict=True):
+            data = table.loc[group]
+            ax.set_title(
+                f"{group.title()} · {key.replace('_', ' ')}  (n={data.n.iloc[0]})"
+            )
+            ax.set_xlim(0, 1.04)
+            if data.n.iloc[0]:
+                ax.barh(
+                    names,
+                    data[key],
+                    color="#288780" if group != "uncovered" else "#cf763f",
+                )
+                for name, ci in data[key + "_ci"].items():
+                    ax.plot(ci, [name, name], "|-", color="#152944", clip_on=False)
+            else:
+                ax.text(0.5, 0.5, "No questions", ha="center")
+        fig.savefig(output / f"{file}.png", dpi=150)
+    topics = [g for g in table.index.unique(0) if g.startswith("topic/")]
+    fig = Figure(figsize=(11, max(4, len(topics) * 0.4)), layout="constrained")
+    for ax, key in zip(fig.subplots(1, 2), METRICS, strict=True):
+        values = np.array([table.loc[t, key].values for t in topics])
+        ax.imshow(values, vmin=0, vmax=1, cmap="Blues", aspect="auto")
+        ax.set_xticks(range(len(names)), names, rotation=35, ha="right")
+        ax.set_yticks(range(len(topics)), [t[6:] for t in topics])
+        ax.set_title(key.replace("_", " ").title())
+        for (y, x), v in np.ndenumerate(values):
+            ax.text(
+                x,
+                y,
+                f"{v:.2f}",
+                ha="center",
+                va="center",
+                color="white" if v > 0.55 else "#142840",
+            )
+    fig.savefig(output / "topics.png", dpi=150)
+
+    fig = Figure(figsize=(6, 4), layout="constrained")
+    ax = fig.subplots()
+    ax.plot([0, 1], [0, 1], "--", color="#9faebb")
+    for confidence, group in calibration.groupby("confidence"):
+        rate = group.correct.mean()
+        ax.scatter(confidence, rate, s=80, color="#288780")
+        ax.annotate(
+            f"n={len(group)}",
+            (confidence, rate),
+            xytext=(6, 4),
+            textcoords="offset points",
+        )
+    ax.set(
+        title="Content · before abstention",
+        xlabel="Training estimate of correctness",
+        ylabel="Observed accuracy",
+        xlim=(-0.05, 1.05),
+        ylim=(-0.05, 1.08),
+    )
+    fig.savefig(output / "calibration.png", dpi=150)
+
+
+def demo(output: Path):
+    root = Path("data/fixtures")
+    train = pd.read_parquet(root / "t1.parquet")
+    t4 = pd.read_parquet(root / "t4.parquet")
+    q = pd.read_parquet(root / "questions.parquet")
+    # Exercise all score groups without changing the shared four-row fixture.
+    rng = np.random.default_rng(0)
+    q = pd.concat(
+        [q]
+        + [
+            q.assign(
+                question_id=q.question_id + f"-{month}",
+                date=f"2021-{month:02d}-01",
+                gold_stance=rng.integers(-2, 3, size=len(q)),
+            )
+            for month in range(2, 11)
+        ],
+        ignore_index=True,
+    )
+    # Fixed guesses independent of the evaluation labels, for exercising the splits.
+    probe = {"books": 2, "music": 0, "games": 1, "gardening": -1}
+    q["leaked"] = q.topic.map(probe) == q.gold_stance
+    inputs = q[["topic", "date", "question_id"]]
+    model = ContentTwin()
+    model.fit(t4.merge(train[["source_id", "stance"]], validate="one_to_one"))
+    links = model.link(inputs)
+    predictions = {model.name: links.prediction.tolist()}
+    for name in ("last-stance", "majority", "tree", "random-forest"):
+        twin = TabularTwin(name)
+        twin.fit(train)
+        predictions[name] = twin.predict(inputs)
+    rows = scoreboard(q, predictions)
+
+    # Laplace smoothing keeps empty train bins at 0.5.
+    def bucket(values):
+        return np.minimum(9, np.floor(values.clip(0, 1).astype(float) * 10))
+
+    history = model.history
+    counts = history.groupby(bucket(history.cosine)).correct.agg(["sum", "size"])
+    rate = (counts["sum"] + 1) / (counts["size"] + 2)
+    links["confidence"] = bucket(links.cosine).map(rate).fillna(0.5)
+    links["correct"] = links.nearest_source_id.map(model.answers) == q.gold_stance
+    output.mkdir(parents=True, exist_ok=True)
+    links.assign(question_id=q.question_id).to_csv(output / "links.csv", index=False)
+    pd.DataFrame(predictions).join(q).to_csv(output / "predictions.csv", index=False)
+    charts(rows, links, output)
+    (output / "scorecard.json").write_text(
+        json.dumps(
+            {
+                "synthetic": True,
+                "threshold": model.threshold,
+                "seed": 0,
+                "draws": 1000,
+                "rows": rows,
+            },
+            indent=2,
+            allow_nan=False,
+        )
+        + "\n"
+    )
+
+    def display(r, k):
+        if not r["n"]:
+            return "—"
+        lo, hi = r[k + "_ci"]
+        return f"{r[k]:.2f} [{lo:.2f}, {hi:.2f}]"
+
+    lines = [
+        "| Group | Twin | N | Abstained | Accuracy [95% CI] | Macro-F1 [95% CI] |",
+        "|---|---|---:|---:|---:|---:|",
+    ]
+    for r in rows:
+        lines.append(
+            f"| {r['group']} | {r['twin']} | {r['n']} | {r['abstentions']} | {display(r, 'accuracy')} | {display(r, 'macro_f1')} |"
+        )
+    (output / "scorecard.md").write_text(
+        "# Synthetic scorecard\n\n" + "\n".join(lines) + "\n"
+    )
+    (output / "README.md").write_text(f"""# Synthetic stance prediction · M6
+
+**Pipeline test only.** {len(q)} invented questions cannot establish model quality.
+Reproduce from the repository root with `uv run --locked dp fixtures --seed 0`
+and `uv run --locked dp report`. The first run needs the pinned public BGE assets.
+
+![Accuracy and macro-F1 with 95% intervals](twins.png)
+
+## How the inputs become predictions
+
+1. **Ingest.** The fixture replaces dated public interviews with {len(train)} invented answers.
+   A real run keeps attributed turns local and records source dates in the manifest.
+2. **Freeze.** All fixture answers precede the questions. Real runs freeze the oldest
+   80% of episodes for training and publish the split hash before extraction.
+3. **Transform.** Synthetic T1 provides topic, stance (−2 to +2), hedge and evidence.
+   T2 summarizes topic history. T3 contains two axis placements. T4 holds canonical
+   questions. Real extraction masks names and validates exact quote spans.
+   Real evaluation waits for Umang's approval of at least 45 of 50 checked records.
+4. **Build questions and fit.** Coverage means a topic occurs in training. The demo
+   retains the four original questions and appends nine monthly rounds with
+   uniformly sampled stances (NumPy seed 0) to exercise the graphs. It
+   uses “What about [topic]?” and fixed mock probe guesses (books +2, music 0,
+   games +1, gardening −1). A match with gold marks a leak for this diagnostic only.
+   No gold or probe flags enter the twins. Last stance abstains on new topics.
+   Majority uses the training mode. A depth-3 tree and seeded forest learn from
+   prior-only T2 features. Content recomputes BGE-small-en-v1.5 CLS vectors and
+   searches all training answers by exact cosine. Ties use the first row.
+   On {len(history)} strictly earlier-date training links, the cutoff **{model.threshold:.7f}**
+   maximized macro-F1, then accuracy, then cutoff (cosines rounded to seven decimals).
+   Lower scores abstain. Inspect [links](links.csv) and [outputs](predictions.csv).
+5. **Hybrid comparison.** M5 quote and axis features, dynamic inference and LLM
+   comparisons are outside this fixture run. No real subject or probe was scored.
+6. **Score.** Abstentions count as misses and as false negatives for the true class.
+   Macro-F1 averages over stances present in gold or predictions in each sample.
+   Both metrics use 1,000 paired question resamples within each group (seed 0),
+   with percentile bounds at 2.5% and 97.5%. Empty groups have no estimate.
+   Singleton intervals collapse. Questions from one episode may be correlated.
+
+## Coverage and topic breakdown
+
+![Accuracy by coverage](coverage.png)
+
+![Per-topic accuracy and macro-F1](topics.png)
+
+## Calibration
+
+Before abstention, group nearest links by cosine in tenths (negative values in
+the first bin, 1 in the last). Confidence is (training hits + 1) / (training
+links + 2) in that bin. Empty bins give 0.5. Dots group identical estimates.
+The diagonal represents perfect calibration.
+
+![Content reliability](calibration.png)
+
+[Full scorecard including leaked and clean groups](scorecard.md) · [JSON](scorecard.json)
+""")

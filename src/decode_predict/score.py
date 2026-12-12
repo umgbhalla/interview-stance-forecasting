@@ -1,1 +1,85 @@
-"""score stage (see README)."""
+"""M6 question-level evaluation for ordered twin outputs."""
+
+import numpy as np
+import pandas as pd
+
+METRICS = ("accuracy", "macro_f1")
+
+
+def metrics(y, p):
+    """One row per resample. Exclude abstention from the set of stance labels."""
+    correct = y == p
+    total = np.zeros(len(y))
+    active = np.zeros(len(y))
+    for label in range(-2, 3):
+        gold = y == label
+        denom = gold.sum(axis=1) + (p == label).sum(axis=1)
+        total += 2 * (correct & gold).sum(axis=1) / np.maximum(1, denom)
+        active += denom > 0
+    return np.column_stack([correct.mean(axis=1), total / active])
+
+
+def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000):
+    if (
+        questions.empty
+        or questions.question_id.isna().any()
+        or not questions.question_id.is_unique
+        or not questions.gold_stance.isin(range(-2, 3)).all()
+        or questions.topic.isna().any()
+        or any(
+            col.isna().any() or not pd.api.types.is_bool_dtype(col)
+            for col in (questions.covered, questions.leaked)
+        )
+    ):
+        raise ValueError(
+            "Expected unique questions, gold stances and boolean covered/leaked flags"
+        )
+    gold = questions.gold_stance.to_numpy(dtype=int)
+    answers = {}
+    for name, values in predictions.items():
+        if len(values) != len(gold) or any(
+            v is not None and v not in range(-2, 3) for v in values
+        ):
+            raise ValueError(f"Invalid predictions for {name}")
+        answers[name] = np.array([3 if v is None else v for v in values])
+    covered, leaked = questions.covered, questions.leaked
+    groups = {
+        "all": np.ones(len(gold), bool),
+        "covered": covered,
+        "uncovered": ~covered,
+        "leaked": leaked,
+        "clean": ~leaked,
+    }
+    groups.update(
+        {
+            f"{a}/{b}": groups[a] & groups[b]
+            for a in ("covered", "uncovered")
+            for b in ("leaked", "clean")
+        }
+    )
+    groups.update(
+        {f"topic/{t}": questions.topic == t for t in sorted(questions.topic.unique())}
+    )
+    rng = np.random.default_rng(seed)
+    rows = []
+    for group, mask in groups.items():
+        idx = np.flatnonzero(mask)
+        n = len(idx)
+        sample = rng.choice(idx, (draws, n)) if n else None
+        for name, p in answers.items():
+            row = {
+                "twin": name,
+                "group": group,
+                "n": n,
+                "abstentions": int((p[idx] == 3).sum()),
+            }
+            if n:
+                point = metrics(gold[None, idx], p[None, idx])[0]
+                bounds = np.quantile(
+                    metrics(gold[sample], p[sample]), [0.025, 0.975], axis=0
+                )
+            for i, key in enumerate(METRICS):
+                row[key] = float(point[i]) if n else None
+                row[key + "_ci"] = bounds[:, i].tolist() if n else None
+            rows.append(row)
+    return rows

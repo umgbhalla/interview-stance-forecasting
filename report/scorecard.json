@@ -1,0 +1,1048 @@
+{
+  "synthetic": true,
+  "threshold": 0.8145514,
+  "seed": 0,
+  "draws": 1000,
+  "rows": [
+    {
+      "twin": "content",
+      "group": "all",
+      "n": 40,
+      "abstentions": 10,
+      "accuracy": 0.175,
+      "accuracy_ci": [
+        0.075,
+        0.3
+      ],
+      "macro_f1": 0.11353383458646618,
+      "macro_f1_ci": [
+        0.046153846153846156,
+        0.1789839572192513
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "all",
+      "n": 40,
+      "abstentions": 10,
+      "accuracy": 0.125,
+      "accuracy_ci": [
+        0.025,
+        0.225
+      ],
+      "macro_f1": 0.1035294117647059,
+      "macro_f1_ci": [
+        0.026666666666666665,
+        0.16444444444444445
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "all",
+      "n": 40,
+      "abstentions": 0,
+      "accuracy": 0.2,
+      "accuracy_ci": [
+        0.075,
+        0.325
+      ],
+      "macro_f1": 0.06666666666666667,
+      "macro_f1_ci": [
+        0.027906976744186046,
+        0.09811320754716982
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "all",
+      "n": 40,
+      "abstentions": 0,
+      "accuracy": 0.125,
+      "accuracy_ci": [
+        0.025,
+        0.225
+      ],
+      "macro_f1": 0.09190548014077425,
+      "macro_f1_ci": [
+        0.02,
+        0.16832556556346878
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "all",
+      "n": 40,
+      "abstentions": 0,
+      "accuracy": 0.15,
+      "accuracy_ci": [
+        0.05,
+        0.275
+      ],
+      "macro_f1": 0.0761609907120743,
+      "macro_f1_ci": [
+        0.022857142857142857,
+        0.1380499419279907
+      ]
+    },
+    {
+      "twin": "content",
+      "group": "covered",
+      "n": 30,
+      "abstentions": 0,
+      "accuracy": 0.23333333333333334,
+      "accuracy_ci": [
+        0.1,
+        0.4
+      ],
+      "macro_f1": 0.1274074074074074,
+      "macro_f1_ci": [
+        0.04444444444444444,
+        0.20089772256728777
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "covered",
+      "n": 30,
+      "abstentions": 0,
+      "accuracy": 0.16666666666666666,
+      "accuracy_ci": [
+        0.03333333333333333,
+        0.3
+      ],
+      "macro_f1": 0.11388888888888889,
+      "macro_f1_ci": [
+        0.03333333333333333,
+        0.1832789855072464
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "covered",
+      "n": 30,
+      "abstentions": 0,
+      "accuracy": 0.23333333333333334,
+      "accuracy_ci": [
+        0.1,
+        0.4
+      ],
+      "macro_f1": 0.07567567567567568,
+      "macro_f1_ci": [
+        0.03636363636363636,
+        0.11428571428571428
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "covered",
+      "n": 30,
+      "abstentions": 0,
+      "accuracy": 0.13333333333333333,
+      "accuracy_ci": [
+        0.03333333333333333,
+        0.26666666666666666
+      ],
+      "macro_f1": 0.075,
+      "macro_f1_ci": [
+        0.015984615384615385,
+        0.1410700664705241
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "covered",
+      "n": 30,
+      "abstentions": 0,
+      "accuracy": 0.16666666666666666,
+      "accuracy_ci": [
+        0.06666666666666667,
+        0.3
+      ],
+      "macro_f1": 0.08425925925925926,
+      "macro_f1_ci": [
+        0.02857142857142857,
+        0.14672180451127814
+      ]
+    },
+    {
+      "twin": "content",
+      "group": "uncovered",
+      "n": 10,
+      "abstentions": 10,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "uncovered",
+      "n": 10,
+      "abstentions": 10,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "uncovered",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.1,
+      "accuracy_ci": [
+        0.0,
+        0.3
+      ],
+      "macro_f1": 0.03636363636363636,
+      "macro_f1_ci": [
+        0.0,
+        0.11538461538461539
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "uncovered",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.1,
+      "accuracy_ci": [
+        0.0,
+        0.3
+      ],
+      "macro_f1": 0.03636363636363636,
+      "macro_f1_ci": [
+        0.0,
+        0.11538461538461539
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "uncovered",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.1,
+      "accuracy_ci": [
+        0.0,
+        0.3
+      ],
+      "macro_f1": 0.03636363636363636,
+      "macro_f1_ci": [
+        0.0,
+        0.11538461538461539
+      ]
+    },
+    {
+      "twin": "content",
+      "group": "leaked",
+      "n": 7,
+      "abstentions": 2,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "leaked",
+      "n": 7,
+      "abstentions": 2,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "leaked",
+      "n": 7,
+      "abstentions": 0,
+      "accuracy": 0.2857142857142857,
+      "accuracy_ci": [
+        0.0,
+        0.7142857142857143
+      ],
+      "macro_f1": 0.1111111111111111,
+      "macro_f1_ci": [
+        0.0,
+        0.36363636363636365
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "leaked",
+      "n": 7,
+      "abstentions": 0,
+      "accuracy": 0.14285714285714285,
+      "accuracy_ci": [
+        0.0,
+        0.42857142857142855
+      ],
+      "macro_f1": 0.25,
+      "macro_f1_ci": [
+        0.0,
+        0.3333333333333333
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "leaked",
+      "n": 7,
+      "abstentions": 0,
+      "accuracy": 0.42857142857142855,
+      "accuracy_ci": [
+        0.14285714285714285,
+        0.8571428571428571
+      ],
+      "macro_f1": 0.375,
+      "macro_f1_ci": [
+        0.08333333333333333,
+        0.60047619047619
+      ]
+    },
+    {
+      "twin": "content",
+      "group": "clean",
+      "n": 33,
+      "abstentions": 8,
+      "accuracy": 0.21212121212121213,
+      "accuracy_ci": [
+        0.09090909090909091,
+        0.36363636363636365
+      ],
+      "macro_f1": 0.1340153452685422,
+      "macro_f1_ci": [
+        0.05217391304347826,
+        0.2120256704980843
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "clean",
+      "n": 33,
+      "abstentions": 8,
+      "accuracy": 0.15151515151515152,
+      "accuracy_ci": [
+        0.030303030303030304,
+        0.2727272727272727
+      ],
+      "macro_f1": 0.12268907563025211,
+      "macro_f1_ci": [
+        0.03805194805194805,
+        0.19060130718954246
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "clean",
+      "n": 33,
+      "abstentions": 0,
+      "accuracy": 0.18181818181818182,
+      "accuracy_ci": [
+        0.06060606060606061,
+        0.3333333333333333
+      ],
+      "macro_f1": 0.06153846153846154,
+      "macro_f1_ci": [
+        0.022857142857142857,
+        0.1
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "clean",
+      "n": 33,
+      "abstentions": 0,
+      "accuracy": 0.12121212121212122,
+      "accuracy_ci": [
+        0.030303030303030304,
+        0.24242424242424243
+      ],
+      "macro_f1": 0.08857142857142856,
+      "macro_f1_ci": [
+        0.019976190476190477,
+        0.16149835458658987
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "clean",
+      "n": 33,
+      "abstentions": 0,
+      "accuracy": 0.09090909090909091,
+      "accuracy_ci": [
+        0.0,
+        0.18181818181818182
+      ],
+      "macro_f1": 0.04,
+      "macro_f1_ci": [
+        0.0,
+        0.07777777777777778
+      ]
+    },
+    {
+      "twin": "content",
+      "group": "covered/leaked",
+      "n": 5,
+      "abstentions": 0,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "covered/leaked",
+      "n": 5,
+      "abstentions": 0,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "covered/leaked",
+      "n": 5,
+      "abstentions": 0,
+      "accuracy": 0.4,
+      "accuracy_ci": [
+        0.0,
+        0.8
+      ],
+      "macro_f1": 0.19047619047619047,
+      "macro_f1_ci": [
+        0.0,
+        0.4444444444444444
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "covered/leaked",
+      "n": 5,
+      "abstentions": 0,
+      "accuracy": 0.2,
+      "accuracy_ci": [
+        0.0,
+        0.6
+      ],
+      "macro_f1": 0.25,
+      "macro_f1_ci": [
+        0.0,
+        0.3333333333333333
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "covered/leaked",
+      "n": 5,
+      "abstentions": 0,
+      "accuracy": 0.6,
+      "accuracy_ci": [
+        0.2,
+        1.0
+      ],
+      "macro_f1": 0.5555555555555555,
+      "macro_f1_ci": [
+        0.16666666666666666,
+        1.0
+      ]
+    },
+    {
+      "twin": "content",
+      "group": "covered/clean",
+      "n": 25,
+      "abstentions": 0,
+      "accuracy": 0.28,
+      "accuracy_ci": [
+        0.12,
+        0.48
+      ],
+      "macro_f1": 0.15244755244755245,
+      "macro_f1_ci": [
+        0.06153846153846154,
+        0.239395124270444
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "covered/clean",
+      "n": 25,
+      "abstentions": 0,
+      "accuracy": 0.2,
+      "accuracy_ci": [
+        0.04,
+        0.36
+      ],
+      "macro_f1": 0.13743589743589743,
+      "macro_f1_ci": [
+        0.05,
+        0.21333333333333332
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "covered/clean",
+      "n": 25,
+      "abstentions": 0,
+      "accuracy": 0.2,
+      "accuracy_ci": [
+        0.04,
+        0.36
+      ],
+      "macro_f1": 0.06666666666666667,
+      "macro_f1_ci": [
+        0.015384615384615385,
+        0.11428571428571428
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "covered/clean",
+      "n": 25,
+      "abstentions": 0,
+      "accuracy": 0.12,
+      "accuracy_ci": [
+        0.0,
+        0.28
+      ],
+      "macro_f1": 0.06,
+      "macro_f1_ci": [
+        0.0,
+        0.11428571428571428
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "covered/clean",
+      "n": 25,
+      "abstentions": 0,
+      "accuracy": 0.08,
+      "accuracy_ci": [
+        0.0,
+        0.2
+      ],
+      "macro_f1": 0.03809523809523809,
+      "macro_f1_ci": [
+        0.0,
+        0.08
+      ]
+    },
+    {
+      "twin": "content",
+      "group": "uncovered/leaked",
+      "n": 2,
+      "abstentions": 2,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "uncovered/leaked",
+      "n": 2,
+      "abstentions": 2,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "uncovered/leaked",
+      "n": 2,
+      "abstentions": 0,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "uncovered/leaked",
+      "n": 2,
+      "abstentions": 0,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "uncovered/leaked",
+      "n": 2,
+      "abstentions": 0,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "content",
+      "group": "uncovered/clean",
+      "n": 8,
+      "abstentions": 8,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "uncovered/clean",
+      "n": 8,
+      "abstentions": 8,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "uncovered/clean",
+      "n": 8,
+      "abstentions": 0,
+      "accuracy": 0.125,
+      "accuracy_ci": [
+        0.0,
+        0.375
+      ],
+      "macro_f1": 0.05555555555555555,
+      "macro_f1_ci": [
+        0.0,
+        0.1818181818181818
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "uncovered/clean",
+      "n": 8,
+      "abstentions": 0,
+      "accuracy": 0.125,
+      "accuracy_ci": [
+        0.0,
+        0.375
+      ],
+      "macro_f1": 0.05555555555555555,
+      "macro_f1_ci": [
+        0.0,
+        0.1818181818181818
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "uncovered/clean",
+      "n": 8,
+      "abstentions": 0,
+      "accuracy": 0.125,
+      "accuracy_ci": [
+        0.0,
+        0.375
+      ],
+      "macro_f1": 0.05555555555555555,
+      "macro_f1_ci": [
+        0.0,
+        0.1818181818181818
+      ]
+    },
+    {
+      "twin": "content",
+      "group": "topic/books",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.2,
+      "accuracy_ci": [
+        0.0,
+        0.4
+      ],
+      "macro_f1": 0.06666666666666667,
+      "macro_f1_ci": [
+        0.0,
+        0.19047619047619047
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "topic/books",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.1,
+      "accuracy_ci": [
+        0.0,
+        0.3
+      ],
+      "macro_f1": 0.03636363636363636,
+      "macro_f1_ci": [
+        0.0,
+        0.11538461538461539
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "topic/books",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.2,
+      "accuracy_ci": [
+        0.0,
+        0.4
+      ],
+      "macro_f1": 0.06666666666666667,
+      "macro_f1_ci": [
+        0.0,
+        0.19047619047619047
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "topic/books",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.3,
+      "accuracy_ci": [
+        0.0,
+        0.6
+      ],
+      "macro_f1": 0.09230769230769231,
+      "macro_f1_ci": [
+        0.0,
+        0.2222222222222222
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "topic/books",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.2,
+      "accuracy_ci": [
+        0.0,
+        0.4
+      ],
+      "macro_f1": 0.06666666666666667,
+      "macro_f1_ci": [
+        0.0,
+        0.19047619047619047
+      ]
+    },
+    {
+      "twin": "content",
+      "group": "topic/games",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.2,
+      "accuracy_ci": [
+        0.0,
+        0.5
+      ],
+      "macro_f1": 0.08333333333333333,
+      "macro_f1_ci": [
+        0.0,
+        0.19047619047619047
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "topic/games",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "topic/games",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.2,
+      "accuracy_ci": [
+        0.0,
+        0.5
+      ],
+      "macro_f1": 0.08333333333333333,
+      "macro_f1_ci": [
+        0.0,
+        0.19047619047619047
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "topic/games",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "topic/games",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.2,
+      "accuracy_ci": [
+        0.0,
+        0.5
+      ],
+      "macro_f1": 0.08333333333333333,
+      "macro_f1_ci": [
+        0.0,
+        0.19047619047619047
+      ]
+    },
+    {
+      "twin": "content",
+      "group": "topic/gardening",
+      "n": 10,
+      "abstentions": 10,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "topic/gardening",
+      "n": 10,
+      "abstentions": 10,
+      "accuracy": 0.0,
+      "accuracy_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1": 0.0,
+      "macro_f1_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "topic/gardening",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.1,
+      "accuracy_ci": [
+        0.0,
+        0.3
+      ],
+      "macro_f1": 0.03636363636363636,
+      "macro_f1_ci": [
+        0.0,
+        0.11538461538461539
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "topic/gardening",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.1,
+      "accuracy_ci": [
+        0.0,
+        0.3
+      ],
+      "macro_f1": 0.03636363636363636,
+      "macro_f1_ci": [
+        0.0,
+        0.11538461538461539
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "topic/gardening",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.1,
+      "accuracy_ci": [
+        0.0,
+        0.3
+      ],
+      "macro_f1": 0.03636363636363636,
+      "macro_f1_ci": [
+        0.0,
+        0.11538461538461539
+      ]
+    },
+    {
+      "twin": "content",
+      "group": "topic/music",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.3,
+      "accuracy_ci": [
+        0.0,
+        0.6
+      ],
+      "macro_f1": 0.09230769230769231,
+      "macro_f1_ci": [
+        0.0,
+        0.2745098039215686
+      ]
+    },
+    {
+      "twin": "last-stance",
+      "group": "topic/music",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.4,
+      "accuracy_ci": [
+        0.1,
+        0.7
+      ],
+      "macro_f1": 0.11428571428571428,
+      "macro_f1_ci": [
+        0.03636363636363636,
+        0.2972222222222214
+      ]
+    },
+    {
+      "twin": "majority",
+      "group": "topic/music",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.3,
+      "accuracy_ci": [
+        0.0,
+        0.6
+      ],
+      "macro_f1": 0.09230769230769231,
+      "macro_f1_ci": [
+        0.0,
+        0.2745098039215686
+      ]
+    },
+    {
+      "twin": "tree",
+      "group": "topic/music",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.1,
+      "accuracy_ci": [
+        0.0,
+        0.3
+      ],
+      "macro_f1": 0.03636363636363636,
+      "macro_f1_ci": [
+        0.0,
+        0.11538461538461539
+      ]
+    },
+    {
+      "twin": "random-forest",
+      "group": "topic/music",
+      "n": 10,
+      "abstentions": 0,
+      "accuracy": 0.1,
+      "accuracy_ci": [
+        0.0,
+        0.3
+      ],
+      "macro_f1": 0.03636363636363636,
+      "macro_f1_ci": [
+        0.0,
+        0.11538461538461539
+      ]
+    }
+  ]
+}
