@@ -18,7 +18,7 @@ SECURITY = "National security and intelligence"
 AID = "International aid and human rights"
 PAY = "Fair pay and economic opportunity"
 
-# (adoption, supersession, topic -> {directed proposition: (sign, text locator)})
+# (adoption, supersession, topic -> {directed proposition: (CAP code, sign, text locator)})
 # Only editions in force at the frozen fit cutoffs. Do not interpolate gaps.
 PLATFORMS = {
     "2004-07-27": (
@@ -26,30 +26,36 @@ PLATFORMS = {
         {
             LOCAL: {
                 "investment in urban schools and hospitals": (
+                    "P14",
                     1,
                     "Strengthening our cities",
                 )
             },
             TAX: {
                 "keeping the Bush tax cuts for incomes above $200,000": (
+                    "P01.107",
                     -1,
                     "tax cuts / $200,000",
                 )
             },
             WAR: {
                 "the Bush administration's case for war in Iraq": (
+                    "P16.1619",
                     -1,
                     "Iraq / case for war",
                 )
             },
             SECURITY: {
                 "creating a director of national intelligence": (
+                    "P16.1603",
                     1,
                     "Better intelligence",
                 )
             },
-            AID: {"humanitarian relief in Africa with the UN": (1, "Africa")},
-            PAY: {"raising the minimum wage to $7": (1, "minimum wage / $7")},
+            AID: {
+                "humanitarian relief in Africa with the UN": ("P19.1901", 1, "Africa")
+            },
+            PAY: {"raising the minimum wage to $7": ("P05", 1, "minimum wage / $7")},
         },
     ),
     "2012-09-03": (
@@ -57,28 +63,39 @@ PLATFORMS = {
         {
             LOCAL: {
                 "neighborhood revitalization initiative": (
+                    "P14",
                     1,
                     "Neighborhood Revitalization Initiative",
                 )
             },
             TAX: {
-                "middle class tax cuts": (1, "middle class tax cuts"),
+                "middle class tax cuts": ("P01.107", 1, "middle class tax cuts"),
                 "tax cuts for the wealthiest at middle class expense": (
+                    "P01.107",
                     -1,
                     "tax cuts / wealthiest",
                 ),
             },
-            WAR: {"ending the Iraq war": (1, "Iraq / ending the war")},
-            SECURITY: {"torture": (-1, "torture")},
+            WAR: {"ending the Iraq war": ("P16.1619", 1, "Iraq / ending the war")},
+            SECURITY: {"torture": ("P19.1925", -1, "torture")},
             AID: {
-                "UN and African Union peacekeeping in Africa": (1, "Africa"),
+                "UN and African Union peacekeeping in Africa": (
+                    "P16.1602",
+                    1,
+                    "Africa",
+                ),
                 "development assistance in sub-Saharan Africa": (
+                    "P19.1901",
                     1,
                     "Advancing Global Development",
                 ),
             },
             PAY: {
-                "raising and indexing the minimum wage": (1, "minimum wage / inflation")
+                "raising and indexing the minimum wage": (
+                    "P05",
+                    1,
+                    "minimum wage / inflation",
+                )
             },
         },
     ),
@@ -104,19 +121,26 @@ def _forecast(probs=None, *, reason="", source="", code="", stance=None):
     }
 
 
-def camp_line(topic, target, cutoff):
+def camp_line(topic, target, cutoff, *, bank=False):
     """Ben Affleck's declared Democratic affiliation, documented in March 2004."""
+    if bank and not str(topic).startswith("P"):
+        return _forecast(reason="outside policy topics")
     for start, (end, policies) in PLATFORMS.items():
         if not start <= cutoff < end:
             continue
         url = f"https://www.presidency.ucsb.edu/documents/{start[:4]}-democratic-party-platform"
-        if topic not in policies:
+        if not bank and topic not in policies:
             return _forecast(reason="outside policy topics")
-        for proposition, (sign, locator) in policies[topic].items():
-            if " ".join(str(target).split()).casefold() == proposition.casefold():
-                return _forecast(
-                    np.eye(3)[sign + 1], source=url, code=f"{proposition} [{locator}]"
-                )
+        text = " ".join(str(target).split()).casefold()
+        for legacy, items in policies.items():
+            for proposition, (cap, sign, locator) in items.items():
+                matches = topic in (cap, cap.split(".")[0]) if bank else topic == legacy
+                if matches and text == proposition.casefold():
+                    return _forecast(
+                        np.eye(3)[sign + 1],
+                        source=url,
+                        code=f"{cap} {proposition} [{locator}]",
+                    )
         return _forecast(reason="no exact policy proposition", source=url)
     return _forecast(reason="no platform edition coded for cutoff")
 
@@ -146,10 +170,51 @@ class Population:
             raise ValueError("invalid published population distribution")
 
 
+def seed_priors():
+    """Sign counts in canonical positive framing. See docs/host-ladder.md."""
+    # Archive availability is known to the month, so use the end of September.
+    gss = "https://web.pdx.edu/~stipakb/download/Data/gss2002codebook.html"
+    counts = {
+        "aid": ("NATAID", 860, 365, 88),
+        "military": ("CONARMY", 63, 343, 492),
+        "press": ("CONPRESS", 382, 425, 92),
+        "permit": ("GUNLAW", 179, 0, 737),
+        "tax": ("TAX", 9, 345, 546),
+        "ideology": ("POLVIEWS", 47 + 143 + 159, 522, 209 + 210 + 41),
+    }
+    priors = {}
+    for key, (variable, neg, zero, pos) in counts.items():
+        total = neg + zero + pos
+        priors[key] = [
+            Population(
+                "GSS",
+                variable,
+                "2003-09-30",
+                gss,
+                neg / total,
+                zero / total,
+                pos / total,
+            )
+        ]
+    # Pew Q.B4 k.F2 p.147, exclude 3% DK/refused, retain the 9% mixed.
+    priors["entertainment"] = [
+        Population(
+            "Pew",
+            "Q.B4 k.F2",
+            "2015-11-23",
+            "https://assets.pewresearch.org/wp-content/uploads/sites/5/2015/11/11-23-2015-Governance-release.pdf#page=147",
+            56 / 97,
+            9 / 97,
+            32 / 97,
+        )
+    ]
+    return priors
+
+
 def _population(q, cutoff, priors):
-    if q.anchor_match != "same_item":
+    if pd.isna(q.anchor_match) or q.anchor_match != "same_item":
         return _forecast(reason="no exact survey item")
-    if q.polarity not in (-1, 1):
+    if pd.isna(q.polarity) or q.polarity not in (-1, 1):
         raise ValueError("expected item polarity +1 or -1")
     available = [v for v in priors.get(q.item_id, ()) if v.published <= cutoff]
     if not available:
@@ -167,7 +232,12 @@ def _population(q, cutoff, priors):
 def floor_cv(rows, *, priors=None, subject="ben-affleck"):
     """Same forward TRAIN folds as primary. Optional item links must be host-only."""
     _check_rows(rows)
-    fields = ["question_id", "topic", "target"]
+    bank = "topic_code" in rows
+    topic = "topic_code" if bank else "topic"
+    target = "target_text" if bank and "target_text" in rows else "target"
+    fields = ["question_id", topic, target]
+    if priors is None and {"item_id", "anchor_match", "polarity"}.issubset(rows):
+        priors = seed_priors()
     if priors is not None:
         fields.extend(["item_id", "anchor_match", "polarity"])
     if rows[fields].drop_duplicates().question_id.duplicated().any():
@@ -196,7 +266,9 @@ def floor_cv(rows, *, priors=None, subject="ben-affleck"):
                     [1 / 3] * 3, stance=(draw % 3 - 1) * (1 + draw // 3 % 2)
                 ),
                 "train-prior": _forecast(p, stance=levels[p.argmax()]),
-                "camp-line": camp_line(q.topic, q.target, cutoff)
+                "camp-line": camp_line(
+                    getattr(q, topic), getattr(q, target), cutoff, bank=bank
+                )
                 if subject == "ben-affleck"
                 else _forecast(reason="no declared camp coded for subject"),
             }
