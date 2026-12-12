@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 FEATURES = ("last", "mean", "slope", "count", "recency", "hedge_share")
+MISSING_QUOTE = -3
 HYBRID = ("quote_stance", "axis_1", "axis_2")
 ORDINAL = ("fft", "corels", "rulefit")
 MODELS = (
@@ -237,6 +238,7 @@ class HybridTwin(TabularTwin):
 
     def fit(self, records: pd.DataFrame) -> None:
         self.ready = False
+        self.quote_abstentions = []
         _check_training(self.t3)
         records = records.reset_index(drop=True)
         table = build_t2(records)
@@ -252,23 +254,21 @@ class HybridTwin(TabularTwin):
         daily = placements.groupby(["date", "axis"]).position.mean().unstack()
         examples = table.examples
         examples[list(HYBRID)] = 0.0
+        self.known = set()
         previous = None
         for day, group in records.groupby("date", sort=False):
             if previous is not None:
                 # Fit only on the prefix even if the supplied LLM lacks a date guard.
                 self._fit_quotes(records.iloc[: group.index[0]])
-                inputs = group[["topic", "date"]].drop_duplicates()
-                guesses = self._quotes(inputs)
-                examples.loc[group.index, "quote_stance"] = group.topic.map(
-                    guesses
-                ).fillna(0)
                 examples.loc[group.index, ["axis_1", "axis_2"]] = daily.loc[
                     previous
                 ].values
+            guesses = self._quotes(group[["topic", "date"]].drop_duplicates())
+            examples.loc[group.index, "quote_stance"] = group.topic.map(guesses)
             previous = day
         self._fit_quotes(records)
         self.last_day = pd.Timestamp(previous)
-        table.snapshots["quote_stance"] = 0.0
+        table.snapshots["quote_stance"] = MISSING_QUOTE
         for axis in (1, 2):
             table.snapshots[f"axis_{axis}"] = daily.at[previous, axis]
         super().fit(table)
@@ -279,15 +279,26 @@ class HybridTwin(TabularTwin):
 
     def _quotes(self, inputs):
         # Without evidence a no-quote prior would contaminate the M5 feature.
-        inputs = inputs.loc[inputs.topic.isin(self.known)]
-        if inputs.empty:
-            return {}
-        values = self.llm.predict(inputs)
-        if any(v is not None and v not in range(-2, 3) for v in values):
-            raise ValueError("invalid quote stance")
-        return {
-            t: 0 if v is None else v for t, v in zip(inputs.topic, values, strict=True)
-        }
+        known = inputs.loc[inputs.topic.isin(self.known)]
+        values = self.llm.predict(known) if not known.empty else []
+        guesses = dict(zip(known.topic, values, strict=True))
+        for topic, day in inputs.itertuples(index=False, name=None):
+            value = guesses.get(topic)
+            if value is not None and value not in range(-2, 3):
+                raise ValueError("invalid quote stance")
+            if value is None:
+                self.quote_abstentions.append(
+                    {
+                        "stage": "predict" if self.ready else "fit",
+                        "topic": topic,
+                        "date": day,
+                        "reason": "Quote twin returned abstain with prior topic evidence"
+                        if topic in self.known
+                        else "No prior topic evidence, no prompt sent",
+                    }
+                )
+                guesses[topic] = MISSING_QUOTE
+        return guesses
 
     def predict(self, questions):
         if not self.ready:
@@ -301,5 +312,5 @@ class HybridTwin(TabularTwin):
         frame[["axis_1", "axis_2"]] = self.final.iloc[0][["axis_1", "axis_2"]].values
         for _, group in inputs.groupby("date"):
             guesses = self._quotes(group.drop_duplicates())
-            frame.loc[group.index, "quote_stance"] = group.topic.map(guesses).fillna(0)
+            frame.loc[group.index, "quote_stance"] = group.topic.map(guesses)
         return self._predict_frame(frame)

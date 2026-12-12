@@ -136,7 +136,7 @@ def test_hybrid_prefix_and_fold_boundaries(monkeypatch):
 
     monkeypatch.setattr(twin, "_matrix", capture)
     twin.fit(train)
-    assert matrices[0][:3] == [[0, 0, 0], [0, 1, 0], [0, 0, 1]]
+    assert matrices[0][:3] == [[-3, 0, 0], [-3, 1, 0], [-3, 0, 1]]
     assert matrices[0][3:5] == [[2, 0, -2]] * 2
     assert matrices[0][5] == [2, 0, 1]
     q = pd.DataFrame(
@@ -149,7 +149,13 @@ def test_hybrid_prefix_and_fold_boundaries(monkeypatch):
         index=[3, 3],
     )
     assert len(twin.predict(q)) == 2
-    assert matrices[-1] == [[0, 0, 1], [2, 0, 1]]
+    assert matrices[-1] == [[-3, 0, 1], [2, 0, 1]]
+    assert twin.quote_abstentions[-1]["reason"].startswith("No prior")
+    monkeypatch.setattr(twin.llm, "predict", lambda inputs: [0, None])
+    twin.predict(q.assign(topic=["books", "music"]))
+    assert matrices[-1] == [[0, 0, 1], [-3, 0, 1]]
+    assert twin.quote_abstentions[-1]["topic"] == "music"
+    assert twin.quote_abstentions[-1]["reason"].startswith("Quote twin")
     with pytest.raises(ValueError, match="follow"):
         twin.predict(train)
     with pytest.raises(ValueError, match="train split"):
