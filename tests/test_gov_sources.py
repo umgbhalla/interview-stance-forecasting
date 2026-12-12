@@ -100,3 +100,47 @@ def test_release_required_before_reading_raw(tmp_path, monkeypatch):
     file.write_bytes(b"changed")
     with pytest.raises(ValueError, match="inventory"):
         read(target, {target})
+
+
+def test_occasion_uses_only_primary_metadata(tmp_path, monkeypatch):
+    import pyarrow.parquet as pq
+
+    from decode_predict import gov_context
+
+    primary = [
+        {
+            "id": key,
+            "date": "2011-03-08",
+            "date_basis": "cover",
+            "url": "https://example.org/" + key,
+            "format": kind,
+        }
+        for key, kind in [("gov-one", "panel"), ("gov-two", "congressional_hearing")]
+    ]
+    monkeypatch.setattr(
+        gov_context,
+        "inventory",
+        lambda directory: {
+            "manifest.csv": primary,
+            "sealed-podcast-leads.csv": [{}],
+            "hearing-alias-candidates.csv": [{}],
+        },
+    )
+    path = tmp_path / "contexts.parquet"
+    table = gov_context.candidates(tmp_path)
+    pq.write_table(table, path)
+    restored = pq.read_table(path)
+    assert restored.equals(table)
+    assert "appearance_id" not in restored.column_names
+    assert restored["episode_id"].to_pylist() == ["gov-one", "gov-two"]
+    assert restored["medium"].to_pylist() == ["talk", "testimony"]
+    for row in restored.to_pylist():
+        assert row["occasion"] == "advocacy"
+        assert row["initiated_by"] == "event_driven"
+        assert row["host_stance_prior"] == "neutral"
+        assert (
+            row["release_date"]
+            is row["days_to_release"]
+            is row["trigger_event"]
+            is None
+        )
