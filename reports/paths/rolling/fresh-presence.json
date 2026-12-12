@@ -1,0 +1,44 @@
+{
+  "pairs": {
+    "coderA_opus vs coderB_sonnet": {
+      "agreement": 0.94,
+      "both": 39,
+      "kappa": 0.8051948051948052,
+      "left_only": 2,
+      "n": 50,
+      "neither": 8,
+      "right_only": 1
+    },
+    "v1 vs coderA_opus": {
+      "agreement": 0.96,
+      "both": 40,
+      "kappa": 0.8644986449864499,
+      "left_only": 1,
+      "n": 50,
+      "neither": 8,
+      "right_only": 1
+    },
+    "v1 vs coderB_sonnet": {
+      "agreement": 0.94,
+      "both": 39,
+      "kappa": 0.8051948051948052,
+      "left_only": 2,
+      "n": 50,
+      "neither": 8,
+      "right_only": 1
+    }
+  },
+  "panel": "pending",
+  "proposed": 127,
+  "sha256": {
+    "coderA_opus": "ba68fd8c7bed784bfe11873be3969d3e1fb4fa10f7ecf83d006d1c0b94c6546e",
+    "coderB_sonnet": "5952801099b7f643a693d5cf851b5ec42c490e79b3584faf0515ba87f17c9eb8",
+    "opus_v1": "bf1a872fc4c7bcff201245871206fc03aa469504c1b2db64a88f2061cc08bedf",
+    "votes1": "cebe43505e62b410431450c5dc857ed83b3892612ddd6473463e0867b71aada8",
+    "votes2": "d39550d3269e25a3ef32da70c5aa3368a7af6666631174c9d10230ec9befe3af",
+    "votes3": "a5e0ffd414e3ea32f6693829599ba52bd9165f3edb5ad9721eed4a0db7948e6d"
+  },
+  "strong": 118,
+  "unit": "passage with any stance",
+  "weak": 4
+}
