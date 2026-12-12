@@ -1,0 +1,220 @@
+{
+  "pins": {
+    "splits.json": "61cc1b5634c3cb9bad04babd3207efeefd567a39e7f2265603f4fd819c4d0e04",
+    "gold100-passages.csv": "6aba8fad6e214e10f3e2ae688320cfb0bc4addfaf1f94f304dda7131b3dd9c28",
+    "gold100-graded.csv": "f6743f9846e5f74be80c6f6240a71fdb2fa6709ca747028b59dc0eccb6c5703c",
+    "labels-r6-topicv3.parquet": "b7b6f3a08391ea1210e0aba3c46cbb7d3c41cf30e2e57eecf1b6409497714014",
+    "t1.parquet": "9929affed4fed972f8b3b1adbbb01718760aa5a2acd457df8442a7dcc3ff385e",
+    "spot-stance-gold-6-b1.json": "593a73c3983c820a58d86d8a0561758dd2e7a527f4c3fb86a98e8678fe20cb18",
+    "spot-stance-gold-6-b2.json": "b22086bcb2f659999aa8672439a93fd3737bec47d56bbf01ff48edf399acefd6"
+  },
+  "passages": 100,
+  "processed_passages": 72,
+  "chunks": 118,
+  "false_positive_ids": [],
+  "all": {
+    "stances": 58,
+    "passages": 38,
+    "matches": 6,
+    "passages_with_match": 6,
+    "sign_correct": 6,
+    "parent_correct": 6,
+    "leaf_correct": 6,
+    "matrix": {
+      "-1": [
+        2,
+        0,
+        0,
+        28
+      ],
+      "0": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "1": [
+        0,
+        0,
+        4,
+        22
+      ]
+    }
+  },
+  "on_target": {
+    "stances": 47,
+    "passages": 38,
+    "matches": 6,
+    "passages_with_match": 6,
+    "sign_correct": 6,
+    "parent_correct": 6,
+    "leaf_correct": 6,
+    "matrix": {
+      "-1": [
+        2,
+        0,
+        0,
+        24
+      ],
+      "0": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "1": [
+        0,
+        0,
+        4,
+        16
+      ]
+    }
+  },
+  "in_turn": {
+    "stances": 45,
+    "passages": 34,
+    "matches": 6,
+    "passages_with_match": 6,
+    "sign_correct": 6,
+    "parent_correct": 6,
+    "leaf_correct": 6,
+    "matrix": {
+      "-1": [
+        2,
+        0,
+        0,
+        22
+      ],
+      "0": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "1": [
+        0,
+        0,
+        4,
+        15
+      ]
+    }
+  },
+  "scope": {
+    "no_chunk": {
+      "stances": 5,
+      "passages": 5,
+      "matches": 0,
+      "passages_with_match": 0,
+      "sign_correct": 0,
+      "parent_correct": 0,
+      "leaf_correct": 0,
+      "matrix": {
+        "-1": [
+          0,
+          0,
+          0,
+          3
+        ],
+        "0": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "1": [
+          0,
+          0,
+          0,
+          2
+        ]
+      }
+    },
+    "outside_turn": {
+      "stances": 13,
+      "passages": 6,
+      "matches": 0,
+      "passages_with_match": 0,
+      "sign_correct": 0,
+      "parent_correct": 0,
+      "leaf_correct": 0,
+      "matrix": {
+        "-1": [
+          0,
+          0,
+          0,
+          6
+        ],
+        "0": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "1": [
+          0,
+          0,
+          0,
+          7
+        ]
+      }
+    },
+    "partial_or_split": {
+      "stances": 5,
+      "passages": 5,
+      "matches": 1,
+      "passages_with_match": 1,
+      "sign_correct": 1,
+      "parent_correct": 1,
+      "leaf_correct": 1,
+      "matrix": {
+        "-1": [
+          1,
+          0,
+          0,
+          2
+        ],
+        "0": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "1": [
+          0,
+          0,
+          0,
+          2
+        ]
+      }
+    },
+    "single_chunk": {
+      "stances": 35,
+      "passages": 28,
+      "matches": 5,
+      "passages_with_match": 5,
+      "sign_correct": 5,
+      "parent_correct": 5,
+      "leaf_correct": 5,
+      "matrix": {
+        "-1": [
+          1,
+          0,
+          0,
+          17
+        ],
+        "0": [
+          0,
+          0,
+          0,
+          2
+        ],
+        "1": [
+          0,
+          0,
+          4,
+          11
+        ]
+      }
+    }
+  }
+}
