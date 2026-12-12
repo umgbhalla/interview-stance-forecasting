@@ -1,0 +1,52 @@
+{
+  "code_and_configs": {
+    "cv.py": "f662d9c8cc87eaa7bed55ff0dee7fd0991ffb54598ea14e9b783d50383127647",
+    "drift.py": "d16656036d4a04036f77a0d5d40c0a360096113232ba875b45774ed24da15f34",
+    "dynamic_paths.py": "bd27b3ac07121d64a0e38f235402196b594d9b1c4ebbcd5aa1ba04dfa5e6a219",
+    "negativity.py": "0cf8629ba53e589951677013f19bc906a3e2ba7170d4dce0730913169e41ca01",
+    "origins.py": "67374317900955c662b7d115aca6e832fc9d661eaf50235abfa611a10a35cab5",
+    "p0.json": "33ef4eb15b3d983ad45e07bd289605b99ac7df8cdfd012951f62a4038ab1fe1e",
+    "p1.json": "ac96ed0122eb860ef68377c532c2e4ad65d9849a4daeab93a9840c2e4fc20c58",
+    "p2.json": "6b9f6591b6a57531cae4b768e7faedeee01106b875e0ddca9a2ea4cb3dae4283",
+    "p3.json": "6e4c37acc74a7f325f747dbff7385c5a3c8ba3f85c6f271736b91ff1234380ee",
+    "p4.json": "e1572f0096c4d45c3fbc172842e2d151df636b091b883580590a423d45b5414d",
+    "p5.json": "3d37bf6212fa36b63c24ca42b8dddb7a492034c18be1feaaac130e502bbf9048",
+    "p6.json": "a0c5caad1375b46d744e4ab25624ab17e663f17ffcc79154ced29471b2a09538",
+    "path_report.py": "5842ccc797a974244deb91b2c1139e7ea3aef9078559918de868f1754f05864f",
+    "paths.py": "8b9b20d092da3e7df18265ed58d36f846696688763f5e9f07c0bd7456ba7d373",
+    "rolling.py": "c7ff99e83ecd42c7a5a7c442c978deeb6ad969c315fa8ecde102864f7441dc58",
+    "run-v1.py": "7b37f3373e4fac94f7317fb6c2f287d2bce8035e406ef23e782d73a74fe8c813",
+    "score.py": "242cdd0cf10f56d1604997bdc44694381e29a307998c78199bc6921e5a013743",
+    "stance_train.py": "dc392053b633f13208e41a9a295414fb890025b6b4c7048f777b87f4437f2f42",
+    "tables.py": "db7c8a51cd0049d6fe484eec5cc3166f0a1afa0d39ccfcd08da008cf4d2a89f9",
+    "v1_run.py": "04712c3c33e12065bba6f2111d07547b11e08ef4052da3ffce04717af77ea0f3"
+  },
+  "cutoffs": [
+    "2011-01-01",
+    "2013-01-01",
+    "2016-01-01",
+    "2019-01-01"
+  ],
+  "inputs": {
+    "audit-eligible-train-host-v1.csv": "88bc70d4fb9a7ee17a8afb7cd8597680f10105b9c0f6caa3579cf940db1770e1",
+    "host_inputs_v3.parquet": "aab7f430a2dfb46613ae64f02deaa694b4cf681928f027fa5ef7b9ae40f8a7ad",
+    "labels-v1.parquet": "399643bda8762812919a34250b2760d2646a0fc8a0dbe71921e9b2797e8a3147",
+    "manifest.json": "a142a36eedfd9ba64d6c6d10a398965a6e6bd25845020d71a58148e36105858a",
+    "occasion-v1.parquet": "500c8dfb077501e77c2b844b9cfceae2697a559a28b5b6d6fe3d988d72f4fefc",
+    "registry.json": "105edfe35010c1358cce264791dd41b9197c554ee588f4f3c64ef5f8055a5f03"
+  },
+  "outputs": {
+    "cold.csv": "27b9a66dbeb275768cf6c8762fb318b40841f32c8b7969dca8b294764a5557bd",
+    "decisions.json": "329627a3cecb0e19df54197dcc21cdbe54b74400fbc2a24d89b4d42c9d98a0b0",
+    "paired.csv": "4d496d09ce8ba7258f37c165a7452b5021a7212b9696af104ffc084c9187668c",
+    "predictions.csv": "787d0af5ce0bde009c5bc9dc41180b06fe96f7996999f27a6cdfb4c858ff0b5b",
+    "risk.csv": "582314cbb4f9abc46bbca643ffdf453d126daeca26ea38dd580781181c6e2b15",
+    "scores.csv": "d3b25b6ffd138af7b33a850063a1e6fd983f1571bb154beeb13d2fb9d4dc2bd0",
+    "support.csv": "48a933f7a7e8802fc6acdbcfa9a667aba79d0620ad6fd0c5826dfcd0ed00c6d3"
+  },
+  "sign_agreement": [
+    116,
+    118
+  ],
+  "terminal_windows": "sealed"
+}

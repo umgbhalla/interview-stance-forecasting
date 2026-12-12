@@ -1,0 +1,13 @@
+scope,answers,questions,episodes,dates,weak
+full,654,336,41,40,22
+reference,165,83,14,14,5
+strong-refit,632,323,40,39,0
+caption_excerpt/entertainment_news,1,1,1,1,0
+caption_excerpt/junket,5,3,3,3,1
+caption_excerpt/late_night,1,1,1,1,0
+caption_excerpt/talk,4,2,2,2,0
+publisher_label/junket,76,40,8,7,3
+publisher_label/political_news,95,55,7,7,2
+publisher_label/print_qa,60,28,4,4,1
+publisher_label/talk,301,169,11,11,13
+publisher_label/testimony,111,37,4,4,2
