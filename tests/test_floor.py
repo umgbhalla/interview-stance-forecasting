@@ -10,6 +10,7 @@ from decode_predict.floor import (
     Population,
     camp_line,
     floor_cv,
+    seed_priors,
 )
 
 
@@ -68,8 +69,9 @@ def test_prefix_question_weights_and_decisions():
 def test_camp_sources_and_time_limits():
     for start, (end, book) in PLATFORMS.items():
         for topic, items in book.items():
-            for target, (sign, locator) in items.items():
+            for target, (cap, sign, locator) in items.items():
                 row = camp_line(topic, target.upper(), start)
+                assert row == camp_line(cap, target, start, bank=True)
                 assert row["pred_sign"] == sign
                 assert row[PROBS[sign + 1]] == 1
                 assert start[:4] in row["source"] and locator in row["code"]
@@ -110,3 +112,36 @@ def test_sparse_report_does_not_impute_abstentions(tmp_path):
     assert records[records.pred_sign == 3].p_neg.isna().all()
     missing = floor_cv(sample().assign(topic="film")).query("model=='camp-line'")
     assert "0/3 | 0.0% | — | — | —" in external_summary(missing, tmp_path)
+
+
+@pytest.mark.parametrize("code", ["E05.4", "S02", "A06", "P16.1603", "P99", WAR, None])
+def test_bank_code_overrides_legacy_topic(code):
+    x = sample().assign(topic_code=code, target_text="ending the Iraq war")
+    assert floor_cv(x).query("model=='camp-line'").pred_sign.eq(3).all()
+    bank = x.drop(columns=["topic", "target"]).assign(topic_code="P16.1619")
+    assert floor_cv(bank).query("model=='camp-line'").pred_sign.eq(1).all()
+
+
+def test_bank_matches_are_exact_dated_and_oriented():
+    x = sample().assign(item_id="aid", anchor_match="same_item", polarity=1)
+    x.loc[x.question_id == 7, ["item_id", "polarity"]] = ["military", -1]
+    x.loc[x.question_id == 8, "item_id"] = "entertainment"
+    pop = floor_cv(x).query("model=='population'")
+    np.testing.assert_allclose(pop[PROBS].iloc[0], np.array([860, 365, 88]) / 1313)
+    np.testing.assert_allclose(pop[PROBS].iloc[2], np.array([492, 343, 63]) / 898)
+    assert pop.pred_sign.iloc[-1] == 3
+    later = x.assign(date=x.date.str.replace("2013", "2016"))
+    later.loc[later.question_id == 6, "anchor_match"] = "same_construct"
+    later.loc[later.question_id == 7, "anchor_match"] = pd.NA
+    pop = floor_cv(later).query("model=='population'")
+    assert pop.pred_sign.tolist() == [3, 3, 3, -1]
+    np.testing.assert_allclose(pop[PROBS].iloc[-1], np.array([56, 9, 32]) / 97)
+    assert set(seed_priors()) == {
+        "aid",
+        "military",
+        "press",
+        "permit",
+        "tax",
+        "ideology",
+        "entertainment",
+    }

@@ -88,14 +88,36 @@ labels. The modal sign and its most frequent magnitude give the hard call.
 Here the B1 probability floor never binds, so B0 train prior and B1
 long-run mean coincide. Count this as one result when interpreting the ladder.
 
-For the population hook, join verified host-only `item_id`, `anchor_match`
-and `polarity` by question. Pass `priors={item_id: [Population(...)]}` to
-`floor_cv` or `write_track`. Supply the survey (GSS, ANES or Pew), variable,
-ISO publication date, source and sign shares in negative, neutral,
-positive order. Use the most recent release available by the fit cutoff.
-Polarity −1 reverses the order and +1 preserves it. Only `same_item` qualifies.
-The four same-item seeds in the [pairing spec](../research/qa_pairing_spec.md)
-lack verified dated distributions. Six broader matches cannot supply B0.
+For B0, left join the output of `item_links.population_links(accepted)`
+on `question_id` (many to one). Keep unmatched questions. With `item_id`,
+`anchor_match` and `polarity` present, `floor_cv` and `write_track` use
+`seed_priors()` automatically. An explicit `priors={item_id: [Population(...)]}`
+overrides the defaults. Use the latest release available by the fit cutoff.
+Polarity −1 reverses negative and positive shares. Only a verified
+`same_item` link to the survey wording qualifies. The six `same_construct`
+examples in the [pairing spec](../research/qa_pairing_spec.md) remain
+ineligible even when the corresponding survey has a published prior.
+The frozen #4756 rows have no accepted item links.
+
+The [GSS 2002 codebook](https://web.pdx.edu/~stipakb/download/Data/gss2002codebook.html)
+gives the following unweighted counts after excluding nonresponses.
+The [SDA archive](https://isacases.berkeley.edu/news.htm) reports availability
+in September 2003. Use September 30 as a conservative cutoff for that month.
+
+Item | Variable | Positive framing | Negative | Middle | Positive
+---|---|---|---:|---:|---:
+aid | NATAID | Too little foreign aid | 860 | 365 | 88
+military | CONARMY | High military confidence | 63 | 343 | 492
+press | CONPRESS | High press confidence | 382 | 425 | 92
+permit | GUNLAW | Favor permit requirement | 179 | 0 | 737
+tax | TAX | Income tax too high | 9 | 345 | 546
+ideology | POLVIEWS | Conservative | 349 | 522 | 460
+
+POLVIEWS groups levels 1–3, 4 and 5–7. For entertainment, the
+[Pew November 23, 2015 topline, Q.B4 k.F2, p. 147](https://assets.pewresearch.org/wp-content/uploads/sites/5/2015/11/11-23-2015-Governance-release.pdf#page=147)
+reports 56% negative, 9% mixed or neither, 32% positive and 3% unknown
+or refused. Divide the first three by 97. The two ANES items and GSS
+MARHOMO still require verified distributions and availability dates.
 
 Ben Affleck [declared his Democratic affiliation to Larry King on March 16, 2004](https://transcripts.cnn.com/show/lkl/date/2004-03-16/segment/00).
 The [codebook](../src/decode_predict/floor.py) pairs each directed policy
@@ -103,6 +125,13 @@ target with a sign and text locator under its dated platform. The first
 prefix uses the [2004 platform](https://www.presidency.ucsb.edu/documents/2004-democratic-party-platform).
 The two later prefixes use the [2012 platform](https://www.presidency.ucsb.edu/documents/2012-democratic-party-platform).
 Only these two editions are coded. Outside their terms B2 abstains.
+
+For bank inputs, `topic_code` overrides the legacy topic. B2 requires
+the coded P leaf or its P parent and a directed proposition in host
+`target_text` (or `target` for older inputs). E, S, A and other non-policy
+codes always abstain, even if the target text matches. B0 can still use
+an exact survey link in any domain. The frozen replay uses its original
+topic vocabulary when `topic_code` is absent.
 
 The host topic and target must match an explicit proposition after case
 and whitespace normalization. For example, the 2012 platform supports
