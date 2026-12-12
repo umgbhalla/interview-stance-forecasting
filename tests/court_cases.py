@@ -69,3 +69,23 @@ def test_forest_grouped_importance():
     assert sum(ranks.values()) == pytest.approx(1)
     assert "ref_topic_leaf" in ranks
     assert list(ranks.values()) == sorted(ranks.values(), reverse=True)
+
+
+def test_p12_adds_only_three_indicators():
+    from decode_predict.framing import forest_inputs
+
+    rows = sample().assign(invites="neutral", tone="warm", qtype="fact")
+    fit, valid = (
+        rows.iloc[:110],
+        rows.iloc[110:].assign(invites="negative", answer="unused"),
+    )
+    old = trees.inputs(fit, valid)
+    new = forest_inputs(fit, valid)
+    for before, after in zip(old[:2], new[:2], strict=True):
+        pd.testing.assert_frame_equal(before, after[before.columns])
+        assert set(after) - set(before) == {
+            "invites=neutral",
+            "tone=warm",
+            "qtype=fact",
+        }
+    assert not new[1]["invites=neutral"].any()
