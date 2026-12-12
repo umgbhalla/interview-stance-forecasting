@@ -274,3 +274,84 @@ def test_question_tag_spot_uses_fresh_ids(monkeypatch, tmp_path):
     assert spot["emitted"] == 75 and len(spot["sample"]) == 30
     assert not {r["source_id"] for r in rows} & {r["source_id"] for r in spot["sample"]}
     assert all(r["probability"] == 30 / 45 for r in spot["sample"])
+    path = folder / "spot-question-tags-1-b1.csv"
+    with path.open() as f:
+        spot_rows = list(csv.DictReader(f))
+    for row in spot_rows:
+        row.update(q_format_ok="yes", q_format_reason="checked source")
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=spot_rows[0])
+        writer.writeheader()
+        writer.writerows(spot_rows)
+    outputs = pilot.batches(root, "question-tags", inputs, infer, "hash", fields)
+    assert outputs.keys() == inputs.keys()
+
+
+def test_host_teacher_preserves_ratings_and_excludes_seen_text(monkeypatch, tmp_path):
+    from hashlib import sha256
+
+    from decode_predict.transform import host_teacher as teacher
+
+    monkeypatch.chdir(tmp_path)
+    folder = Path("runs/pilot")
+    folder.mkdir(parents=True)
+    (tmp_path / "pilot").mkdir()
+    texts = {"a": "A", "b": "B", "c": "A", **{str(i): str(i) for i in range(70)}}
+    pilot.save(folder / "question-tags-draw.json", {"input_hash": pilot.digest(texts)})
+    (folder / "spot-question-tags-6-b1.csv").write_text("source_id\nb\n")
+    output = {"q_framing": "friendly", "q_controversy": False, "q_relationship": "omit"}
+    raw = tmp_path / "pilot/question-tags-4.json"
+    pilot.save(raw, {"a": output})
+    sheet = folder / "question-tags-4.csv"
+    row = {
+        "source_id": "a",
+        "output_hash": pilot.digest(output),
+        **{k + "_ok": "yes" for k in ("speaker", "quote", *teacher.FIELDS)},
+    }
+    with sheet.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(row))
+        writer.writeheader()
+        writer.writerow(row)
+    monkeypatch.setattr(teacher, "GRADE_HASH", sha256(sheet.read_bytes()).hexdigest())
+    monkeypatch.setattr(teacher, "EXAMPLES", ["a"])
+    prompt, fresh = teacher.prepare(tmp_path, texts)
+    assert "friendly" in prompt and "q_relationship" not in prompt
+    assert fresh.keys() == texts.keys() - {"a", "b", "c"}
+
+    def fake(root, model, request, fields):
+        assert request.startswith(prompt) and model == teacher.model.BULK
+        return {"q_framing": "neutral", "q_controversy": False}
+
+    monkeypatch.setattr(teacher.model, "ask", fake)
+
+    def run(number):
+        return teacher.review_cues(
+            tmp_path, texts, dict.fromkeys(texts, "host"), number
+        )
+
+    run(1)
+    path = folder / "host-cues-1.csv"
+    with path.open() as f:
+        grades = list(csv.DictReader(f))
+    for grade in grades:
+        for name in ("speaker", "quote", *teacher.CUES):
+            grade[name + "_ok"] = "yes"
+            grade[name + "_reason"] = "verified"
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(grades[0]))
+        writer.writeheader()
+        writer.writerows(grades)
+    with pytest.raises(ValueError, match="Grade spot"):
+        run(None)
+    receipt = json.loads((folder / "spot-host-cues-1-b1.json").read_text())
+    assert receipt["inputs"] == 40 and len(receipt["sample"]) == 2 and receipt["seed"]
+    assert all(r["probability"] == 0.05 for r in receipt["sample"])
+    assert not {r["source_id"] for r in grades} & {
+        r["source_id"] for r in receipt["sample"]
+    }
+    raw.write_text(raw.read_text().replace("friendly", "neutral"))
+    with pytest.raises(ValueError, match="Unapproved"):
+        teacher.prepare(tmp_path, texts)
+    sheet.write_text("modified")
+    with pytest.raises(ValueError, match="Changed teacher"):
+        teacher.prepare(tmp_path, texts)

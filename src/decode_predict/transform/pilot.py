@@ -249,19 +249,19 @@ def batches(root, step, inputs, infer, phash, fields=FIELDS, *, size=424):
         if set(data) != set(batch):
             raise ValueError("Batch inputs changed")
         emitted = [k for k in batch if data[k] is not None]
-        total_emitted = len(emitted)
+        population = emitted
         if step == "question-tags":
             draw_meta = json.loads((folder / f"{step}-draw.json").read_text())
             tuned = {r["source_id"] for r in draw_meta["sample"]}
-            emitted = [key for key in emitted if key not in tuned]
-            if len(emitted) < 30:
+            population = [key for key in emitted if key not in tuned]
+            if len(population) < 30:
                 raise ValueError("Require 30 fresh question-tag checks")
-        n = len(emitted)
+        n = len(population)
         seed = digest([prefix, phash, i, "spot"])
         count = 30 if step == "question-tags" else (n + 19) // 20
-        draw = sorted(emitted, key=lambda k: sha256(f"{seed}|{k}".encode()).digest())[
-            :count
-        ]
+        draw = sorted(
+            population, key=lambda k: sha256(f"{seed}|{k}".encode()).digest()
+        )[:count]
         sample = [
             {"source_id": k, "N_h": n, "n_h": count, "probability": count / n}
             for k in draw
@@ -272,7 +272,7 @@ def batches(root, step, inputs, infer, phash, fields=FIELDS, *, size=424):
                 "batch": i,
                 "prompt_hash": phash,
                 "inputs": len(batch),
-                "emitted": total_emitted,
+                "emitted": len(emitted),
                 "seed": seed,
                 "sample": sample,
                 "results_hash": digest(data),
@@ -310,6 +310,10 @@ def tag_review(root, step, inputs, attribution, settings, infer, fields, number)
     )
 
     if number is None:
+        if step == "host-cues":
+            draw = json.loads(Path("runs/pilot/host-cues-draw.json").read_text())
+            pilot_ids = {row["source_id"] for row in draw["sample"]}
+            inputs = {key: text for key, text in inputs.items() if key not in pilot_ids}
         return batches(
             root,
             step,

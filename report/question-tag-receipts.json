@@ -1,0 +1,58 @@
+{
+  "question-tags-1.csv": {
+    "sha256": "46815795ea0c0372ad519ef0a02f24a408110e98d1ca1bbf3c7da78692d4facd",
+    "prompt_hash": "26ba28167528153f73d7bbcbccbf8f3e183bff28a723ba4d85c9103b426a5027",
+    "results_hash": "8beb25c6bd2aae6b51111175e5baf5ac588886a357e93fbc80fe5fb105f61587",
+    "seed": "a68cf233c21065c28d67e9fe5913f3d2d9a929358c3641b9640844266a9237e5",
+    "sample": 30,
+    "passed": false
+  },
+  "question-tags-2.csv": {
+    "sha256": "c37c50025016c0ef380a7e91770debfd3971fb2ac52e9931f7c555357af427eb",
+    "prompt_hash": "5fe8254ca1a56af52d092396dfaad85a532a96e92c81395332174bfb82d1ee2c",
+    "results_hash": "dd477bae3e6d9e571fe787e898f71f30687a9a1da578d5d9583e0a5b6aae0d72",
+    "seed": "a68cf233c21065c28d67e9fe5913f3d2d9a929358c3641b9640844266a9237e5",
+    "sample": 30,
+    "passed": false
+  },
+  "question-tags-3.csv": {
+    "sha256": "da87a77b03fb69fe0056107cce5aa0fe638e7077b6a627ecf92b41300279def9",
+    "prompt_hash": "8a33d9577d0ded9beea2193ae7a934926a5d444175b494bfc845f8af5e64b57e",
+    "results_hash": "3b05e6588d7e925e4b81ba2ce59f96bc894d41992ea551de12fb9e0bba128927",
+    "seed": "a68cf233c21065c28d67e9fe5913f3d2d9a929358c3641b9640844266a9237e5",
+    "sample": 30,
+    "passed": false
+  },
+  "question-tags-4.csv": {
+    "sha256": "778f9dc31efb214ee9e79d72c7f51a1b9f7c614d224f09a846f67cc8ff544dfa",
+    "prompt_hash": "fbb43eab81a463fa7cfe441042386dce7114de730ab55213f6dedde3c157996c",
+    "results_hash": "20440a5bd65bfcde9c2bf87744999f2cc03bd2e65bc4d571f6837e80c10bdf19",
+    "seed": "a68cf233c21065c28d67e9fe5913f3d2d9a929358c3641b9640844266a9237e5",
+    "sample": 30,
+    "passed": false
+  },
+  "question-tags-5.csv": {
+    "sha256": "693f605a375a4de639d19901ba0210b2a6bfb0bae3db3a756dfd653935a09ecd",
+    "prompt_hash": "00db3b84413d27d4e9fdc487b78de0f939e04633d86016a985df71c2f5440529",
+    "results_hash": "6aac340433278a4855c7c9490a5887602ed9139d58b9fa0da1e7c939309c0464",
+    "seed": "a68cf233c21065c28d67e9fe5913f3d2d9a929358c3641b9640844266a9237e5",
+    "sample": 30,
+    "passed": false
+  },
+  "question-tags-6.csv": {
+    "sha256": "69656f89d7c3739e5b8249793fd8c36f145aafc8992bf00bb912e2a58d4971b4",
+    "prompt_hash": "37aac3a25bb34bbbfbb62348dfda02b46cb35248ef4fd0aefe2bf1d40314e8b2",
+    "results_hash": "29cb4b04ee6e56362b86a6f54ffd86267a61b0ab5bcd1c9b157d18ee2f15c13d",
+    "seed": "a68cf233c21065c28d67e9fe5913f3d2d9a929358c3641b9640844266a9237e5",
+    "sample": 30,
+    "passed": true
+  },
+  "spot-question-tags-6-b1.csv": {
+    "sha256": "a7a3f0d4c5e78fa3e111855af25b9835c7af3c4e98f3034f49e94a9788b9d83e",
+    "prompt_hash": "37aac3a25bb34bbbfbb62348dfda02b46cb35248ef4fd0aefe2bf1d40314e8b2",
+    "results_hash": "1df80e50050a91c9b1d3a52221d4f413c67025822b7aa2f5ea190fe3eac6a9ef",
+    "seed": "2d910d773708b1cd61b250ad2ba9d1d10c234dacdef10159ed1a1a31419f43eb",
+    "sample": 30,
+    "passed": false
+  }
+}
