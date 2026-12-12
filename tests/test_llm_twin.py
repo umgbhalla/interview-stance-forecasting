@@ -99,3 +99,50 @@ def test_probe():
     assert probe_flags(q, probe).to_dict() == {4: True, 2: False}
     with pytest.raises(ValueError):
         probe_flags(q, probe.iloc[:1])
+
+
+def test_abstention_reasons(records, tmp_path, monkeypatch):
+    twin = LLMTwin(cache=tmp_path)
+    twin.fit(records)
+    q = pd.DataFrame(
+        {"topic": ["new", "Ben", "Ben on books", "invalid"], "date": "2021-01-01"}
+    )
+
+    def answer(cache, model, prompt, fields):
+        return {"stance": "3" if "invalid" in prompt else "abstain"}
+
+    monkeypatch.setattr("decode_predict.llm_twin.ask", answer)
+    assert twin.predict(q) == [None] * 4
+    assert [d["abstention_reason"] for d in twin.diagnostics] == [
+        "empty_evidence",
+        "masked_content",
+        "model_abstain",
+        "parse_failure",
+    ]
+    assert [d["quote_count"] for d in twin.diagnostics] == [0, 0, 4, 0]
+    prior = LLMTwin(0, cache=tmp_path)
+    prior.fit(records)
+    assert prior.predict(q.iloc[:1]) == [None]
+    assert prior.diagnostics[0]["abstention_reason"] == "model_abstain"
+
+
+def test_usage_receipt(records, tmp_path, monkeypatch):
+    msg = SimpleNamespace(
+        model=model.CHECK,
+        stop_reason="end_turn",
+        usage=SimpleNamespace(
+            model_dump=lambda mode: {"input_tokens": 10, "output_tokens": 3}
+        ),
+        content=[SimpleNamespace(type="text", text='{"stance":"1"}')],
+    )
+    monkeypatch.setattr(
+        model,
+        "client",
+        lambda: SimpleNamespace(messages=SimpleNamespace(create=lambda **kw: msg)),
+    )
+    twin = LLMTwin(cache=tmp_path)
+    twin.fit(records)
+    assert twin.predict(records.iloc[:1]) == [1]
+    key = twin.diagnostics[0]["prompt_hash"]
+    usage = json.loads((tmp_path / "usage" / (key + ".json")).read_text())
+    assert usage["input_tokens"] == 10 and usage["output_tokens"] == 3

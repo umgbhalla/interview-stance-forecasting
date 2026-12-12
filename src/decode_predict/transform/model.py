@@ -26,14 +26,24 @@ def client():
     return Anthropic(timeout=90, max_retries=3)
 
 
-def ask(root, model, prompt, fields):
-    schema = {
+def request_schema(fields):
+    return {
         "type": "object",
         "properties": fields,
         "required": list(fields),
         "additionalProperties": False,
     }
-    key = sha256(json.dumps([model, prompt, schema]).encode()).hexdigest()
+
+
+def request_key(model, prompt, fields):
+    return sha256(
+        json.dumps([model, prompt, request_schema(fields)]).encode()
+    ).hexdigest()
+
+
+def ask(root, model, prompt, fields):
+    schema = request_schema(fields)
+    key = request_key(model, prompt, fields)
     cache = root / "responses"
     cache.mkdir(exist_ok=True)
     path = cache / (key + ".json")
@@ -48,6 +58,18 @@ def ask(root, model, prompt, fields):
             "format": {"type": "json_schema", "schema": schema},
         },
     )
+    if hasattr(msg, "usage"):
+        usage = root / "usage"
+        usage.mkdir(exist_ok=True)
+        (usage / (key + ".json")).write_text(
+            json.dumps(
+                {
+                    "model": msg.model,
+                    "stop_reason": msg.stop_reason,
+                    **msg.usage.model_dump(mode="json"),
+                }
+            )
+        )
     if msg.stop_reason != "end_turn":
         raise RuntimeError(msg.stop_reason)
     result = json.loads(next(b.text for b in msg.content if b.type == "text"))

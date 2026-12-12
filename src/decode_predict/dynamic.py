@@ -36,7 +36,7 @@ def _check_training(frame):
 
 
 class DynamicTwin:
-    """Fit on long T3. The training topic map uses the same polarity as T3."""
+    """Estimate latent axes and optionally calibrate them to training stances."""
 
     name = "dynamic"
 
@@ -49,7 +49,53 @@ class DynamicTwin:
         self.warmup = warmup
         self.samples = samples
 
-    def fit(self, records: pd.DataFrame) -> None:
+    def fit(
+        self, records: pd.DataFrame, *, stances: pd.DataFrame | None = None
+    ) -> None:
+        self.topic_forecasts = None
+        if stances is None:
+            self._fit_walk(records)
+            return
+
+        # Extraction encodes "no axis signal" as zero. Only synthetic T3
+        # treats every placement as an actual observation.
+        _check_training(records)
+        if (
+            "split" in stances and not stances.split.isin(["train"]).all()
+        ) or not stances.stance.isin(range(-2, 3)).all():
+            raise ValueError("expected training stances")
+        positions = records.pivot(index="source_id", columns="axis", values="position")
+        if (
+            stances.empty
+            or not stances.source_id.is_unique
+            or set(positions.index) != set(stances.source_id)
+            or set(positions.columns) != {1, 2}
+            or not positions.abs().le(2).all().all()
+        ):
+            raise ValueError("expected both training axes per stance")
+        signal = records[records.position != 0]
+        if not signal.empty:
+            self._fit_walk(signal)
+        self.topic_forecasts = {}
+        for topic, group in stances.groupby("topic"):
+            axis = self.topic_axes.get(topic)
+            votes = np.ones(len(group))
+            if axis is not None:
+                x = positions.loc[group.source_id, axis].to_numpy()
+                observed = x != 0
+                if observed.any():
+                    # Weight previous judgments by the posterior predictive
+                    # density of their placement. Missing signals get average
+                    # weight. No shared polarity across topics is assumed.
+                    delta = x[observed, None] - self.draws[:, -1, axis - 1]
+                    likelihood = np.exp(-0.5 * (delta / 0.75) ** 2).mean(axis=1)
+                    votes[observed] = likelihood / likelihood.mean()
+            counts = np.bincount(
+                group.stance.to_numpy(dtype=int) + 2, weights=votes, minlength=5
+            )
+            self.topic_forecasts[topic] = int(counts.argmax()) - 2
+
+    def _fit_walk(self, records):
         _check_training(records)
         if records.empty:
             raise ValueError("empty T3")
@@ -84,6 +130,8 @@ class DynamicTwin:
         }
 
     def predict(self, questions: pd.DataFrame) -> list[int | None]:
+        if self.topic_forecasts is not None:
+            return [self.topic_forecasts.get(t) for t in questions["topic"]]
         return [self.forecasts.get(self.topic_axes.get(t)) for t in questions["topic"]]
 
     def plot(self, path):
