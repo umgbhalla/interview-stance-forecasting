@@ -40,3 +40,14 @@ separately. With no expected disagreement, alpha is undefined.
 Both sign and parent-topic accuracy must reach 90/100. Accuracy on covered
 passages is diagnostic only. No report run authorizes a batch, performs
 adjudication, or opens the held-out gate.
+
+## Multi-claim development passages
+
+The one-row projection above applies only to a separately aligned
+single-claim evaluation. GOLD100 instead has multiple claims within some
+passages. Do not drop duplicates by source ID or force a sign on a
+no-stance passage. Use the [DEV agreement report](dev-agreement.md) for
+the original and adjudicated development comparisons. It preserves the
+reviewed claim indices, accounts for missed and extra claims separately,
+and does not open the TEST answers. Contested extraction decisions are
+distinct from the size of a production review queue.
