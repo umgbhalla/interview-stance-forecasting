@@ -48,3 +48,18 @@ def test_stance_join_refuses_ambiguous_identity_and_unmatched_features():
         join_v1(labels, q.assign(attribution_method="other"))
     with pytest.raises(pd.errors.MergeError):
         join_v1(labels, pd.concat([q, q]))
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [("model_eligible", False), ("topic_excluded", True), ("status", "unresolved")],
+)
+def test_screen_before_question_weights(field, value):
+    labels, questions = inputs()
+    labels["model_eligible"] = True
+    labels["topic_excluded"] = False
+    labels["status"] = "resolved"
+    labels.loc[0, field] = value
+    rows = join_v1(labels, questions)
+    assert rows.source_id.tolist() == ["turn:s:2"]
+    assert rows.weight.tolist() == [1.0]
