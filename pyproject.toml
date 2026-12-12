@@ -15,3 +15,6 @@ decode-predict = "decode_predict:main"
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
 build-backend = "uv_build"
+
+[project.optional-dependencies]
+tabular = ["numpy>=2.1,<3", "pandas>=2.2,<3", "scikit-learn>=1.6,<1.8", "pytest>=8"]
