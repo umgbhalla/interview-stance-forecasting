@@ -74,11 +74,41 @@ The default hybrid uses the depth-3 tree. Pass `model=` for another
 learned backend. For each training date, the quote twin sees only earlier
 training dates, with just date, topic and quote. For each validation fold
 it sees only the fit block. It receives topic and date as the query.
-Unknown topics and abstentions give zero quote stance. A topic with no
-evidence never triggers a no-quote prompt.
+Missing quote features use -3, outside the stance range. Zero remains
+neutral. A topic with no earlier evidence never triggers a prompt.
+`hybrid.quote_abstentions` records one entry per missing date and topic
+in each fit or prediction call. It distinguishes absent evidence from a
+quote twin abstention. The tree still returns a stance.
 
 Join T3 to the fit block by episode, source and date. Require one placement
 on each axis per source. The two extra positions are means across all
 sources on the latest preceding training date. They describe the speaker
 and apply to unseen topics too. The first date has zero prior positions.
 T2 retains its usual source order within each date.
+
+## Replaying the tabular comparison
+
+Use the matching config and local directory containing the frozen
+`manifest.csv`, `splits.json`, `t1.parquet` and `t3.parquet`. For #4530
+the private dataset revision is `ab91ee16253523c977614d2509a56e9e771ab30f`.
+The runner verifies the split checksum, training IDs and dates before fitting.
+Use the runtime environment for any uncached calls.
+
+```sh
+TABPFN_DISABLE_TELEMETRY=1 uv run --locked --extra tabular scripts/tabular-cv.py \
+    configs/ben-affleck.yaml data/derived/ben-affleck runs/tabular-4530
+```
+
+Each track uses all eligible training episode dates for its own `cv.folds`
+windows, including dates without extracted records. The two tracks have
+different validation rows. Compare models within each track.
+
+- `tabular.md` ranks twins by macro-F1. It highlights topic accuracies above
+  the fold majority. The paired 95% intervals use 1,000 record resamples with
+  replacement, each shared by all twins. Episode clustering can make these
+  intervals too narrow. Small topic counts warrant caution.
+- `tabular-deltas.csv` and `tabular-topics.csv` retain full precision.
+- `tabular-predictions.csv` identifies each validation record and fit cutoff.
+  `tabular-abstentions.csv` gives one reason per missing final prediction.
+  `quote-abstentions.csv` records missing M5 features separately. Repeated
+  prefixes across folds can log the same date and topic more than once.
