@@ -111,8 +111,9 @@ def write_tables(out, records, vectors):
     ):
         raise ValueError("Expected chronological training records only")
     out.mkdir(exist_ok=True, parents=True)
+    columns = (*T1, "target") if "target" in records[0] else T1
     tables = {
-        "t1": [{k: r[k] for k in T1} for r in records],
+        "t1": [{k: r[k] for k in columns} for r in records],
         "t2": list(summary(records)),
         "t3": list(placements(records)),
         "t4": list(links(records, vectors)),

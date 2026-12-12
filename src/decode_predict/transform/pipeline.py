@@ -22,7 +22,10 @@ def audit_sheet(path, manifest, rows, audit, checks):
                 "context": turn["text"][
                     max(0, r["span_start"] - 150) : r["span_end"] + 150
                 ],
-                **{"sonnet_" + k: check[k] for k in ("topic", "stance")},
+                **{
+                    "sonnet_" + k: (check[k] if check.get("valid", True) else None)
+                    for k in ("topic", "stance")
+                },
                 **{
                     "reextracted_" + k: (check["independent"] or {}).get(k)
                     for k in ("topic", "stance", "hedge", "quote")
@@ -57,7 +60,11 @@ def agreement(audit, checks):
     """Use all sampled Haiku rows as denominator, including Sonnet abstentions."""
     if any(r["model"] != BULK for r in audit):
         raise ValueError("Expected a Haiku-only sample")
-    pairs = [(a, b) for a, b in zip(audit, checks, strict=True) if b is not None]
+    pairs = [
+        (a, b)
+        for a, b in zip(audit, checks, strict=True)
+        if b is not None and b.get("valid", True)
+    ]
     return {
         "sample": len(audit),
         "usable": len(pairs),
@@ -78,9 +85,9 @@ def transform(cfg, root, out, split, manifest, rows):
     train = [r for r in rows if r["episode_id"] in ids]
     records, audit, checks, failures = run_extraction(root, cfg, train)
     sources = {r["id"]: r["source"] for r in manifest if r["id"] in ids}
-    write_tracks(out, records, embed([r["question"] for r in records]), sources)
     path = root / "audit.csv"
     audit_sheet(path, manifest, train, audit, checks)
+    write_tracks(out, records, embed([r["question"] for r in records]), sources)
     print("Records by source", dict(Counter(sources[r["episode_id"]] for r in records)))
     print("Other", sum(r["topic"] == "other" for r in records), "of", len(records))
     print("Haiku and Sonnet agreement", agreement(audit, checks))
