@@ -83,6 +83,8 @@ def evaluate(rows, fields=FIELDS, *, spot=False):
     emitted = [r for r in rows if r["status"] == "accepted"]
     scores = {key: sum(r[key + "_ok"] == "yes" for r in emitted) for key in fields}
     limits = {**LIMITS, **{k: 0.8 for k in fields if k.startswith("q_")}}
+    if "target" in fields and "sign" not in fields:
+        limits["target"] = 0.9
     passed = len(emitted) >= (1 if spot else 20) and all(
         scores[k] >= limit * len(emitted) for k, limit in limits.items() if k in fields
     )

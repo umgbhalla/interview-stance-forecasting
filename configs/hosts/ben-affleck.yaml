@@ -73,3 +73,6 @@ sha256: 928d5ed39ae6682ab14ad8b5200a450623e12bfacd66fd9a5fba4d873e505c43
 receipt: 4679
 mask_names: Lopez Dennis Lehane Fields Gwyneth Paltrow Alex Alec Baldwin William Cabot Freeman Messina Fanning Cooper Miller Phil Knight
 host_inputs_sha256: 9c41bb456f045639d832a6f56147ac860d3cc20a8313267b17fd30248a36a69d
+
+# C4 masked-question examples outside the 30-question draw.
+example_grades_sha256: 1ff667d3db88b1d50d83ed1f3bb5e6269577bafa79201ab14272a05295f55e9b

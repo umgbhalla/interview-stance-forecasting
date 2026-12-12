@@ -52,7 +52,7 @@ def test_masked_question_only(monkeypatch):
     def check(root, provider, prompt, fields):
         assert "SPEAKER" in prompt and "PERSON" in prompt
         assert "Alice" not in prompt and "Bob" not in prompt
-        assert set(fields) == {"topic", "target"}
+        assert set(fields) == {"topic", "target", "anchor_words"}
         return {"topic": "other", "target": "unspecified"}
 
     monkeypatch.setattr(model, "ask", check)

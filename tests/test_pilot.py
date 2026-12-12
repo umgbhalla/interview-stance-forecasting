@@ -198,3 +198,21 @@ def test_examples_require_approved_unchanged_source(tmp_path, monkeypatch):
         else:
             with pytest.raises(ValueError, match="Unverified"):
                 pilot.examples(tmp_path, plan, answers, cfg)
+
+
+@pytest.mark.parametrize("correct,passed", [(26, False), (27, True)])
+def test_host_target_gate(correct, passed):
+    fields = ("speaker", "quote", "topic", "target")
+    rows = [
+        {
+            "source_id": str(i),
+            "status": "accepted",
+            **{k + "_reason": "source checked" for k in fields},
+            **{k + "_ok": "yes" for k in fields},
+            "target_ok": "yes" if i < correct else "no",
+        }
+        for i in range(30)
+    ]
+    assert pilot.evaluate(rows, fields)["passed"] is passed
+    rows[0]["target_ok"] = "no"
+    assert not pilot.evaluate(rows[:4], fields, spot=True)["passed"]

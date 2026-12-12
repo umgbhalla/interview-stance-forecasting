@@ -1,9 +1,44 @@
 # Training questions and sign audit
 
+## C4 masked-question review
+
+The original #4681 host_inputs.parquet (SHA256 prefix 9c41bb45) is
+**provisional, failed target review**. Retain it for the #4756 frozen
+comparison. The reviewed replacement in the data cowtree is
+`data/raw/ben-affleck/host-question-r3/host_inputs.parquet`, SHA256
+`2d585775647f1003a01d06a7f7e2a9610cd67a25a2fc07eacd7b3954515126ec`.
+The masked text and IDs match the original. There are 32 changed topics
+and 86 changed target strings. The original 195 labels are unchanged.
+Use this version explicitly for new v2 transformations. It has no v3
+context resolution and retains 32 unspecified targets and 46 other topics.
+
+| Round | Correct targets | Correct topics | Grade CSV on the board |
+|---|---:|---:|---|
+| Original Haiku replay | 23/30 | 26/30 | #4840 |
+| Five examples | 22/30 | 22/30 | #4843 |
+| Evidence words before labels | 27/30 | 26/30 | #4844 |
+
+The target gate is 90% and the topic gate is 80%. Check the specific
+object and action from the masked host words only. Reject invented
+qualifiers, missing material restrictions and targets over eight words.
+Use unspecified for unresolved references. The five reviewed examples
+were outside the fixed 27/108 publisher and 3/11 caption draw.
+The frozen round 3 prompt passed both batch checks (4/64 and 3/55).
+Five of seven checked questions were also in the pilot. These are
+development checks and provide limited evidence about unseen questions.
+
+## Replay
+
 The split from post 4530 stays fixed. No episodes or answers moved. The
 alignment freeze in post 4679 binds the split digest and the question,
 answer, source and offsets of each of 559 training turns. Rebuild after
-the original training run with the same local sources and cached labels.
+the original training run with the same local sources, cached labels,
+runs/pilot/host-examples.csv, local pilot/host-examples.json, and the
+graded host-question and spot-host-question receipts under runs/pilot.
+The archived pilot CSVs are in board thread #4839. For a new round append
+its number to the command, grade the created sheet and verify before
+scaling. Preserve earlier rounds. The command without a round resumes
+the latest passing prompt and stops for each pending spot check.
 
 ```sh
 uv run --locked python -m decode_predict.questions configs/ben-affleck.yaml
@@ -18,7 +53,9 @@ The topic vocabulary itself was developed on the training corpus.
 
 ## Files
 
-Keep the following in `data/raw/ben-affleck/` on Hyperion.
+Keep the following in `data/raw/ben-affleck/` on Hyperion. Revised
+host_inputs and host_records live under host-question-rN/ so the
+original inputs stay frozen.
 
 - `host_turns.parquet` keeps the preceding host text, raw answer, source
   indices and pairing status for every frozen answer turn.
