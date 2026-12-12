@@ -1,0 +1,44 @@
+[
+  {
+    "lane": "v1",
+    "file": "manifest.csv",
+    "sha256": "d91fd59a7d92705c863f11470e46b7105aa6d44f3213bc5cf12a32f2091c2d83",
+    "sealed": false
+  },
+  {
+    "lane": "broadcast",
+    "file": "broadcast/manifest.csv",
+    "sha256": "8dbf13f04824e678a8ba8b6d8200100e5bc016ebf8bf5ac3151146c3cf7f3309",
+    "sealed": false
+  },
+  {
+    "lane": "broadcast",
+    "file": "broadcast/supplement.csv",
+    "sha256": "b830eab8e93dc207933359b612bdf2221e7a88817cff0acb85c928004dd14b3f",
+    "sealed": false
+  },
+  {
+    "lane": "gov",
+    "file": "gov/manifest.csv",
+    "sha256": "5968ea2f0620e41377fc46af7311b349211ad3747454c4dbc5f61ef11e8d1722",
+    "sealed": false
+  },
+  {
+    "lane": "gov",
+    "file": "gov/sealed-podcast-leads.csv",
+    "sha256": "3946ffd6165f571cf0fe0b11a5055a108709d75cd8c03605d324ef0392321ef1",
+    "sealed": true
+  },
+  {
+    "lane": "print",
+    "file": "print/manifest.csv",
+    "sha256": "dee29aa7b9c6785a8c41186442d17bccb60437f66c123a3e3499433bf561f271",
+    "sealed": false
+  },
+  {
+    "lane": "print",
+    "file": "print/sealed-leads.csv",
+    "sha256": "41789a6c7299ac402881486507e16617d0720399ba73116f3a1105bdb6f0ee3b",
+    "sealed": true
+  }
+]
