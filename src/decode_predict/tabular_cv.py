@@ -123,6 +123,6 @@ def missing_counts(questions, events):
                 if event["stage"] == stage and event["fold"] == fold
             )
             counts.append(
-                {"fold": int(fold), "stage": stage, "inputs": total, "missing_llm": n}
+                {"fold": int(fold), "stage": stage, "inputs": total, "missing_quote": n}
             )
     return counts

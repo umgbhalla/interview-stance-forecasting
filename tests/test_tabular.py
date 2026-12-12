@@ -71,7 +71,7 @@ def test_hybrid(records, questions):
             quote_stance=frame.topic.map({"t4": 2}).fillna(-2),
             axis_1=0,
             axis_2=1,
-            missing_llm=False,
+            missing_quote=False,
         )
 
     model.fit(T2(augmented(table.examples), augmented(table.snapshots)))
@@ -113,29 +113,18 @@ def test_corels_default_only():
 def test_hybrid_prefix_and_fold_boundaries(monkeypatch):
     from decode_predict.tabular import HYBRID, HybridTwin
 
-    class Quotes:
-        def fit(self, rows):
-            assert list(rows) == ["date", "topic", "quote"]
-            self.rows = rows
-
-        def predict(self, questions):
-            assert list(questions) == ["topic", "date"]
-            assert self.rows.date.max() < questions.date.min()
-            assert set(questions.topic) <= set(self.rows.topic)
-            return [2] * len(questions)
-
     t1 = pd.read_parquet("data/fixtures/t1.parquet")
     t3 = pd.read_parquet("data/fixtures/t3.parquet")
     t1.loc[4, "date"] = t1.date[3]
     t3.loc[t3.source_id == t1.source_id[4], "date"] = t1.date[3]
     train = t1.iloc[:6]
-    twin = HybridTwin(Quotes(), t3)
+    twin = HybridTwin(t3)
     matrices = []
     matrix = twin._matrix
 
     def capture(frame):
-        assert frame.missing_llm.dtype == bool
-        assert frame.missing_llm.equals(frame.quote_stance.isna())
+        assert frame.missing_quote.dtype == bool
+        assert frame.missing_quote.equals(frame.quote_stance.isna())
         matrices.append(frame[list(HYBRID)].to_numpy(dtype=float))
         return matrix(frame)
 
@@ -144,8 +133,8 @@ def test_hybrid_prefix_and_fold_boundaries(monkeypatch):
     np.testing.assert_equal(
         matrices[0][:3], [[np.nan, 0, 0, 1], [np.nan, 1, 0, 1], [np.nan, 0, 1, 1]]
     )
-    np.testing.assert_equal(matrices[0][3:5], [[2, 0, -2, 0]] * 2)
-    np.testing.assert_equal(matrices[0][5], [2, 0, 1, 0])
+    np.testing.assert_equal(matrices[0][3:5], [[1, 0, -2, 0]] * 2)
+    np.testing.assert_equal(matrices[0][5], [-2, 0, 1, 0])
     q = pd.DataFrame(
         {
             "topic": ["new", "books"],
@@ -156,28 +145,16 @@ def test_hybrid_prefix_and_fold_boundaries(monkeypatch):
         index=[3, 3],
     )
     assert len(twin.predict(q)) == 2
-    np.testing.assert_equal(matrices[-1], [[np.nan, 0, 1, 1], [2, 0, 1, 0]])
+    np.testing.assert_equal(matrices[-1], [[np.nan, 0, 1, 1], [0.5, 0, 1, 0]])
     assert twin.quote_abstentions[-1]["reason"].startswith("No prior")
-    monkeypatch.setattr(twin.llm, "predict", lambda inputs: [0, None])
-    twin.predict(q.assign(topic=["books", "music"]))
-    np.testing.assert_equal(matrices[-1], [[0, 0, 1, 0], [np.nan, 0, 1, 1]])
-    assert twin.quote_abstentions[-1]["topic"] == "music"
-    assert twin.quote_abstentions[-1]["reason"].startswith("Quote twin")
-    twin.llm.diagnostics = [
-        {"abstention_reason": None},
-        {"abstention_reason": "parse_failure", "prompt_hash": "abc"},
-    ]
-    twin.predict(q.assign(topic=["books", "music"]))
-    assert twin.quote_abstentions[-1]["reason"] == "parse_failure"
-    assert twin.quote_abstentions[-1]["prompt_hash"] == "abc"
     twin.predict(q.assign(topic=["unseen", "unseen"]))
     assert twin.quote_abstentions[-1]["missing_inputs"] == 2
     with pytest.raises(ValueError, match="follow"):
         twin.predict(train)
     with pytest.raises(ValueError, match="train split"):
-        HybridTwin(Quotes(), t3.assign(split="held-out")).fit(train)
+        HybridTwin(t3.assign(split="held-out")).fit(train)
     with pytest.raises(ValueError, match="T3 axes"):
-        HybridTwin(Quotes(), t3.iloc[1:]).fit(train)
+        HybridTwin(t3.iloc[1:]).fit(train)
 
 
 @pytest.mark.parametrize("model", ["tree", "random-forest"])
@@ -185,7 +162,7 @@ def test_missing_quote_with_neutral_and_invalid_inputs(model, records):
     t = build_t2(records)
     for frame in (t.examples, t.snapshots):
         frame["quote_stance"] = np.where(frame.topic.eq("t0"), np.nan, 1.0)
-        frame["missing_llm"] = frame.quote_stance.isna()
+        frame["missing_quote"] = frame.quote_stance.isna()
         frame[["axis_1", "axis_2"]] = 0
     twin = TabularTwin(model, hybrid=True)
     twin.fit(t)
@@ -195,8 +172,8 @@ def test_missing_quote_with_neutral_and_invalid_inputs(model, records):
         assert np.isnan(x[0, column])
     else:
         assert x[0, column] == 1
-    assert x[0, twin.columns.index("missing_llm")] == 1
+    assert x[0, twin.columns.index("missing_quote")] == 1
     with pytest.raises(ValueError, match="flag"):
-        twin._matrix(t.examples.assign(missing_llm=False))
+        twin._matrix(t.examples.assign(missing_quote=False))
     with pytest.raises(ValueError, match="nonfinite"):
         twin._matrix(t.examples.assign(axis_2=np.nan))

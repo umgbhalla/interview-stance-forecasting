@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 FEATURES = ("last", "mean", "slope", "count", "recency", "hedge_share")
-HYBRID = ("quote_stance", "axis_1", "axis_2", "missing_llm")
+HYBRID = ("quote_stance", "axis_1", "axis_2", "missing_quote")
 ORDINAL = ("fft", "corels", "rulefit")
 MODELS = (
     "last-stance",
@@ -135,10 +135,10 @@ class TabularTwin:
         if "quote_stance" in self.columns:
             missing = features.quote_stance.isna()
             if (
-                not features.missing_llm.equals(missing)
-                or not features.quote_stance[~missing].isin(range(-2, 3)).all()
+                not features.missing_quote.equals(missing)
+                or not features.quote_stance[~missing].between(-2, 2).all()
             ):
-                raise ValueError("invalid quote stance or missing_llm flag")
+                raise ValueError("invalid quote stance or missing_quote flag")
             if self.model != "tree":
                 # Other backends may require finite input. Fit only on this prefix.
                 if not self.ready:
@@ -206,7 +206,7 @@ class TabularTwin:
             frame.loc[~topics.isin(self.final.index).to_numpy(), "quote_stance"] = (
                 np.nan
             )
-            frame["missing_llm"] = frame.quote_stance.isna()
+            frame["missing_quote"] = frame.quote_stance.isna()
         return self._predict_frame(frame)
 
     def _predict_frame(self, frame):
@@ -249,11 +249,10 @@ def tabpfn_checkpoint() -> Path:
 
 
 class HybridTwin(TabularTwin):
-    """M5 with a quote twin and latest prior daily T3 axis means."""
+    """M5 with prior T1 quote stances and latest prior daily T3 axis means."""
 
-    def __init__(self, llm, t3, model="tree", *, checkpoint=None):
+    def __init__(self, t3, model="tree", *, checkpoint=None):
         super().__init__(model, hybrid=True, checkpoint=checkpoint)
-        self.llm = llm
         self.t3 = t3
 
     def fit(self, records: pd.DataFrame) -> None:
@@ -275,65 +274,45 @@ class HybridTwin(TabularTwin):
         examples = table.examples
         examples[["axis_1", "axis_2"]] = 0.0
         examples["quote_stance"] = np.nan
-        self.known = set()
+        self.history = {}
         previous = None
         for day, group in records.groupby("date", sort=False):
             if previous is not None:
-                # Fit only on the prefix even if the supplied LLM lacks a date guard.
-                self._fit_quotes(records.iloc[: group.index[0]])
                 examples.loc[group.index, ["axis_1", "axis_2"]] = daily.loc[
                     previous
                 ].values
             guesses = self._quotes(group[["topic", "date"]])
             examples.loc[group.index, "quote_stance"] = group.topic.map(guesses)
+            # Add labels only after every example on this date has its features.
+            for topic, stance in zip(group.topic, group.stance, strict=True):
+                self.history.setdefault(topic, []).append(int(stance))
             previous = day
-        self._fit_quotes(records)
         self.last_day = pd.Timestamp(previous)
-        examples["missing_llm"] = examples.quote_stance.isna()
+        examples["missing_quote"] = examples.quote_stance.isna()
         table.snapshots["quote_stance"] = np.nan
-        table.snapshots["missing_llm"] = True
+        table.snapshots["missing_quote"] = True
         for axis in (1, 2):
             table.snapshots[f"axis_{axis}"] = daily.at[previous, axis]
         super().fit(table)
 
-    def _fit_quotes(self, records):
-        self.known = set(records.topic)
-        self.llm.fit(records[["date", "topic", "quote"]])
-
     def _quotes(self, inputs):
-        # Without evidence a no-quote prior would contaminate the M5 feature.
         counts = inputs.topic.value_counts()
-        inputs = inputs.drop_duplicates()
-        known = inputs.loc[inputs.topic.isin(self.known)]
-        values = self.llm.predict(known) if not known.empty else []
-        guesses = dict(zip(known.topic, values, strict=True))
-        details = {}
-        if not known.empty and hasattr(self.llm, "diagnostics"):
-            details = dict(zip(known.topic, self.llm.diagnostics, strict=True))
-        for topic, day in inputs.itertuples(index=False, name=None):
-            value = guesses.get(topic)
-            if value is not None and value not in range(-2, 3):
-                raise ValueError("invalid quote stance")
-            if value is None:
-                detail = details.get(topic, {})
-                reason = "No prior topic evidence, no prompt sent"
-                if topic in self.known:
-                    reason = (
-                        detail.get("abstention_reason")
-                        or "Quote twin returned abstain with prior topic evidence"
-                    )
+        values = {}
+        for topic, day in inputs.drop_duplicates().itertuples(index=False, name=None):
+            if topic in self.history:
+                values[topic] = float(np.median(self.history[topic][-5:]))
+            else:
                 self.quote_abstentions.append(
                     {
                         "stage": "predict" if self.ready else "fit",
                         "topic": topic,
                         "date": day,
-                        "reason": reason,
+                        "reason": "No prior topic evidence",
                         "missing_inputs": int(counts[topic]),
-                        "prompt_hash": detail.get("prompt_hash"),
                     }
                 )
-                guesses[topic] = np.nan
-        return guesses
+                values[topic] = np.nan
+        return values
 
     def predict(self, questions):
         if not self.ready:
@@ -348,5 +327,5 @@ class HybridTwin(TabularTwin):
         for _, group in inputs.groupby("date"):
             guesses = self._quotes(group)
             frame.loc[group.index, "quote_stance"] = group.topic.map(guesses)
-        frame["missing_llm"] = frame.quote_stance.isna()
+        frame["missing_quote"] = frame.quote_stance.isna()
         return self._predict_frame(frame)

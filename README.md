@@ -36,9 +36,14 @@ The model receives masked answer chunks only, without the host question. Chunks 
 - T2 summarizes each topic at training end. Slope and recency use days. Fit supervised models on prior-only histories.
 - T3 contains two placements per record. Negative means progressive on policy or industry insider. Positive means conservative or outsider. Zero also encodes insufficient evidence. The topic map chooses the larger total absolute signal and omits ties. Axis polarity may differ from proposition agreement.
 - T4 links canonical questions to earlier training dates by cosine of normalized BGE-small-en-v1.5 CLS embeddings. First-date links are null.
-- Probe stores both models' no-transcript guesses for all 31 topic buckets. Matching to held-out labels is deferred.
 
 Review `data/raw/<subject>/audit.csv` against the source links and context. Mark speaker_ok, quote_ok, topic_ok and stance_ok for each row. The sonnet_topic and sonnet_stance columns refer to the fixed quote. The reextracted columns show the independent Sonnet extraction, or blanks when unusable. Record disagreements in notes. The sample emphasizes topic coverage and does not estimate corpus-wide accuracy. Preserve it across reruns. Umang and remote.claude must check 50 rows and Umang must approve at least 45 correct before proceeding. No held-out extraction, linking or scoring runs here.
+
+## Prediction boundary
+
+LLMs may transform source evidence. Only tabular, content, dynamic and
+hybrid models predict stances. Scoring uses deterministic code. Previously
+cached answer guesses and leak probes stay outside both stages.
 
 ## Train-only report
 
@@ -54,15 +59,13 @@ Each paired draw uses identical row indices for the twin and its majority refere
 Abstentions stay blank in predictions and count as incorrect. Zero denotes balanced stance.
 Each track includes `topics.csv` with per-topic accuracy, `abstentions.csv` with one reason per missing prediction,
 and `hybrid_inputs.csv` for missing quote features.
-The directory also includes the full scorecard by coverage, probe match and topic, plus per-record predictions.
+The directory also includes the full scorecard by coverage and topic, plus per-record predictions.
 A run needs the two model extras, a C++ compiler and CMake. The first run fetches the TabPFN checkpoint.
-See [tabular setup](docs/tabular.md) and [LLM inputs](docs/llm_twin.md).
-Cache files in `runs/llm_cache` permit replay without new Sonnet calls.
+See [tabular setup](docs/tabular.md) and [historical LLM references only](docs/llm_twin.md).
 
 Four blocks of distinct train dates define three expanding validation windows.
-Each prior prefix supplies the tabular histories, T3 axis map, T4 question index, content threshold and masked quotes.
+Each prior prefix supplies the tabular histories, T3 axis map, T4 question index, content threshold and extracted T1 stance histories.
 All models see only topic and date as validation inputs. A target is one extracted opinion.
-A probe match means either no-transcript guess equals that label. A match alone cannot establish memorization.
 The fixed topic vocabulary and machine labels limit interpretation. Human review is still pending.
 The report stays local and is excluded from dataset uploads.
 
@@ -86,6 +89,4 @@ After the audit gate, the integration contract for any subject is as follows.
   for the nearest training source, cosine and gated stance in input order.
 - Pass aligned ordered outputs from any set of twins to
   `decode_predict.score.scoreboard(questions, {twin.name: predictions})`.
-  Include question_id, topic, gold_stance and boolean covered and leaked columns.
-  Supply a separate evaluation for each probe if needed. Missing probe results
-  must be resolved before assigning a clean label. See the report for scoring rules.
+  Include question_id, topic, gold_stance and a boolean covered column.

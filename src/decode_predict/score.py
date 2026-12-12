@@ -20,6 +20,13 @@ def metrics(y, p):
 
 
 def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000):
+    if any(
+        name.casefold() in {"llm", "llm-prior", "llm ceiling", "leak probe"}
+        for name in predictions
+    ):
+        raise ValueError(
+            "Historical LLM references are outside the candidate scoreboard"
+        )
     if (
         questions.empty
         or questions.question_id.isna().any()
@@ -28,7 +35,8 @@ def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000
         or questions.topic.isna().any()
         or any(
             col.isna().any() or not pd.api.types.is_bool_dtype(col)
-            for col in (questions.covered, questions.leaked)
+            for col in [questions.covered]
+            + ([questions.leaked] if "leaked" in questions else [])
         )
     ):
         raise ValueError(
@@ -42,21 +50,17 @@ def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000
         ):
             raise ValueError(f"Invalid predictions for {name}")
         answers[name] = np.array([3 if v is None else v for v in values])
-    covered, leaked = questions.covered, questions.leaked
+    covered = questions.covered
     groups = {
         "all": np.ones(len(gold), bool),
         "covered": covered,
         "uncovered": ~covered,
-        "leaked": leaked,
-        "clean": ~leaked,
     }
-    groups.update(
-        {
-            f"{a}/{b}": groups[a] & groups[b]
-            for a in ("covered", "uncovered")
-            for b in ("leaked", "clean")
-        }
-    )
+    if "leaked" in questions:
+        groups.update(leaked=questions.leaked, clean=~questions.leaked)
+        for a in ("covered", "uncovered"):
+            for b in ("leaked", "clean"):
+                groups[f"{a}/{b}"] = groups[a] & groups[b]
     groups.update(
         {f"topic/{t}": questions.topic == t for t in sorted(questions.topic.unique())}
     )

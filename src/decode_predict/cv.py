@@ -35,12 +35,11 @@ def axis_map(t1, t3):
     return pd.DataFrame({"topic": axes.index, "axis": axes.values})
 
 
-def predict_fold(fit, valid, t3, t4, cfg, feature_log, fold):
+def predict_fold(fit, valid, t3, t4, feature_log, fold):
     import pandas as pd
 
     from .content import ContentTwin
     from .dynamic import DynamicTwin
-    from .llm_twin import LLMTwin
     from .tabular import MODELS, HybridTwin, TabularTwin, build_t2, tabpfn_checkpoint
 
     # No quote, answer rewrite or label from a validation record reaches a twin.
@@ -65,26 +64,12 @@ def predict_fold(fit, valid, t3, t4, cfg, feature_log, fold):
         )
         twin.fit(table)
         predictions[name] = twin.predict(inputs)
-    diagnostics = {}
-    for twin in [
-        LLMTwin(k=0, cfg=cfg),
-        LLMTwin(k=5, cfg=cfg),
-        HybridTwin(LLMTwin(k=5, cfg=cfg), train3),
-    ]:
-        twin.fit(fit)
-        predictions[twin.name] = twin.predict(inputs)
-        if isinstance(twin, LLMTwin):
-            for column in ("prompt_hash", "quote_count", "abstention_reason"):
-                diagnostics[f"{twin.name}_{column}"] = [
-                    row[column] for row in twin.diagnostics
-                ]
-        else:
-            feature_log.extend(
-                {**event, "fold": fold} for event in twin.quote_abstentions
-            )
+    hybrid = HybridTwin(train3)
+    hybrid.fit(fit)
+    predictions[hybrid.name] = hybrid.predict(inputs)
+    feature_log.extend({**event, "fold": fold} for event in hybrid.quote_abstentions)
     details = pd.DataFrame(
         {
-            **diagnostics,
             "question_id": valid.source_id,
             "episode_id": valid.episode_id,
             "date": valid.date,
@@ -107,10 +92,8 @@ def predict_fold(fit, valid, t3, t4, cfg, feature_log, fold):
     return details, predictions
 
 
-def evaluate(manifest, split, t1, t3, t4, probe, cfg, feature_log=None):
+def evaluate(manifest, split, t1, t3, t4, feature_log=None):
     import pandas as pd
-
-    from .transform.model import BULK, CHECK
 
     train = set(split["train"])
     if train.intersection(split["held_out"]):
@@ -126,18 +109,9 @@ def evaluate(manifest, split, t1, t3, t4, probe, cfg, feature_log=None):
     answers = {}
     for i, (fit, valid) in enumerate(folds(t1, dates.values()), 1):
         print(f"CV {i}: {len(fit)} prior, {len(valid)} validation", flush=True)
-        questions, predictions = predict_fold(fit, valid, t3, t4, cfg, feature_log, i)
+        questions, predictions = predict_fold(fit, valid, t3, t4, feature_log, i)
         parts.append(questions.assign(fold=i, fit_end=fit.date.max(), fit_n=len(fit)))
         for name, values in predictions.items():
             answers.setdefault(name, []).extend(values)
     q = pd.concat(parts, ignore_index=True)
-    guesses = probe.pivot(index="topic", columns="model", values="guess").loc[
-        q.topic, [BULK, CHECK]
-    ]
-    if not guesses.isin(range(-2, 3)).all().all():
-        raise ValueError("Missing probe")
-    q["haiku_hit"], q["sonnet_hit"] = (
-        guesses.to_numpy() == q.gold_stance.to_numpy()[:, None]
-    ).T
-    q["leaked"] = q.haiku_hit | q.sonnet_hit
     return q, answers

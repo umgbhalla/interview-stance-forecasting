@@ -9,7 +9,6 @@ import pandas as pd
 import yaml
 
 from decode_predict.cv import folds
-from decode_predict.llm_twin import LLMTwin
 from decode_predict.tabular import (
     MODELS,
     HybridTwin,
@@ -20,7 +19,7 @@ from decode_predict.tabular import (
 from decode_predict.tabular_cv import missing_counts, write_comparison
 
 
-def run_track(t1, t3, dates, cfg, out):
+def run_track(t1, t3, dates, out):
     parts = []
     missing = []
     checkpoint = tabpfn_checkpoint()
@@ -44,7 +43,7 @@ def run_track(t1, t3, dates, cfg, out):
             twin = TabularTwin(name, checkpoint=checkpoint)
             twin.fit(table)
             answers[name].extend(twin.predict(inputs))
-        hybrid = HybridTwin(LLMTwin(k=5, cfg=cfg), t3)
+        hybrid = HybridTwin(t3)
         hybrid.fit(fit)
         answers[hybrid.name].extend(hybrid.predict(inputs))
         missing.extend(dict(fold=i, **row) for row in hybrid.quote_abstentions)
@@ -57,7 +56,7 @@ def run_track(t1, t3, dates, cfg, out):
         report.write("\n## Missing M5 quote inputs by fold\n\n")
         for row in counts:
             report.write(
-                f"- Fold {row['fold']} {row['stage']} had {row['missing_llm']} missing inputs out of {row['inputs']}.\n"
+                f"- Fold {row['fold']} {row['stage']} had {row['missing_quote']} missing inputs out of {row['inputs']}.\n"
             )
     pd.DataFrame(
         missing,
@@ -67,7 +66,6 @@ def run_track(t1, t3, dates, cfg, out):
             "topic",
             "date",
             "reason",
-            "prompt_hash",
             "missing_inputs",
         ],
     ).to_csv(out / "quote-abstentions.csv", index=False)
@@ -105,7 +103,6 @@ def main():
             t1[t1.episode_id.isin(selected.index)],
             t3[t3.episode_id.isin(selected.index)],
             selected.tolist(),
-            cfg,
             args.output / name,
         )
 
