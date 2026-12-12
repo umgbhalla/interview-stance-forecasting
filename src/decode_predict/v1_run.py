@@ -28,7 +28,7 @@ HASHES = {
 }
 
 
-def load(root, occasion, host, membership):
+def load(root, occasion, host, membership, *, host_codes=None):
     manifest = root / "manifest.json"
     labels = root / "labels-v1.parquet"
     registry = root / "inputs/registry.json"
@@ -84,16 +84,23 @@ def load(root, occasion, host, membership):
     ref = pd.read_parquet(host, columns=[*KEYS, "ref_topic_parent", "ref_topic_leaf"])
     if len(x.merge(ref, on=KEYS)) != x.question_id.isin(ref.question_id).sum():
         raise ValueError("Reference key mismatch")
-    x = x.merge(ref, on=KEYS, how="left", validate="many_to_one")
+    if host_codes is not None:
+        if (
+            set(host_codes.index) != set(x.question_id)
+            or not host_codes.index.is_unique
+        ):
+            raise ValueError("Topics must cover exactly the eligible TRAIN questions")
+        x["ref_topic_parent"] = x.question_id.map(host_codes.parent)
+        x["ref_topic_leaf"] = x.question_id.map(host_codes.leaf)
+    else:
+        x = x.merge(ref, on=KEYS, how="left", validate="many_to_one")
     screen = pd.read_csv(membership, usecols=["question_id"]).question_id
-    observed = x.ref_topic_parent.notna()
-    x = x[
-        ~observed
-        | (
-            x.question_id.isin(screen)
-            & ~x.ref_topic_parent.str.startswith(("X", "N"), na=False)
-        )
-    ].copy()
+    allowed = ~x.question_id.isin(ref.question_id) | x.question_id.isin(screen)
+    excluded = ("X", "N") if host_codes is None else ("X",)
+    x = x[allowed & ~x.ref_topic_parent.str.startswith(excluded, na=False)].copy()
+    if host_codes is not None:
+        unknown = x.ref_topic_parent.isin(["N01", "N02"])
+        x.loc[unknown, ["ref_topic_parent", "ref_topic_leaf"]] = "missing"
     x = x.merge(
         pd.read_parquet(occasion),
         on=["appearance_id", "date"],
