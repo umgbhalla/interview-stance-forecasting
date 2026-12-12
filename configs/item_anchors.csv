@@ -1,0 +1,11 @@
+item_id,topic_code,target,dimension,scale,polarity,framing_pos,framing_neg,survey,variable,anchor_match,reference_year,reference_distribution,split_origin
+aid,P19.1901,US foreign aid,amount,too little/right/too much,1,US foreign aid spending is too low,US foreign aid spending is too high,GSS,NATAID,same_construct,2002,6.7/27.8/65.5,train
+marriage,P02.202,same-sex marriage,equal right,agreement,1,Same-sex couples should have the right to marry,Same-sex couples should not have the right to marry,GSS,MARHOMO,same_item,2004,,train
+permit,P12.1209,police permit law,support,favor/oppose,1,Support requiring a police permit before a gun purchase,Oppose requiring a police permit before a gun purchase,GSS,GUNLAW,same_construct,,,train
+ideology,A03,SPEAKER,political self-placement,liberal to conservative 7 points,1,SPEAKER is conservative,SPEAKER is liberal,GSS,POLVIEWS,same_item,,,train
+military,A06,US military,confidence,great deal/some/hardly any,1,High confidence in the US military,Low confidence in the US military,GSS,CONARMY,same_construct,2002,54.8/38.2/7.0,train
+press,A06,press,confidence,great deal/some/hardly any,1,High confidence in the press,Low confidence in the press,GSS,CONPRESS,same_construct,2002,10.2/47.3/42.5,train
+iraq,P16.1619,Iraq war,worth the cost,yes/no,1,The Iraq war was worth the cost,The Iraq war was not worth the cost,ANES,Iraq war cost,same_item,2004,,train
+warmth,A01.1,George W. Bush,personal warmth,thermometer 0 to 100,1,Warm feelings toward George W. Bush,Cold feelings toward George W. Bush,ANES,Bush thermometer,same_item,2004,,train
+entertainment,E05.4,entertainment industry,effect on country,positive/negative,1,Entertainment industry benefits the country,Entertainment industry harms the country,Pew,Q.B4 entertainment,same_construct,2015,32/56 incomplete,train
+tax,P01.107,federal income tax,level,too high/right/too low,1,Federal income tax is too high,Federal income tax is too low,GSS,TAX,same_construct,,,train
