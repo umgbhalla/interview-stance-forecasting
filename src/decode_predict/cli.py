@@ -90,9 +90,11 @@ def host_features(subject: Annotated[Path, typer.Option()]):
 
 @main.command("host-report")
 def host_report(
-    subject: Annotated[Path, typer.Option()], output: Path = Path("runs/host-report")
+    subject: Annotated[Path, typer.Option()],
+    output: Path = Path("runs/host-report"),
+    checkpoint: Path = Path("runs/tabpfn-v2-classifier-finetuned-zk73skhh.ckpt"),
 ):
     """Run offline nested evaluation on the prepared training questions."""
     from .host_report import build_report
 
-    build_report(subject, output)
+    build_report(subject, output, checkpoint=checkpoint)

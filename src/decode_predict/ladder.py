@@ -5,7 +5,11 @@ RUNGS = {
     "population": "B0",
     "last-stance": "B1",
     "majority": "B1",
-    "drift": "B1",
+    "long-run-mean": "B1",
+    "drift": "B6",
+    "ridge": "Primary",
+    "logistic": "Primary",
+    "selected": "Policy",
     "camp-line": "B2",
     "content": "B3",
     "tree": "B4",
@@ -27,5 +31,5 @@ def label(name):
     if name not in RUNGS:
         return name
     rung = RUNGS[name]
-    qualifier = " prototype" if rung == "B6" else ""
+    qualifier = " prototype" if name.startswith("hierarchical") else ""
     return f"{rung}{qualifier} · {name}"

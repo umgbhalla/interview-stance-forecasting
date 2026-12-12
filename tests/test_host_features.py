@@ -216,6 +216,9 @@ def test_offline_host_report_without_answer_or_provider(tmp_path, monkeypatch):
     monkeypatch.setattr(hf, "ask", forbidden)
     monkeypatch.setattr(hf, "embed", forbidden)
     monkeypatch.setattr(model, "client", forbidden)
+    from decode_predict.tabular import tabpfn_checkpoint
+
+    checkpoint = tabpfn_checkpoint().resolve()
     monkeypatch.chdir(tmp_path)
     root = tmp_path / "data/raw/demo"
     tables = tmp_path / "data/derived/demo"
@@ -275,7 +278,7 @@ def test_offline_host_report_without_answer_or_provider(tmp_path, monkeypatch):
         + sha256((root / "host_inputs.parquet").read_bytes()).hexdigest()
     )
     out = tmp_path / "report"
-    host_report.build_report(cfg, out)
+    host_report.build_report(cfg, out, checkpoint=checkpoint)
     text = (out / "README.md").read_text()
     assert "B1–B3 floor is unverified" in text
     assert "B6 prototype · hierarchical" in text
@@ -290,10 +293,28 @@ def test_offline_host_report_without_answer_or_provider(tmp_path, monkeypatch):
             "content",
             "drift",
             "hierarchical",
+            "last-stance",
+            "long-run-mean",
+            "ridge",
+            "fft",
+            "rulefit",
+            "corels",
+            "gosdt",
+            "random-forest",
+            "gbt",
+            "tabpfn",
         }
+        paths = pd.read_csv(out / track / "rule-paths.csv")
+        assert paths.rule_path.str.contains("P\\(neg\\)").all()
+        assert paths.groupby("question_id").model.nunique().eq(4).all()
+        predictions = pd.read_csv(out / track / "predictions.csv")
+        assert predictions.groupby("source_id").fold.nunique().eq(1).all()
+        assert predictions.groupby("question_id").model.nunique().eq(15).all()
+        assert predictions.date.gt(predictions.fit_end).all()
+        assert scores.loc[scores.model == "drift", "rung"].eq("B6").all()
         assert scores.valid_draws.max() == 1000
         assert scores.loc[scores.model == "content", "rung"].eq("B3").all()
-        assert scores.loc[scores.model == "logistic", "rung"].eq("off-ladder").all()
+        assert scores.loc[scores.model == "logistic", "rung"].eq("Primary").all()
         evidence = pd.read_csv(out / track / "evidence.csv")
         assert len(evidence) == len(pd.read_csv(out / track / "neighbors.csv"))
         assert evidence.newest_support.notna().all()

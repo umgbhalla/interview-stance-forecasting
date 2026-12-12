@@ -1,0 +1,103 @@
+# C9 host ladder on frozen TRAIN questions
+
+For the #4756 comparison use the original registration, prediction CSVs,
+screened tables and local TabPFN v2 checkpoint. From the cowtree run
+
+```sh
+export HF_HUB_OFFLINE=1 TABPFN_DISABLE_TELEMETRY=1
+uv run --offline --locked --all-extras python scripts/host-ladder.py \
+  --inputs ~/projects/decode-predict/decode-predict/data/raw/ben-affleck/host_inputs.parquet
+```
+
+The replay checks input hashes, audit exclusions and the original three
+forecast series. It writes to `runs/host-ladder`. For a fresh screened
+TRAIN dataset use `dp host-report --subject configs/ben-affleck.yaml --checkpoint PATH`.
+Per track, inspect `rule-paths.txt` or `rule-paths.csv`, joined by fold,
+model and question ID. Each record in `predictions.csv` also carries its path.
+No raw answers or historical LLM guesses enter the predictors.
+
+## Outer CV
+
+Each track uses three expanding date blocks. The publisher blocks contain
+16, 14 and 15 questions in six episodes. Inclusive blocks contain 17, 18
+and 19 in fifteen episodes. A question shares one unit of mass across its
+labels. The same validation rows and 1,000 whole-episode draws (seed 0)
+apply to all models within a track. Intervals below are paired differences
+in binary log loss against B6 DriftTwin. Negative favors the row. Brier
+scores also use P(negative). Macro-F1 scores all three signs and counts
+abstentions as errors. The registered procedure selected DriftTwin in
+every fold. The expanded comparisons are exploratory, with provisional
+labels, few clusters, overlapping training windows and no multiplicity
+correction. B0 and B2 are handled separately. No held-out use.
+
+### Publisher
+
+Rung | Model | Log loss | Δ [95% CI] | Brier | Sign F1 | Coverage | AURC
+---|---|---:|---:|---:|---:|---:|---:
+B1 | Persistence | 0.829 | +0.292 [+0.040, +0.656] | 0.200 | 0.385 | 100.0% | 0.219
+B1 | Long-run mean | 0.518 | -0.019 [-0.046, +0.019] | 0.167 | 0.283 | 100.0% | 0.305
+B3 | Question kNN | 0.438 | -0.099 [-0.188, -0.051] | 0.139 | 0.393 | 100.0% | 0.125
+B4 | FFT | 0.535 | -0.002 [-0.074, +0.094] | 0.171 | 0.283 | 100.0% | 0.192
+B4 | CORELS | 0.539 | +0.002 [-0.017, +0.033] | 0.177 | 0.278 | 100.0% | 0.287
+B4 | GOSDT | 0.519 | -0.018 [-0.045, +0.018] | 0.167 | 0.283 | 100.0% | 0.305
+B4 | RuleFit | 0.756 | +0.219 [+0.092, +0.314] | 0.247 | 0.265 | 100.0% | 0.503
+B5 | RF | 0.536 | -0.001 [-0.036, +0.060] | 0.179 | 0.280 | 100.0% | 0.193
+B5 | GBT | 0.942 | +0.405 [+0.273, +0.539] | 0.261 | 0.444 | 100.0% | 0.323
+B5 | TabPFN | 0.526 | -0.011 [-0.035, +0.019] | 0.170 | 0.283 | 100.0% | 0.342
+B6 | DriftTwin | 0.537 | +0.000 [+0.000, +0.000] | 0.175 | 0.283 | 100.0% | 0.277
+B6 prototype | HierarchicalNegativity | 0.590 | +0.053 [-0.064, +0.156] | 0.203 | 0.259 | 100.0% | 0.354
+Primary | L2 logistic | 0.513 | -0.024 [-0.056, +0.002] | 0.166 | 0.105 | 97.8% | 0.843
+Primary | Own-history ridge | 0.638 | +0.101 [-0.023, +0.257] | 0.178 | 0.283 | 100.0% | 0.196
+B6 | Selected policy | 0.537 | +0.000 [+0.000, +0.000] | 0.175 | 0.283 | 100.0% | 0.277
+
+### Inclusive
+
+Rung | Model | Log loss | Δ [95% CI] | Brier | Sign F1 | Coverage | AURC
+---|---|---:|---:|---:|---:|---:|---:
+B1 | Persistence | 0.756 | +0.231 [-0.011, +0.481] | 0.190 | 0.456 | 100.0% | 0.230
+B1 | Long-run mean | 0.503 | -0.023 [-0.052, -0.004] | 0.160 | 0.284 | 100.0% | 0.302
+B3 | Question kNN | 0.472 | -0.054 [-0.179, +0.051] | 0.150 | 0.337 | 100.0% | 0.179
+B4 | FFT | 0.532 | +0.006 [-0.071, +0.091] | 0.167 | 0.284 | 100.0% | 0.286
+B4 | CORELS | 0.512 | -0.013 [-0.058, +0.022] | 0.165 | 0.280 | 100.0% | 0.221
+B4 | GOSDT | 0.503 | -0.023 [-0.053, -0.004] | 0.160 | 0.284 | 100.0% | 0.302
+B4 | RuleFit | 0.682 | +0.157 [-0.014, +0.285] | 0.221 | 0.316 | 100.0% | 0.428
+B5 | RF | 0.515 | -0.011 [-0.138, +0.067] | 0.168 | 0.267 | 100.0% | 0.207
+B5 | GBT | 1.034 | +0.509 [+0.246, +0.868] | 0.257 | 0.271 | 100.0% | 0.687
+B5 | TabPFN | 0.516 | -0.010 [-0.059, +0.017] | 0.165 | 0.284 | 100.0% | 0.354
+B6 | DriftTwin | 0.526 | +0.000 [+0.000, +0.000] | 0.168 | 0.264 | 70.4% | 0.198
+B6 prototype | HierarchicalNegativity | 0.582 | +0.056 [-0.098, +0.153] | 0.198 | 0.331 | 100.0% | 0.418
+Primary | L2 logistic | 0.505 | -0.021 [-0.067, +0.010] | 0.161 | 0.109 | 98.1% | 0.800
+Primary | Own-history ridge | 0.702 | +0.176 [+0.065, +0.368] | 0.185 | 0.280 | 100.0% | 0.249
+B6 | Selected policy | 0.526 | +0.000 [+0.000, +0.000] | 0.168 | 0.264 | 70.4% | 0.198
+
+## Estimators
+
+- B1 persistence uses the last available topic date, averaging multiple
+  questions tied on that date. New topics fall back to the person's
+  prefix mean. Long-run mean averages the person's sign proportions.
+- B3 retrieves the five nearest earlier questions using frozen embeddings.
+- History features are negative and neutral shares on the last topic date,
+  all prior topic questions and all prior questions, plus topic count and
+  days since the latest topic date. Cold starts have zero count and age,
+  global rates for unknown topics and uniform rates before any history.
+  All history is strictly earlier, excluding the same episode.
+- Own-history ridge fits the three question-level sign shares using just
+  those standardized history features, with fixed alpha 1. This is a
+  single-person adaptation. L2 logistic retains its nested selection.
+- B4 and B5 also receive host question length and the controversy tag.
+  B4 predicts whether a majority of the question's labels are negative.
+  FFT uses at most three cues. CORELS uses single predicates and GOSDT
+  has depth budget three. Both use prefix quartile predicates. RuleFit
+  prints its intercept, scaled linear contributions and active terms.
+  Each path is checked against the fitted binary decision. Turn each vote
+  into a sign distribution using fractional prefix counts for that vote
+  with half a count per sign. These are in-sample counts within the fit
+  prefix. GOSDT returned a root leaf on the publisher folds.
+- B5 fits one modal sign per question, breaking ties toward the lower
+  sign. For B1, ridge and B5, floor each output at 0.01 then normalize.
+  The largest probability gives the forced sign. New comparisons use the
+  more frequent prefix magnitude within the chosen sign for secondary
+  ordinal scoring.
+- B6 includes both the decayed DriftTwin reference and the exploratory
+  annual random-walk hierarchical model. The owner changed the rung
+  label after #4756. Forecasts and selection remain frozen.

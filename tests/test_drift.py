@@ -180,13 +180,13 @@ def test_c9_rungs_cover_candidates_and_keep_c10_separate():
         }
     )
     rows = scoreboard(q, {m: [1] for m in (*MODELS, "content", "drift")})
-    assert all(row["rung"] in {"B1", "B3", "B4", "B5"} for row in rows)
-    assert RUNGS["majority"] == RUNGS["drift"] == "B1"
+    assert all(row["rung"] in {"B1", "B3", "B4", "B5", "B6"} for row in rows)
+    assert RUNGS["majority"] == RUNGS["long-run-mean"] == "B1"
     assert RUNGS["content"] == "B3"
     assert RUNGS["hybrid-tree"] == "B4"
     assert RUNGS["tabpfn"] == "B5"
     scores = negativity_scores(q, {"drift": [0.25], "hierarchical": [0.2]})
-    assert scores["drift"]["rung"] == "B1"
+    assert scores["drift"]["rung"] == "B6"
     assert scores["hierarchical"]["rung"] == "B6"
     assert "prototype" in label("hierarchical")
     assert not {"llm", "llm-prior"}.intersection(RUNGS)
