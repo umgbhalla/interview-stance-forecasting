@@ -15,3 +15,6 @@ decode-predict = "decode_predict:main"
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
 build-backend = "uv_build"
+
+[project.optional-dependencies]
+dynamic = ["jax>=0.7", "matplotlib>=3.9", "numpy>=2", "numpyro>=0.19", "pandas>=2.2"]
