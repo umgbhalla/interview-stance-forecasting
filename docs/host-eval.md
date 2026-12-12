@@ -35,7 +35,7 @@ All comparisons use machine labels pending the hand audit.
 Run `uv run --locked --extra tabular python scripts/host-primary.py` at the
 repository root. Supply `--inputs` for a different local host_inputs.parquet,
 `--tables` for the subject directory with manifest, splits, labels,
-host_features.parquet and audit-design-train-host-v1.csv, and `--audit`
+host_features.parquet and audit-eligible-train-host-v1.csv, and `--audit`
 for the scope config. The script reads existing tables only. No provider,
 prompt execution, LLM cache or held-out text is required.
 
@@ -95,7 +95,8 @@ uv run --locked --all-extras dp host-report --subject configs/ben-affleck.yaml
 Only the first command after sync can issue paid model requests. It reuses the
 transformation cache. Its input schema excludes answer text, quotes, labels
 and answer rewrites. The tagger and BGE receive only the masked question.
-The inclusion join reads only source IDs from the audit design. Question order
+The inclusion join reads only source IDs from the eligibility file.
+Reserve the sampling design for weighting after prediction. Question order
 and topic labels are not included in the tag prompt. Inspect
 `host_feature_receipts.csv` for the request key per question.
 The format is inferred from the host wording and may be unknown.

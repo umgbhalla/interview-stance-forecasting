@@ -46,7 +46,7 @@ def load_train(inputs, tables, audit):
     if not excluded.issubset(q.question_id):
         raise ValueError("unknown excluded question")
     eligible = pd.read_csv(
-        tables / "audit-design-train-host-v1.csv", usecols=["source_id"]
+        tables / "audit-eligible-train-host-v1.csv", usecols=["source_id"]
     ).source_id
     if not eligible.is_unique or set(eligible) != set(
         y.loc[~y.question_id.isin(excluded), "source_id"]

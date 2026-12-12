@@ -132,7 +132,7 @@ def main():
                 "host_labels.parquet",
                 "manifest.csv",
                 "splits.json",
-                "audit-design-train-host-v1.csv",
+                "audit-eligible-train-host-v1.csv",
             )
         ],
     ]
