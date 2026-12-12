@@ -151,3 +151,46 @@ def test_disagreement_is_routed_to_review(monkeypatch):
     assert il.verify(None, "More aid?", item, random.Random(1)) == ("DISAGREE", 0)
     with pytest.raises(ValueError, match="Non-TRAIN"):
         il.retrieve("aid", [{**item, "split_origin": "test"}])
+
+
+def test_new_survey_match_is_independent_of_seed(monkeypatch):
+    bank = il.read_csv("configs/item_anchors.csv")
+    assert bank[0]["anchor_match"] == "same_construct"
+    assert bank[1]["anchor_match"] == "same_item"
+    monkeypatch.setattr(
+        il, "transform", lambda *args: ({}, {"proposition": "foreign aid"})
+    )
+    monkeypatch.setattr(
+        il,
+        "retrieve",
+        lambda *args: [
+            (bank[0], 0.94),
+            (bank[1], 0.84),
+            ({**bank[0], "item_id": "local", "anchor_match": "bank"}, 0.75),
+        ],
+    )
+    votes = iter([("SAME_ITEM", -1), ("SAME_CONSTRUCT", 1), ("SAME_ITEM", 1)])
+    monkeypatch.setattr(il, "verify", lambda *args: next(votes))
+    row = {
+        "question_id": "q",
+        "episode_id": "e",
+        "masked_question": "Is foreign aid too high?",
+        "topic_code": "P19.1901",
+    }
+    _, _, candidates = il.link(None, row, bank, CFG, [])
+    assert [c.anchor_match for c in candidates] == [
+        "same_item",
+        "same_construct",
+        "bank",
+    ]
+    exact, related, local = candidates
+    assert il.decide([related], 0.90, 0.93) == ("review", None)
+    result = il.population_links({"exact": exact, "related": related, "local": local})
+    assert result.to_dict("records") == [
+        {
+            "question_id": "exact",
+            "item_id": "aid",
+            "anchor_match": "same_item",
+            "polarity": -1,
+        }
+    ]

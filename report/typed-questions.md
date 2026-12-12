@@ -64,3 +64,11 @@ the review limit. The audit uses seed 4845 and a uniform draw without
 replacement of 10% of acceptances rounded up. Audit fields are for
 review only. Only SAME_ITEM with polarity +1 or −1 is usable for retest.
 B0 additionally requires an exact survey match and a dated distribution.
+
+The anchor_match column in configs/item_anchors.csv describes the original
+Ben Affleck example. A new host question receives its own decision against
+the survey item. For example, comments on whether foreign aid works do not
+answer the GSS NATAID spending question. A later question about the amount
+can qualify if both framings agree on the same target, dimension and scale
+and resolve its polarity consistently. Only accepted exact survey links
+enter the population hook. The seed relation alone never qualifies a link.
