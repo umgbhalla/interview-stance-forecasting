@@ -1,4 +1,5 @@
 import csv
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 import pyarrow as pa
@@ -43,8 +44,9 @@ def audit_sheet(path, manifest, rows, audit, checks):
                 "context": turn["text"][
                     max(0, r["span_start"] - 150) : r["span_end"] + 150
                 ],
+                **{"sonnet_" + k: check[k] for k in ("topic", "stance")},
                 **{
-                    "sonnet_" + k: (check or {}).get(k)
+                    "reextracted_" + k: (check["independent"] or {}).get(k)
                     for k in ("topic", "stance", "hedge", "quote")
                 },
                 "speaker_ok": "",
@@ -73,6 +75,22 @@ def audit_sheet(path, manifest, rows, audit, checks):
         writer.writerows(result)
 
 
+def agreement(audit, checks):
+    """Use all sampled Haiku rows as denominator, including Sonnet abstentions."""
+    if any(r["model"] != BULK for r in audit):
+        raise ValueError("Expected a Haiku-only sample")
+    pairs = [(a, b) for a, b in zip(audit, checks, strict=True) if b is not None]
+    return {
+        "sample": len(audit),
+        "usable": len(pairs),
+        "topic": sum(a["topic"] == b["topic"] for a, b in pairs),
+        "stance": sum(a["stance"] == b["stance"] for a, b in pairs),
+        "both": sum(
+            a["topic"] == b["topic"] and a["stance"] == b["stance"] for a, b in pairs
+        ),
+    }
+
+
 def transform(cfg, root, out, split, manifest, rows):
     if len(set(cfg["topics"])) != 30 or "other" in cfg["topics"]:
         raise ValueError("Need 30 fixed topics")
@@ -86,5 +104,13 @@ def transform(cfg, root, out, split, manifest, rows):
     pq.write_table(pa.Table.from_pylist(guesses), out / "probe.parquet")
     path = root / "audit.csv"
     audit_sheet(path, manifest, train, audit, checks)
+    sources = {r["id"]: r["source"] for r in manifest}
+    print("Records by source", dict(Counter(sources[r["episode_id"]] for r in records)))
+    print("Other", sum(r["topic"] == "other" for r in records), "of", len(records))
+    print("Haiku and Sonnet agreement", agreement(audit, checks))
+    print(
+        "Separate Sonnet re-extraction",
+        agreement(audit, [c["independent"] for c in checks]),
+    )
     print("Hand check pending", path.resolve())
     return failures
