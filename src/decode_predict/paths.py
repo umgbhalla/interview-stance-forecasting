@@ -105,6 +105,7 @@ def predict(fit, query, configs, plugins):
     last = history[history.date == history.groupby("topic").date.transform("max")]
     by_topic = last.groupby("topic").neg.agg(["sum", "size"])
     rates = (by_topic["sum"] + a) / (by_topic["size"] + 3 * a)
+    rates = rates.drop("missing", errors="ignore")
     p = {
         "P0.uniform": np.full(len(q), 1 / 3),
         "P0.prior": np.full(len(q), prior),
@@ -116,6 +117,7 @@ def predict(fit, query, configs, plugins):
     score = (1 - w) * sim + w * np.equal.outer(
         q.topic.to_numpy(), history.topic.to_numpy()
     )
+    score[q.topic.eq("missing").to_numpy()] = sim[q.topic.eq("missing").to_numpy()]
     order = np.argsort(-score, kind="stable")
     for k in cfg["k"]:
         votes = history.neg.to_numpy()[order[:, :k]]
@@ -166,6 +168,7 @@ def _forecast(fit, valid, configs, plugins):
         .fillna(0)
         .astype(int)
     )
+    base.loc[valid.topic.eq("missing"), "prior_answers"] = -1
     idx = pd.Index(q.question_id).get_indexer(valid.question_id)
     return base.assign(**{name: values[idx] for name, values in p.items()})
 
@@ -204,10 +207,12 @@ def _apply(data, weights):
     return sum(data[k].to_numpy() * w for k, w in weights.items())
 
 
-def nested(rows, configs, plugins, *, starts=None):
+def nested(rows, configs, plugins, *, starts=None, pooled=False):
     """Retune each path within each prefix. Return outer decisions only."""
     check(rows)
-    if rows.medium.nunique() != 1 or rows.attribution_method.nunique() != 1:
+    if not pooled and (
+        rows.medium.nunique() != 1 or rows.attribution_method.nunique() != 1
+    ):
         raise ValueError("Stratify by medium and attribution before fitting")
     if not plugins.keys() <= {"P3", "P4", "P5"}:
         raise ValueError("Unexpected path")

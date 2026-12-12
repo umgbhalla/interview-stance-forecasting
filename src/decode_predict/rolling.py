@@ -27,7 +27,7 @@ def fixture():
     return x.assign(date=x.date.map(dict(zip(x.date.unique(), days, strict=True))))
 
 
-def evaluate(rows, specs, plugins, *, simulate=False):
+def evaluate(rows, specs, plugins, *, simulate=False, pooled=False):
     """One attribution and medium stratum. All paths share the same windows."""
     if simulate:
         if not rows.attribution_method.eq("synthetic").all():
@@ -38,7 +38,7 @@ def evaluate(rows, specs, plugins, *, simulate=False):
     blocks = list(windows(rows, starts))
     if rows.date.nunique() < 8:
         raise ValueError("Insufficient dates for evaluation")
-    oof, decisions = nested(rows, specs, plugins, starts=starts)
+    oof, decisions = nested(rows, specs, plugins, starts=starts, pooled=pooled)
     board, risk, cold = _summarize(rows, blocks, oof, decisions, plugins)
     return board, oof, decisions, risk, cold
 
@@ -104,7 +104,9 @@ def _summarize(rows, blocks, oof, decisions, plugins):
     )
 
 
-def evaluate_v1(rows, specs, plugins, *, sign_agreement=None, simulate=False):
+def evaluate_v1(
+    rows, specs, plugins, *, sign_agreement=None, simulate=False, pooled=False
+):
     """Accepted on-target labels only. Confidence is a post-fit diagnostic."""
     if sign_agreement is not None and not 0.90 <= sign_agreement <= 1:
         raise ValueError("Fresh sign agreement must be at least 0.90")
@@ -113,7 +115,7 @@ def evaluate_v1(rows, specs, plugins, *, sign_agreement=None, simulate=False):
     if "off_target" in rows and not rows.off_target.eq(False).fillna(False).all():
         raise ValueError("Expected on-target labels only")
     board, oof, decisions, risk, cold = evaluate(
-        rows, specs, plugins, simulate=simulate
+        rows, specs, plugins, simulate=simulate, pooled=pooled
     )
     weak = rows.loc[rows.confidence.eq("weak")]
     subset = (

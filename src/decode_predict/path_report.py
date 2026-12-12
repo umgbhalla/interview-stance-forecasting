@@ -144,6 +144,17 @@ def metrics(g):
                 else np.nan,
             }
         )
+    missing = g[g.prior_answers.eq(-1)]
+    if len(missing):
+        cold.append(
+            {
+                "prior": "unknown",
+                "questions": missing.question_id.nunique(),
+                "log_loss": np.average(
+                    loss(missing.sign, missing.p_neg), weights=missing.weight
+                ),
+            }
+        )
     return result, curve, pd.DataFrame(cold)
 
 
