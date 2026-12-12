@@ -9,6 +9,7 @@ from sklearn.feature_extraction import DictVectorizer
 from sklearn.linear_model import LogisticRegression
 
 from .cv import folds
+from .origins import windows
 from .score import cluster_weights
 
 QUERY = [
@@ -203,7 +204,7 @@ def _apply(data, weights):
     return sum(data[k].to_numpy() * w for k, w in weights.items())
 
 
-def nested(rows, configs, plugins):
+def nested(rows, configs, plugins, *, starts=None):
     """Retune each path within each prefix. Return outer decisions only."""
     check(rows)
     if rows.medium.nunique() != 1 or rows.attribution_method.nunique() != 1:
@@ -217,7 +218,20 @@ def nested(rows, configs, plugins):
     }
     results = []
     decisions = []
-    for fold, (train, valid) in enumerate(folds(rows, rows.date, min_train_dates=5), 1):
+    outer = (
+        folds(rows, rows.date, min_train_dates=5)
+        if starts is None
+        else windows(rows, starts)
+    )
+    for fold, (train, valid) in enumerate(outer, 1):
+        if valid.empty or train.date.nunique() < 5:
+            decisions.append(
+                {
+                    "fold": fold,
+                    "status": "empty window" if valid.empty else "insufficient prefix",
+                }
+            )
+            continue
         inner = []
         for fit, hold in folds(train, train.date):
             block = _forecast(fit, hold, configs, plugins)
@@ -267,4 +281,6 @@ def nested(rows, configs, plugins):
                 "selected": selected,
             }
         )
-    return pd.concat(results, ignore_index=True), decisions
+    return pd.concat(
+        results, ignore_index=True
+    ) if results else pd.DataFrame(), decisions

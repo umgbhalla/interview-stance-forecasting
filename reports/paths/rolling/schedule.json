@@ -1,0 +1,60 @@
+{
+  "original": "61cc1b5634c3cb9bad04babd3207efeefd567a39e7f2265603f4fd819c4d0e04",
+  "registry": "105edfe35010c1358cce264791dd41b9197c554ee588f4f3c64ef5f8055a5f03",
+  "windows": [
+    {
+      "end_exclusive": "2013-01-01",
+      "fold": 1,
+      "original_4530": 0,
+      "prefix_candidates": 55,
+      "sealed": false,
+      "start": "2011-01-01",
+      "window_candidates": 15
+    },
+    {
+      "end_exclusive": "2016-01-01",
+      "fold": 2,
+      "original_4530": 0,
+      "prefix_candidates": 70,
+      "sealed": false,
+      "start": "2013-01-01",
+      "window_candidates": 54
+    },
+    {
+      "end_exclusive": "2019-01-01",
+      "fold": 3,
+      "original_4530": 0,
+      "prefix_candidates": 124,
+      "sealed": false,
+      "start": "2016-01-01",
+      "window_candidates": 19
+    },
+    {
+      "end_exclusive": "2025-04-17",
+      "fold": 4,
+      "original_4530": 0,
+      "prefix_candidates": 143,
+      "sealed": false,
+      "start": "2019-01-01",
+      "window_candidates": 25
+    },
+    {
+      "end_exclusive": "2026-01-01",
+      "fold": 5,
+      "original_4530": 3,
+      "prefix_candidates": 168,
+      "sealed": true,
+      "start": "2025-04-17",
+      "window_candidates": 8
+    },
+    {
+      "end_exclusive": null,
+      "fold": 6,
+      "original_4530": 7,
+      "prefix_candidates": 176,
+      "sealed": true,
+      "start": "2026-01-01",
+      "window_candidates": 23
+    }
+  ]
+}
