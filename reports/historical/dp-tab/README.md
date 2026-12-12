@@ -28,3 +28,5 @@ Run `shasum -a 256 -c derived-sha256.txt` from a checkout of the dataset
 with the checksum file available there. The report images are included here.
 
 Verified all 63 CSVs against private dataset revision `787b174fc4cba8243aa9d0b043fd2570c23a48a4`.
+
+[Retired R6 TRAIN diagnostics and checksums](r6/README.md) are archived separately because that label set failed recall review.
