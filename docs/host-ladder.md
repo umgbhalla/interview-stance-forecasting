@@ -1,5 +1,7 @@
 # C9 host ladder on frozen TRAIN questions
 
+[Full #4756 results and risk–coverage charts](../reports/host-ladder/README.md)
+
 For the #4756 comparison use the original registration, prediction CSVs,
 screened tables and local TabPFN v2 checkpoint. From the cowtree run
 
