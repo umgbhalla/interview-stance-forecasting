@@ -1,0 +1,50 @@
+[
+  {
+    "attribution_method": "synthetic",
+    "choices": {
+      "P1": "P1.5",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2001-02-26",
+    "fold": 1,
+    "medium": "talk",
+    "selected": "P0.persistence",
+    "weights": {
+      "P0.persistence": 1.0
+    }
+  },
+  {
+    "attribution_method": "synthetic",
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2001-05-07",
+    "fold": 2,
+    "medium": "talk",
+    "selected": "P0.uniform",
+    "weights": {
+      "P0.persistence": 1.0
+    }
+  },
+  {
+    "attribution_method": "synthetic",
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2001-07-16",
+    "fold": 3,
+    "medium": "talk",
+    "selected": "P0.uniform",
+    "weights": {
+      "P0.persistence": 1.0
+    }
+  }
+]

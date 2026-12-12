@@ -1,0 +1,34 @@
+{
+  "alpha": null,
+  "ceiling": "binary retest on synthetic items",
+  "code": {
+    "decode_predict/cv.py": "f662d9c8cc87eaa7bed55ff0dee7fd0991ffb54598ea14e9b783d50383127647",
+    "decode_predict/drift.py": "d16656036d4a04036f77a0d5d40c0a360096113232ba875b45774ed24da15f34",
+    "decode_predict/dynamic_paths.py": "bd27b3ac07121d64a0e38f235402196b594d9b1c4ebbcd5aa1ba04dfa5e6a219",
+    "decode_predict/negativity.py": "0cf8629ba53e589951677013f19bc906a3e2ba7170d4dce0730913169e41ca01",
+    "decode_predict/path_report.py": "7933b6e409c2936ffb1dea1217ad96a31cb33df4e2d8db0574a195765447c4d8",
+    "decode_predict/paths.py": "fbe5df95c89d4c44e16f619888e90f71b8140d544ecf045d265db2a322fa55a5",
+    "decode_predict/retest.py": "d6cb3d39191f6a99439416d2439bb9514fca6527ce4ebe063b6177c38628a5ec",
+    "decode_predict/score.py": "242cdd0cf10f56d1604997bdc44694381e29a307998c78199bc6921e5a013743",
+    "scripts/paths.py": "96aeb9a114fb3a64bd013cc2a34bf809e3c961f076521dd2951512a584a81beb"
+  },
+  "configs": {
+    "p0": "33ef4eb15b3d983ad45e07bd289605b99ac7df8cdfd012951f62a4038ab1fe1e",
+    "p1": "ac96ed0122eb860ef68377c532c2e4ad65d9849a4daeab93a9840c2e4fc20c58",
+    "p2": "6b9f6591b6a57531cae4b768e7faedeee01106b875e0ddca9a2ea4cb3dae4283",
+    "p3": "6e4c37acc74a7f325f747dbff7385c5a3c8ba3f85c6f271736b91ff1234380ee",
+    "p4": "e1572f0096c4d45c3fbc172842e2d151df636b091b883580590a423d45b5414d",
+    "p5": "3d37bf6212fa36b63c24ca42b8dddb7a492034c18be1feaaac130e502bbf9048",
+    "p6": "a0c5caad1375b46d744e4ab25624ab17e663f17ffcc79154ced29471b2a09538"
+  },
+  "eligible_for_promotion": false,
+  "inputs": {},
+  "mode": "synthetic TRAIN",
+  "outputs": {
+    "cold-start.csv": "563bc4eb52d8f03a82438b8e512986b9f10bcf2a7e7e2066038aa09b622f1018",
+    "decisions.json": "090a9a023ab4cfb547808202cec7fa32a3bdbb0da6659d66ecb2a91ff6196406",
+    "predictions.csv": "562a5a3a6993f1f0e60e4bf76b8b5ab513c9a795d696c4a5d9ce401c083f136d",
+    "risk-coverage.csv": "7782293ab3fe1d71654922fe07387b0850f680fe88371226f6247c9e9a24bd45",
+    "scoreboard.csv": "9182855f00d9222fb98ceb5a47a6d946919bb1f2aa72c3fe93aabd06b3f025b9"
+  }
+}

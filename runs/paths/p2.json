@@ -1,0 +1,1 @@
+{"id":"P2","C":[0.01,0.1,1.0],"categorical":["ref_topic_parent","occasion","host_stance_prior","medium"],"interaction_order":4,"numeric":"year"}
