@@ -38,7 +38,9 @@ def request_schema(fields):
     }
 
 
-def request_key(model, prompt, fields):
+def request_key(model, prompt, fields, *, system=None):
+    if system is not None:
+        prompt = {"system": system, "user": prompt}
     return sha256(
         json.dumps([model, prompt, request_schema(fields)]).encode()
     ).hexdigest()
@@ -50,9 +52,9 @@ def _store(path, result):
     Path(tmp.name).replace(path)
 
 
-def ask(root, model, prompt, fields):
+def ask(root, model, prompt, fields, *, system=None):
     schema = request_schema(fields)
-    key = request_key(model, prompt, fields)
+    key = request_key(model, prompt, fields, system=system)
     # Keep evidence transforms separate from retired prediction receipts.
     shared = Path(os.environ.get("DP_LLM_CACHE", "runs/llm_cache")) / "transforms"
     cache = shared / "responses"
@@ -65,7 +67,13 @@ def ask(root, model, prompt, fields):
         result = json.loads(legacy.read_text())
         _store(path, result)
         return result
+    options = {}
+    if system is not None:
+        options["system"] = [
+            {"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}
+        ]
     msg = client().messages.create(
+        **options,
         model=model,
         max_tokens=1600,
         messages=[{"role": "user", "content": prompt}],
