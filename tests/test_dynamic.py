@@ -53,3 +53,34 @@ def test_bad_rows():
             DynamicTwin(TOPICS).fit(T3.assign(**{column: value}))
     with pytest.raises(ValueError):
         DynamicTwin(pd.concat([TOPICS, TOPICS]))
+
+
+def test_stance_calibration_and_missing_signal(monkeypatch):
+    model = DynamicTwin(pd.DataFrame({"topic": ["x", "y"], "axis": [1, 1]}))
+    t1 = pd.DataFrame(
+        {
+            "source_id": list("abcde"),
+            "topic": list("xxyyz"),
+            "stance": [1, -1, -1, 1, 2],
+        }
+    )
+    t3 = pd.DataFrame(
+        {
+            "source_id": list("aabbccddee"),
+            "axis": [1, 2] * 5,
+            "position": [-1, 0, 1, 0, -1, 0, 1, 0, 0, 0],
+        }
+    )
+
+    def walk(records):
+        assert records.position.tolist() == [-1, 1, -1, 1]
+        model.draws = np.array([[[-1.0, 0.0]]])
+
+    monkeypatch.setattr(model, "_fit_walk", walk)
+    model.fit(t3, stances=t1)
+    q = pd.DataFrame({"topic": ["x", "y", "z", "unknown"]})
+    assert model.predict(q) == [1, -1, 2, None]
+    with pytest.raises(ValueError):
+        model.fit(t3, stances=t1.assign(split="test"))
+    with pytest.raises(ValueError):
+        model.fit(t3.iloc[:-1], stances=t1)

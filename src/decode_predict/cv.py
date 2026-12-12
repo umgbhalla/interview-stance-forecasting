@@ -50,7 +50,7 @@ def predict_fold(fit, valid, t3, t4, cfg):
         t4[["source_id", "question"]], on="source_id", how="left", validate="one_to_one"
     )
     dynamic = DynamicTwin(axis_map(fit, train3))
-    dynamic.fit(train3)
+    dynamic.fit(train3, stances=fit)
     content = ContentTwin()
     content.fit(train4)
     links = content.link(inputs)
@@ -65,6 +65,7 @@ def predict_fold(fit, valid, t3, t4, cfg):
         )
         twin.fit(table)
         predictions[name] = twin.predict(inputs)
+    diagnostics = {}
     for twin in [
         LLMTwin(k=0, cfg=cfg),
         LLMTwin(k=5, cfg=cfg),
@@ -72,8 +73,14 @@ def predict_fold(fit, valid, t3, t4, cfg):
     ]:
         twin.fit(fit)
         predictions[twin.name] = twin.predict(inputs)
+        if isinstance(twin, LLMTwin):
+            for column in ("prompt_hash", "quote_count", "abstention_reason"):
+                diagnostics[f"{twin.name}_{column}"] = [
+                    row[column] for row in twin.diagnostics
+                ]
     details = pd.DataFrame(
         {
+            **diagnostics,
             "question_id": valid.source_id,
             "episode_id": valid.episode_id,
             "date": valid.date,
