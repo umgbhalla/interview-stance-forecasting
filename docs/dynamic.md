@@ -1,4 +1,6 @@
-# Dynamic stance twin
+# Archived two-axis model
+
+Candidate selection now uses [C8 drift](drift.md). This model remains available for historical diagnostics only.
 
 Run the synthetic example from the repository root.
 

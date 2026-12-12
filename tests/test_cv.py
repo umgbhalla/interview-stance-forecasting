@@ -70,20 +70,6 @@ def test_train_evaluation(monkeypatch):
         cv.evaluate(manifest, split, t, t, t.assign(episode_id="future"))
 
 
-def test_axis_map_excludes_future_signals():
-    from decode_predict.cv import axis_map
-
-    fit = pd.DataFrame({"source_id": ["a", "b"], "topic": ["x", "y"]})
-    t3 = pd.DataFrame(
-        {
-            "source_id": list("aabbcc"),
-            "axis": [1, 2] * 3,
-            "position": [0, -1, 1, -1, 2, 0],
-        }
-    )
-    assert axis_map(fit, t3).to_dict("records") == [{"topic": "x", "axis": 2}]
-
-
 def test_quality_excludes_sonnet_retries_from_agreement():
     from decode_predict.report import quality
     from decode_predict.transform.model import BULK, CHECK
@@ -135,7 +121,9 @@ def test_cv_report(tmp_path, monkeypatch):
         log, fold = args[-2:]
         if fold == 1:
             log.append({"fold": fold, "stage": "predict", "missing_inputs": len(valid)})
-        return q.assign(covered=True), {"majority": [1] * len(valid)}
+        return q.assign(covered=True, drift_p_neg=0.2, hierarchical_p_neg=0.3), {
+            "drift": [1] * len(valid)
+        }
 
     monkeypatch.setattr(cv, "predict_fold", predict)
     cfg = {"name": "Fixture", "subject": "fixture", "split_sha256": "abc", "topics": []}
@@ -143,6 +131,7 @@ def test_cv_report(tmp_path, monkeypatch):
     train_report(cfg, tmp_path, tmp_path, split, manifest, [], tmp_path)
     card = json.loads((tmp_path / "publisher" / "scorecard.json").read_text())
     assert card["rows"][0]["accuracy"] == 1
+    assert card["negativity"]["drift"]["brier_skill"] == 0
     assert "either_hits" not in card["quality"]
     assert card["quality"]["hybrid_missing"][1]["missing_quote"] == 2
     assert (
@@ -236,11 +225,12 @@ def test_fold_without_provider_or_cache(tmp_path, monkeypatch):
     details, answers = cv.predict_fold(t1.iloc[:8], t1.iloc[8:], t3, t4, [], 1)
     assert set(answers) == {
         "content",
-        "dynamic",
+        "drift",
         "majority",
         "last-stance",
         "tree",
         "hybrid-tree",
     }
+    assert details.drift_p_neg.between(0, 1).all()
     assert all(len(values) == len(details) for values in answers.values())
     assert not (tmp_path / "runs" / "llm_cache").exists()

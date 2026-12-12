@@ -14,7 +14,7 @@ uv run --locked dp fixtures --seed 0
 uv run --locked --all-extras pytest -q
 ```
 
-Add `--publish` to the run to upload only the manifest, split and derived tables to the configured private HF dataset. Synthetic fixtures live in `data/fixtures`. Raw text, API responses and the audit stay in `data/raw/<subject>`. Keep that directory on Hyperion. Reruns reuse cached responses. A cold run requires the public sources, model downloads and paid API calls. Publishers can change captions or remove pages. The pinned digest rejects changed episodes.
+Add `--publish` to the run to upload only the manifest, split and derived tables to the configured private HF dataset. Synthetic fixtures live in `data/fixtures`. Raw text, legacy API responses and the audit stay in `data/raw/<subject>`. Keep that directory on Hyperion. New extraction and tag receipts use `runs/llm_cache/transforms`. Set `DP_LLM_CACHE` to the shared cache directory to reuse them across worktrees. A cold run requires the public sources, model downloads and paid API calls. Publishers can change captions or remove pages. The pinned digest rejects changed episodes.
 
 ## Inputs and freeze
 
@@ -47,15 +47,15 @@ cached answer guesses and leak probes stay outside both stages.
 
 ## Train-only report
 
-Open `runs/<subject>/report/README.md` for the macro-F1 comparison and stance counts.
+Open `runs/<subject>/report/README.md` for negativity log loss, Brier skill and secondary five-class scores.
 The primary track includes only publisher-labelled episodes. The inclusive track adds captions.
 Each track splits its own dates and filters all model inputs to its own episodes before fitting.
 Track differences can reflect dates and target mix as well as attribution quality.
 The topic taxonomy stays fixed for both tracks.
 
-Deltas subtract the global majority fitted on the corresponding fold prefix.
-The 95% percentile intervals resample validation records 1,000 times with seed 0.
-Each paired draw uses identical row indices for the twin and its majority reference.
+Deltas subtract the drift baseline fitted on the corresponding fold prefix.
+Negativity log-loss differences resample whole episodes. Secondary five-class intervals resample validation records. Both use 1,000 paired draws with seed 0.
+Each paired draw uses identical row indices for the twin and its drift reference.
 Abstentions stay blank in predictions and count as incorrect. Zero denotes balanced stance.
 Each track includes `topics.csv` with per-topic accuracy, `abstentions.csv` with one reason per missing prediction,
 and `hybrid_inputs.csv` for missing quote features.
@@ -64,8 +64,8 @@ A run needs the two model extras, a C++ compiler and CMake. The first run fetche
 See [tabular setup](docs/tabular.md) and [historical LLM references only](docs/llm_twin.md).
 
 Four blocks of distinct train dates define three expanding validation windows.
-Each prior prefix supplies the tabular histories, T3 axis map, T4 question index, content threshold and extracted T1 stance histories.
-All models see only topic and date as validation inputs. A target is one extracted opinion.
+Each prior prefix supplies the tabular histories, [C8 drift baseline](docs/drift.md), T4 question index, content threshold and extracted T1 stance histories.
+Drift uses episode dates and optional host-side domain and format tags. A target is one extracted opinion.
 The fixed topic vocabulary and machine labels limit interpretation. Human review is still pending.
 The report stays local and is excluded from dataset uploads.
 

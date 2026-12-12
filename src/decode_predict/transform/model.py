@@ -1,7 +1,10 @@
 import json
+import os
 import re
 from functools import lru_cache
 from hashlib import sha256
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from anthropic import Anthropic
 
@@ -41,14 +44,27 @@ def request_key(model, prompt, fields):
     ).hexdigest()
 
 
+def _store(path, result):
+    with NamedTemporaryFile("w", dir=path.parent, delete=False) as tmp:
+        json.dump(result, tmp)
+    Path(tmp.name).replace(path)
+
+
 def ask(root, model, prompt, fields):
     schema = request_schema(fields)
     key = request_key(model, prompt, fields)
-    cache = root / "responses"
-    cache.mkdir(exist_ok=True)
+    # Keep evidence transforms separate from retired prediction receipts.
+    shared = Path(os.environ.get("DP_LLM_CACHE", "runs/llm_cache")) / "transforms"
+    cache = shared / "responses"
+    cache.mkdir(parents=True, exist_ok=True)
     path = cache / (key + ".json")
     if path.exists():
         return json.loads(path.read_text())
+    legacy = root / "responses" / path.name
+    if legacy.is_file():
+        result = json.loads(legacy.read_text())
+        _store(path, result)
+        return result
     msg = client().messages.create(
         model=model,
         max_tokens=1600,
@@ -59,21 +75,20 @@ def ask(root, model, prompt, fields):
         },
     )
     if hasattr(msg, "usage"):
-        usage = root / "usage"
+        usage = shared / "usage"
         usage.mkdir(exist_ok=True)
-        (usage / (key + ".json")).write_text(
-            json.dumps(
-                {
-                    "model": msg.model,
-                    "stop_reason": msg.stop_reason,
-                    **msg.usage.model_dump(mode="json"),
-                }
-            )
+        _store(
+            usage / path.name,
+            {
+                "model": msg.model,
+                "stop_reason": msg.stop_reason,
+                **msg.usage.model_dump(mode="json"),
+            },
         )
     if msg.stop_reason != "end_turn":
         raise RuntimeError(msg.stop_reason)
     result = json.loads(next(b.text for b in msg.content if b.type == "text"))
-    path.write_text(json.dumps(result))
+    _store(path, result)
     return result
 
 

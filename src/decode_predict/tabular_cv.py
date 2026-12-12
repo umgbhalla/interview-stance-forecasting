@@ -10,14 +10,14 @@ from .tabular import MODELS
 
 
 def paired_scores(y, answers, *, draws=1000, seed=0):
-    """Point estimates and paired percentile intervals relative to fold majority."""
+    """Point estimates and paired percentile intervals relative to fold drift."""
     check_candidates(answers)
     sample = np.random.default_rng(seed).integers(len(y), size=(draws, len(y)))
 
     def estimates(p):
         return metrics(y[sample], p[sample])
 
-    baseline = answers["majority"]
+    baseline = answers["drift"]
     reference = estimates(baseline)
     base_point = metrics(y[None], baseline[None])[0]
     rows = []
@@ -46,7 +46,7 @@ def write_comparison(questions, predictions, out: Path):
     ):
         raise ValueError("Expected unique questions with topics and stance labels")
     answers = {}
-    for name in (*MODELS, "hybrid-tree"):
+    for name in (*MODELS, "hybrid-tree", "drift"):
         values = predictions[name]
         if len(values) != len(q) or any(
             v is not None and v not in range(-2, 3) for v in values
@@ -77,12 +77,12 @@ def write_comparison(questions, predictions, out: Path):
 
 def _markdown(scores, topic):
     lines = [
-        "# Tabular macro-F1 versus majority",
+        "# Tabular macro-F1 versus drift",
         "",
         (
             f"{int(topic.n.sum())} validation records across expanding training windows. "
-            "Each fold uses its own training majority. Brackets give 95% percentile "
-            "intervals for model minus majority from 1,000 paired record resamples "
+            "Each fold uses its own training drift baseline. Brackets give 95% percentile "
+            "intervals for model minus drift from 1,000 paired record resamples "
             "(seed 0). Records from the same episode can be correlated. "
             "Macro-F1 averages over stances present in gold or predictions per draw. "
             "Abstentions count as misses."
@@ -102,13 +102,13 @@ def _markdown(scores, topic):
         "",
         "## Accuracy by topic",
         "",
-        "Bold cells beat majority on this sample. Small topic counts make these comparisons exploratory.",
+        "Bold cells beat drift on this sample. Small topic counts make these comparisons exploratory.",
         "",
         "Topic | " + " | ".join(topic.columns),
         "---|" + "|".join(["---:"] * len(topic.columns)),
     ]
     for name, r in topic.iterrows():
-        cells = [f"**{v:.1%}**" if v > r.majority else f"{v:.1%}" for v in r.iloc[1:]]
+        cells = [f"**{v:.1%}**" if v > r.drift else f"{v:.1%}" for v in r.iloc[1:]]
         lines.append(f"{name} | {int(r.n)} | " + " | ".join(cells))
     return "\n".join(lines) + "\n"
 

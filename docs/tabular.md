@@ -94,7 +94,7 @@ windows, including dates without extracted records. The two tracks have
 different validation rows. Compare models within each track.
 
 - `tabular.md` ranks twins by macro-F1. It highlights topic accuracies above
-  the fold majority. The paired 95% intervals use 1,000 record resamples with
+  the fold drift baseline. The paired 95% intervals use 1,000 record resamples with
   replacement, each shared by all twins. Episode clustering can make these
   intervals too narrow. Small topic counts warrant caution.
 - `tabular-deltas.csv` and `tabular-topics.csv` retain full precision.

@@ -9,6 +9,7 @@ import pandas as pd
 import yaml
 
 from decode_predict.cv import folds
+from decode_predict.drift import DriftTwin
 from decode_predict.tabular import (
     MODELS,
     HybridTwin,
@@ -23,7 +24,7 @@ def run_track(t1, t3, dates, out):
     parts = []
     missing = []
     checkpoint = tabpfn_checkpoint()
-    answers = {name: [] for name in (*MODELS, "hybrid-tree")}
+    answers = {name: [] for name in (*MODELS, "hybrid-tree", "drift")}
     for i, (fit, valid) in enumerate(folds(t1, dates), 1):
         print(out.name, i, len(fit), len(valid), flush=True)
         inputs = valid[["topic", "date"]]
@@ -38,6 +39,11 @@ def run_track(t1, t3, dates, out):
                 gold_stance=valid.stance,
             )
         )
+        drift = DriftTwin()
+        drift.fit(fit)
+        rates = drift.predict_stance_proba(valid)
+        answers["drift"].extend((rates.argmax(axis=1) - 2).tolist())
+        parts[-1]["drift_p_neg"] = rates[:, :2].sum(axis=1)
         table = build_t2(fit)
         for name in MODELS:
             twin = TabularTwin(name, checkpoint=checkpoint)

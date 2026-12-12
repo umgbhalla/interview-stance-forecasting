@@ -54,6 +54,7 @@ def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000
         ):
             raise ValueError(f"Invalid predictions for {name}")
         answers[name] = np.array([3 if v is None else v for v in values])
+    reference = "drift" if "drift" in answers else "majority"
     covered = questions.covered
     groups = {
         "all": np.ones(len(gold), bool),
@@ -74,13 +75,14 @@ def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000
         idx = np.flatnonzero(mask)
         n = len(idx)
         sample = rng.choice(idx, (draws, n)) if n else None
-        baseline = answers.get("majority")
+        baseline = answers.get(reference)
         if n and baseline is not None:
             base_point = metrics(gold[None, idx], baseline[None, idx])[0]
             base_draws = metrics(gold[sample], baseline[sample])
         for name, p in answers.items():
             row = {
                 "twin": name,
+                "reference": reference if baseline is not None else None,
                 "group": group,
                 "n": n,
                 "abstentions": int((p[idx] == 3).sum()),
@@ -102,3 +104,43 @@ def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000
                     row[key + "_delta_ci"] = delta_bounds[:, i].tolist() if n else None
             rows.append(row)
     return rows
+
+
+def negativity_scores(questions, probabilities, *, seed=0, draws=1000):
+    """Compare aligned P(negative) forecasts using paired episode resampling."""
+    check_candidates(probabilities)
+    if (
+        questions.empty
+        or questions.episode_id.isna().any()
+        or not questions.gold_stance.isin(range(-2, 3)).all()
+        or "drift" not in probabilities
+    ):
+        raise ValueError("expected episodes, stances and drift baseline")
+    y = (questions.gold_stance.to_numpy() < 0).astype(float)
+    episodes, ids = np.unique(questions.episode_id, return_inverse=True)
+    weights = np.random.default_rng(seed).multinomial(
+        len(episodes), np.full(len(episodes), 1 / len(episodes)), size=draws
+    )
+    sizes = weights @ np.bincount(ids)
+    losses = {}
+    for name, values in probabilities.items():
+        p = np.asarray(values, dtype=float)
+        if p.shape != y.shape or not np.all((0 <= p) & (p <= 1)):
+            raise ValueError(f"invalid probabilities for {name}")
+        truth = np.where(y == 1, p, 1 - p)
+        losses[name] = (-np.log(np.maximum(truth, 1e-15)), (y - p) ** 2)
+    baseline = losses["drift"]
+    result = {}
+    for name, (log_loss, brier) in losses.items():
+        diff = log_loss - baseline[0]
+        delta = weights @ np.bincount(ids, weights=diff) / sizes
+        result[name] = {
+            "log_loss": float(log_loss.mean()),
+            "brier": float(brier.mean()),
+            "brier_skill": float(1 - brier.sum() / baseline[1].sum())
+            if baseline[1].sum()
+            else None,
+            "log_loss_delta": float(diff.mean()),
+            "log_loss_delta_ci": np.quantile(delta, [0.025, 0.975]).tolist(),
+        }
+    return result

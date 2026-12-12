@@ -21,25 +21,12 @@ def folds(t1, dates):
         yield fit.reset_index(drop=True), valid.reset_index(drop=True)
 
 
-def axis_map(t1, t3):
-    """Repeat T3's absolute signal rule inside each training window."""
-    import pandas as pd
-
-    signals = t3.merge(
-        t1[["source_id", "topic"]], on="source_id", validate="many_to_one"
-    )
-    weights = (
-        signals.position.abs().groupby([signals.topic, signals.axis]).sum().unstack()
-    )
-    axes = weights.loc[weights[1] != weights[2]].idxmax(axis=1)
-    return pd.DataFrame({"topic": axes.index, "axis": axes.values})
-
-
 def predict_fold(fit, valid, t3, t4, feature_log, fold):
     import pandas as pd
 
     from .content import ContentTwin
-    from .dynamic import DynamicTwin
+    from .drift import DriftTwin
+    from .negativity import HierarchicalNegativity
     from .tabular import MODELS, HybridTwin, TabularTwin, build_t2, tabpfn_checkpoint
 
     # No quote, answer rewrite or label from a validation record reaches a twin.
@@ -48,14 +35,27 @@ def predict_fold(fit, valid, t3, t4, feature_log, fold):
     train4 = fit.merge(
         t4[["source_id", "question"]], on="source_id", how="left", validate="one_to_one"
     )
-    dynamic = DynamicTwin(axis_map(fit, train3))
-    dynamic.fit(train3, stances=fit)
+    drift = DriftTwin()
+    drift.fit(fit)
+    drift_inputs = valid[
+        [col for col in ("episode_id", "date", "domain", "format") if col in valid]
+    ]
+    probabilities = drift.predict_stance_proba(drift_inputs)
+    # Only explicitly named, pre-answer question tags can enter the challenger.
+    features = [
+        c
+        for c in ("q_controversy", "q_length", "q_framing")
+        if c in fit and c in valid and pd.api.types.is_numeric_dtype(fit[c])
+    ]
+    challenger = HierarchicalNegativity(features)
+    challenger.fit(fit)
+    challenger_inputs = valid[[*drift_inputs.columns, *features]]
     content = ContentTwin()
     content.fit(train4)
     links = content.link(inputs)
     predictions = {
         "content": links.prediction.tolist(),
-        "dynamic": dynamic.predict(inputs),
+        "drift": (probabilities.argmax(axis=1) - 2).tolist(),
     }
     table = build_t2(fit)
     for name in MODELS:
@@ -76,6 +76,10 @@ def predict_fold(fit, valid, t3, t4, feature_log, fold):
             "topic": valid.topic,
             "gold_stance": valid.stance,
             "covered": valid.topic.isin(fit.topic),
+            "hierarchical_p_neg": challenger.predict_neg(challenger_inputs),
+            "drift_p_neg": probabilities[:, :2].sum(axis=1),
+            "drift_p_neutral": probabilities[:, 2],
+            "drift_p_pos": probabilities[:, 3:].sum(axis=1),
             "nearest_source_id": links.nearest_source_id,
             "cosine": links.cosine,
             "threshold": content.threshold,
@@ -85,10 +89,10 @@ def predict_fold(fit, valid, t3, t4, feature_log, fold):
         "below fitted cosine cutoff" if v is None else None
         for v in predictions["content"]
     ]
-    for name in ("last-stance", "dynamic"):
-        details[name + "_abstention_reason"] = [
-            "no prior topic record" if v is None else None for v in predictions[name]
-        ]
+    details["last-stance_abstention_reason"] = [
+        "no prior topic record" if v is None else None
+        for v in predictions["last-stance"]
+    ]
     return details, predictions
 
 

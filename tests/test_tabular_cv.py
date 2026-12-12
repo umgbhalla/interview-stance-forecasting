@@ -9,7 +9,7 @@ from decode_predict.tabular_cv import paired_scores, write_comparison
 def test_paired_intervals_and_macro():
     y = np.array([1, 1, -1, -1])
     baseline = np.ones(4, dtype=int)
-    answers = {"majority": baseline, "copy": baseline.copy(), "perfect": y}
+    answers = {"drift": baseline, "copy": baseline.copy(), "perfect": y}
     scores = paired_scores(y, answers).set_index("twin")
     assert (
         scores.loc["copy", "macro_f1_low"] == scores.loc["copy", "macro_f1_high"] == 0
@@ -31,7 +31,7 @@ def test_topic_accuracy_and_abstention_reasons(tmp_path):
         },
         index=[3, 1, 3],
     )
-    p = {name: [1, 1, 1] for name in (*MODELS, "hybrid-tree")}
+    p = {name: [1, 1, 1] for name in (*MODELS, "hybrid-tree", "drift")}
     p["last-stance"] = [None, 1, -1]
     scores = write_comparison(q, p, tmp_path).set_index("twin")
     assert scores.loc["last-stance", "abstentions"] == 1

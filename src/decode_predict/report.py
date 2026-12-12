@@ -8,7 +8,7 @@ import pandas as pd
 from matplotlib.figure import Figure
 
 from .content import ContentTwin
-from .score import METRICS, scoreboard
+from .score import METRICS, negativity_scores, scoreboard
 from .tabular import TabularTwin
 from .tabular_cv import missing_counts
 
@@ -214,7 +214,8 @@ def markdown(rows):
     headers = ["Macro-F1", "Accuracy"]
     if "macro_f1_delta" in rows[0]:
         keys = ["macro_f1", "macro_f1_delta", "accuracy", "accuracy_delta"]
-        headers = ["Macro-F1", "Δ vs majority", "Accuracy", "Δ vs majority"]
+        delta = f"Δ vs {rows[0]['reference']}"
+        headers = ["Macro-F1", delta, "Accuracy", delta]
     lines = [
         "| Group | Twin | N | Abstained | "
         + " | ".join(h + " [95% CI]" for h in headers)
@@ -333,6 +334,13 @@ def write_track(
     cfg, track, train, t1, audit, failures, q, answers, output, feature_log
 ):
     rows = scoreboard(q, answers)
+    negative = negativity_scores(
+        q, {"drift": q.drift_p_neg, "hierarchical": q.hierarchical_p_neg}
+    )
+    negative_rows = "\n".join(
+        f"| {name} | {r['log_loss']:.4f} | {r['brier']:.4f} | {r['brier_skill']:.4f} | {interval(r, 'log_loss_delta')} |"
+        for name, r in negative.items()
+    )
     d = quality(cfg, train, t1, audit, failures, q)
     d["hybrid_missing"] = missing_counts(q, feature_log)
     missing = sum(
@@ -363,7 +371,8 @@ def write_track(
         "split_sha256": cfg["split_sha256"],
         "evaluation": "train_cv",
         "track": track,
-        "reference": "majority",
+        "reference": "drift",
+        "negativity": negative,
         "seed": 0,
         "draws": 1000,
         "quality": d,
@@ -393,6 +402,16 @@ def write_track(
 **Provisional.** The 50-record hand check is pending. No held-out answers were used.
 The targets are extracted opinions. These scores measure agreement with machine labels.
 
+## Probability of a negative stance
+
+| C8 forecast | Log loss | Brier | Brier skill | Δ log loss vs drift [episode bootstrap 95% CI] |
+| --- | ---: | ---: | ---: | ---: |
+{negative_rows}
+
+Lower log loss is better. Only models with probability outputs enter this comparison.
+
+## Secondary five-class scores
+
 {markdown([r for r in rows if r["group"] == "all"])}
 
 ![Train CV](twins.png)
@@ -415,9 +434,9 @@ The targets are extracted opinions. These scores measure agreement with machine 
 
 Four consecutive blocks of distinct train episode dates keep ties together.
 Each fit uses all blocks before the validation block. Each validation T1 row supplies one target.
-Twins receive topic and date only. Content queries use a neutral topic template.
-Each fold rebuilds T2 histories, T3 axis assignments and the BGE cosine cutoff.
-Dynamic weights prior topic stances using the fitted axis forecasts. Topics without an axis use unweighted votes.
+Drift and the hierarchical model use dates and available pre-answer tags. Content queries use a neutral topic template.
+Each fold rebuilds T2 histories, drift rates and the BGE cosine cutoff.
+Drift estimates negativity from earlier episodes with a five-year half-life. Missing domain and format tags use pooled history.
 The topic vocabulary was fixed across train. Coverage means the topic occurred in the fit window.
 Abstentions count as errors. Empty prediction cells are abstentions. Zero is a balanced stance. The hybrid lacked quote stances for {missing} of {len(q)} validation inputs. Its tree receives NaN with the missing_quote flag set for these rows. Macro-F1 averages active stance labels.
 Intervals use 1,000 paired question bootstrap draws with seed 0. Repeated topics and episodes can make these intervals too narrow.
@@ -448,25 +467,37 @@ def comparison(cfg, cards, output):
         strict=True,
     ):
         ax.axvline(0, color="#65778c", linestyle="--", linewidth=1)
-        ax.set_title(f"{title} (n={values['majority']['n']})")
+        ax.set_title(f"{title} (n={values['drift']['n']})")
         for name in order:
             row = values[name]
             lo, hi = row["macro_f1_delta_ci"]
             color = "#215b82" if lo <= 0 <= hi else "#007966" if lo > 0 else "#ad4728"
             ax.plot([lo, hi], [name, name], "|-", color=color)
             ax.plot(row["macro_f1_delta"], name, "o", color=color)
-        ax.set_xlabel("Macro-F1 minus majority · paired 95% interval")
+        ax.set_xlabel("Macro-F1 minus drift · paired 95% interval")
     fig.savefig(output / "deltas.png", dpi=150)
     lines = [
-        f"# {cfg['name']} · train-only macro-F1",
+        f"# {cfg['name']} · train-only negativity forecasts",
         "",
         "Publisher labels are the primary track. The second track adds caption excerpts.",
         "Each track uses its own dates and validation rows. The difference between tracks cannot isolate the effect of captions.",
         "The human audit is pending. No held-out text entered evaluation.",
         "",
+        "| Track | C8 forecast | Log loss | Brier | Brier skill | Δ log loss vs drift [episode bootstrap 95% CI] |",
+        "| --- | --- | ---: | ---: | ---: | ---: |",
+        *[
+            f"| {track} | {name} | {r['log_loss']:.4f} | {r['brier']:.4f} | {r['brier_skill']:.4f} | {interval(r, 'log_loss_delta')} |"
+            for track, card in cards.items()
+            for name, r in card["negativity"].items()
+        ],
+        "",
+        "Lower log loss is better. Models with only hard labels appear in the secondary comparison.",
+        "",
+        "## Secondary five-class comparison",
+        "",
         "![Paired differences](deltas.png)",
         "",
-        "| Twin | Publisher macro-F1 | Δ vs majority [95% CI] | With captions macro-F1 | Δ vs majority [95% CI] |",
+        "| Twin | Publisher macro-F1 | Δ vs drift [95% CI] | With captions macro-F1 | Δ vs drift [95% CI] |",
         "|---|---:|---:|---:|---:|",
     ]
     for name, a in sorted(primary.items(), key=lambda pair: -pair[1]["macro_f1"]):
@@ -477,7 +508,7 @@ def comparison(cfg, cards, output):
     lines.extend(
         [
             "",
-            "Majority is refitted on each prefix. Each interval uses 1,000 paired question resamples of pooled validation predictions. Each draw subtracts the majority score on the same sampled rows. Repeated episodes can narrow these intervals.",
+            "Drift is refitted on each prefix. Each interval uses 1,000 paired question resamples of pooled validation predictions. Each draw subtracts the drift score on the same sampled rows. Repeated episodes can narrow these intervals.",
             "",
             "## Data quality and stance distribution",
             "",
