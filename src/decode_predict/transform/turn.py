@@ -67,15 +67,17 @@ def prepare(cfg, row):
     return RULES + json.dumps(data, ensure_ascii=False), restore
 
 
-def extract(cfg, row, name):
+def extract(cfg, row, name, *, system=None):
     prompt, restore = prepare(cfg, row)
-    out = model.ask(ROOT, name, prompt, FIELDS)
+    if system is not None:
+        prompt = prompt.removeprefix(RULES)
+    out = model.ask(ROOT, name, prompt, FIELDS, system=system)
     for s in out["stances"]:
         for key in ("target", "claim", "evidence_span", "comparison_roles"):
             s[key] = re.sub(
                 r"\b(?:PERSON_\d+|SPEAKER)\b", lambda m: restore.get(m[0], m[0]), s[key]
             )
-    out["request_key"] = model.request_key(name, prompt, FIELDS)
+    out["request_key"] = model.request_key(name, prompt, FIELDS, system=system)
     return out
 
 

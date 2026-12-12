@@ -17,18 +17,33 @@ def priced(keys, name):
             r["model"] != name
             or r["stop_reason"] != "end_turn"
             or r["cache_creation_input_tokens"]
-            or r["cache_read_input_tokens"]
+            != (r.get("cache_creation") or {}).get("ephemeral_5m_input_tokens", 0)
         ):
             raise ValueError("unexpected receipt or cached tokens")
+        if r["cache_creation_input_tokens"] or r["cache_read_input_tokens"]:
+            totals.update(
+                writes_5m=r["cache_creation_input_tokens"],
+                reads=r["cache_read_input_tokens"],
+            )
         totals.update(calls=1, input=r["input_tokens"], output=r["output_tokens"])
     rate = {OPUS: 4, model.CHECK: 2}[name]
-    return {**totals, "usd": rate * (totals["input"] + 5 * totals["output"]) / 1e6}
+    return {
+        **totals,
+        "usd": rate
+        * (
+            totals["input"]
+            + 5 * totals["output"]
+            + 1.25 * totals["writes_5m"]
+            + 0.05 * totals["reads"]
+        )
+        / 1e6,
+    }
 
 
-def estimate(decisions, union):
+def estimate(decisions, union, directory=DIR):
     stages = {
         "extract_opus": priced(
-            [r["request_key"] for r in read(DIR / "extract.json").values()], OPUS
+            [r["request_key"] for r in read(directory / "extract.json").values()], OPUS
         )
     }
     if union:
