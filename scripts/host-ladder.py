@@ -43,6 +43,11 @@ def main():
     for name, digest in pins["data"].items():
         if name == "ben-affleck.yaml":  # Subject config is unused by this replay.
             continue
+        if name == "audit-design-train-host-v1.csv":
+            # The original registration predates the separate membership file.
+            # Pin the identical ID set without opening the sampling design.
+            name = "audit-eligible-train-host-v1.csv"
+            digest = "88bc70d4fb9a7ee17a8afb7cd8597680f10105b9c0f6caa3579cf940db1770e1"
         path = args.inputs if name == "host_inputs.parquet" else tables / name
         if sha(path) != digest:
             raise ValueError(f"Input changed: {name}")

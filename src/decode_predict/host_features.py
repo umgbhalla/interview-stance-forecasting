@@ -116,7 +116,7 @@ def screened_inputs(cfg, root, out):
     inputs = pd.read_parquet(root / "host_inputs.parquet")
     check_columns(inputs, INPUT)
     ids = pd.read_csv(
-        out / "audit-design-train-host-v1.csv", usecols=["source_id"]
+        out / "audit-eligible-train-host-v1.csv", usecols=["source_id"]
     ).source_id
     mapping = pd.read_parquet(
         out / "host_labels.parquet",

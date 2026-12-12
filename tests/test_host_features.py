@@ -88,7 +88,7 @@ def test_screen_before_tagging(tmp_path):
     inputs.assign(source_id=["1", "2"], answer="LEAK").to_parquet(
         tmp_path / "host_labels.parquet"
     )
-    (tmp_path / "audit-design-train-host-v1.csv").write_text(
+    (tmp_path / "audit-eligible-train-host-v1.csv").write_text(
         "source_id,weight\nx,543\n"
     )
     with pytest.raises(ValueError, match="scope"):
@@ -107,7 +107,7 @@ def test_host_file_access_is_question_only(tmp_path, monkeypatch):
 
     raw = json.dumps({"train": ["t"], "held_out": ["h"]}).encode()
     (tmp_path / "splits.json").write_bytes(raw)
-    (tmp_path / "audit-design-train-host-v1.csv").write_text(
+    (tmp_path / "audit-eligible-train-host-v1.csv").write_text(
         "source_id,answer\nx,NEVER\n"
     )
 
@@ -253,7 +253,7 @@ def test_offline_host_report_without_answer_or_provider(tmp_path, monkeypatch):
     y = np.arange(10) % 3 - 1
     q.assign(source_id=ids, sign=y, stance=y).to_parquet(tables / "host_labels.parquet")
     pd.DataFrame({"source_id": ids}).to_csv(
-        tables / "audit-design-train-host-v1.csv", index=False
+        tables / "audit-eligible-train-host-v1.csv", index=False
     )
     pd.DataFrame(
         {
@@ -277,6 +277,8 @@ def test_offline_host_report_without_answer_or_provider(tmp_path, monkeypatch):
         "host_inputs_sha256: "
         + sha256((root / "host_inputs.parquet").read_bytes()).hexdigest()
     )
+    # No sampling design is available at feature or prediction time.
+    assert not (tables / "audit-design-train-host-v1.csv").exists()
     out = tmp_path / "report"
     host_report.build_report(cfg, out, checkpoint=checkpoint)
     text = (out / "README.md").read_text()
