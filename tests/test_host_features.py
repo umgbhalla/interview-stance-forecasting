@@ -291,6 +291,6 @@ def test_all_historical_rows_stay_outside_candidate_scores():
     from decode_predict.score import check_candidates
 
     for name in ["LLM ceiling (k=5)", "Leak probe (k=0)", "hybrid-tree"]:
-        assert f"| {name}" in REFERENCE
+        assert f"| {name} |" in REFERENCE
         with pytest.raises(ValueError):
             check_candidates([name])

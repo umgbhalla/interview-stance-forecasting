@@ -18,8 +18,8 @@ dates and validation records.
 | Leak probe (k=0) | All sources | 0.2288 | 74/138 | 25 |
 | LLM ceiling (k=5) | Publisher | 0.2179 | 93/156 | 0 |
 | Leak probe (k=0) | Publisher | 0.2210 | 81/156 | 28 |
-| hybrid-tree (retired) | All sources | 0.1891 | 76/138 | 0 |
-| hybrid-tree (retired) | Publisher | 0.2211 | 91/156 | 0 |
+| hybrid-tree | All sources | 0.1891 | 76/138 | 0 |
+| hybrid-tree | Publisher | 0.2211 | 91/156 | 0 |
 
 The **LLM ceiling** used up to five masked earlier quotes on the topic.
 “Ceiling” is a reference label. Its score does not bound candidate performance.
