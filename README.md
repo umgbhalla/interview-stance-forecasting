@@ -45,6 +45,13 @@ LLMs may transform source evidence. Only tabular, content, dynamic and
 hybrid models predict stances. Scoring uses deterministic code. Previously
 cached answer guesses and leak probes stay outside both stages.
 
+## Primary host evaluation
+
+Run `uv run --locked --extra tabular python scripts/host-primary.py`
+on the screened training files. The [protocol](docs/host-eval.md) describes
+the nested episode splits, sign target, probability scores and model freeze.
+Hybrid-tree and LLM references are excluded from selection.
+
 ## Historical five-class report
 
 Open `runs/<subject>/report/README.md` for negativity log loss, Brier skill and secondary five-class scores.
@@ -54,11 +61,10 @@ Track differences can reflect dates and target mix as well as attribution qualit
 The topic taxonomy stays fixed for both tracks.
 
 Deltas subtract the drift baseline fitted on the corresponding fold prefix.
-Negativity log-loss differences resample whole episodes. Secondary five-class intervals resample validation records. Both use 1,000 paired draws with seed 0.
+Negativity and five-class intervals resample whole episodes. Both use 1,000 paired draws with seed 0.
 Each paired draw uses identical row indices for the twin and its drift reference.
 Abstentions stay blank in predictions and count as incorrect. Zero denotes balanced stance.
-Each track includes `topics.csv` with per-topic accuracy, `abstentions.csv` with one reason per missing prediction,
-and the abstention reasons. Hybrid-tree is retired.
+Each track includes `topics.csv` with per-topic accuracy and `abstentions.csv` with one reason per missing prediction.
 The directory also includes the full scorecard by coverage and topic, plus per-record predictions.
 A run needs the two model extras, a C++ compiler and CMake. The first run fetches the TabPFN checkpoint.
 See [tabular setup](docs/tabular.md) and [historical LLM references only](docs/llm_twin.md).

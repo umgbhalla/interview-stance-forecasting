@@ -29,3 +29,52 @@ recall over represented signs. Abstentions count as errors. Secondary
 forced predictions use five-class macro-F1, quadratic weighted kappa
 and MAE. Omit undefined kappa draws and report the number used.
 All comparisons use machine labels pending the hand audit.
+
+## Model and selection
+
+Run `uv run --locked --extra tabular python scripts/host-primary.py` at the
+repository root. Supply `--inputs` for a different local host_inputs.parquet,
+`--tables` for the subject directory with manifest, splits, labels,
+host_features.parquet and audit-design-train-host-v1.csv, and `--audit`
+for the scope config. The script reads existing tables only. No provider,
+prompt execution, LLM cache or held-out text is required.
+
+Publisher-labelled episodes are primary. Inclusive results are sensitivity
+checks only. Three inner expanding windows with at least two warmup dates
+choose a model in each outer prefix. Fit one L2 multinomial logistic model
+per C in 0.01, 0.1 and 1.0. Use half an observation per sign at the origin
+to avoid zero probabilities in sparse prefixes. Numeric features are drift,
+topic and target-type negative shares shrunk toward drift by five questions,
+the fraction negative among the five nearest strictly earlier BGE host
+questions (drift when empty), log word count and controversy. Standardize
+on distinct training questions. One-hot encode only target type, relationship,
+framing and format from the question. Unknown categories have zero entries.
+Earlier stances supply training outcomes, never future input columns.
+
+Rank by pooled inner P(negative) log loss. Bootstrap that loss by episode.
+Take the simplest candidate within one bootstrap standard error of the
+minimum, ordered drift first, then C ascending. Repeat among logistic
+models alone for a challenger. Refit the selection procedure on all training
+episodes for the final artifact. Outer scores assess this procedure and
+do not choose the final model.
+
+Choose the negative threshold by inner question-weighted binary balanced
+accuracy over 0.10 to 0.50 in steps of 0.05, preferring higher thresholds
+on ties. Use 0.50 if an inner validation class is absent. Below threshold,
+choose the more probable nonnegative sign. Resolve intensity from earlier
+drift rates conditional on the chosen sign. For selective predictions set
+tau to the confidence of the last question in the top 80% of inner
+out-of-fold max probabilities, rounding the count up and accepting ties.
+Code 3 records abstention. Never adjust tau to outer labels or coverage.
+Realized coverage varies. The matched-coverage diagnostic ranks pooled
+outer confidence, breaks ties by question ID and retains the nearest whole
+number to 80%. It does not affect model selection or the frozen policy.
+
+`runs/host-primary/registration.json` binds input, code, transformation
+prompt and fitted artifact hashes. The prompt hash covers the five current
+literal templates. Source files and configuration bind their schemas.
+Each track includes the selected model and logistic challenger, per-source
+predictions and losses, inner selection scores, paired metrics, leave-one-
+episode-out sensitivity and matched-coverage results. The fitted objects
+are private local artifacts. Do not publish them or load untrusted joblib
+files. The human audit and source review remain separate prerequisites.
