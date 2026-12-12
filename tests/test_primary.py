@@ -131,3 +131,65 @@ def test_outer_validation_also_rejects_held_out_and_bad_weights():
         nested_cv(rows)
     with pytest.raises(ValueError, match="weights"):
         nested_cv(fixture().assign(weight=2))
+
+
+def test_next_b3_prior_and_distinct_votes():
+    from decode_predict.next_stage import b3
+
+    fit = fixture().iloc[:2].copy()
+    other = fit.iloc[[0]].assign(sign=1)
+    fit = pd.concat([fit, other], ignore_index=True)
+    query = fixture().iloc[[4]]
+    np.testing.assert_allclose(b3(fit, query, 10), [[1 / 3.5, 1.5 / 3.5, 1 / 3.5]])
+    np.testing.assert_allclose(b3(fit.iloc[:0], query, 3), [[1 / 3] * 3])
+    with pytest.raises(ValueError, match="earlier"):
+        b3(fit, fit.iloc[[0]], 3)
+
+
+def test_next_stage_selects_only_in_prefix_and_resamples_tours():
+    from decode_predict.host_eval import evaluate_predictions
+    from decode_predict.next_stage import comparisons, next_cv
+
+    rows = fixture()
+    tours = pd.DataFrame(
+        {"episode_id": list("0123456789"), "tour_id": list("aabbccddee")}
+    )
+    outer, scores = next_cv(rows, tours)
+    assert set(outer.model) == {"drift", "content", "logistic", "selected"}
+    assert set(outer.loc[outer.model == "content", "choice"]) <= {
+        "knn-10",
+        "knn-5",
+        "knn-3",
+    }
+    assert outer.date.gt(outer.fit_end).all()
+    assert set(scores.cluster) == {"episode_id", "tour_id"}
+    assert outer.tour_id.nunique() < outer.episode_id.nunique()
+    expected, _ = evaluate_predictions(outer.assign(episode_id=outer.tour_id))
+    actual = scores[scores.cluster == "tour_id"][expected.columns].reset_index(
+        drop=True
+    )
+    pd.testing.assert_frame_equal(expected, actual)
+    assert set(comparisons(outer.assign(tour_id="one")).cluster) == {"episode_id"}
+    with pytest.raises(ValueError, match="tour assignment"):
+        next_cv(rows, tours.iloc[:-1])
+    altered = rows.copy()
+    altered.loc[altered.date == rows.date.max(), ["sign", "stance"]] = 1
+    again, _ = next_cv(altered, tours)
+    pd.testing.assert_frame_equal(
+        outer.drop(columns=["sign", "stance"]), again.drop(columns=["sign", "stance"])
+    )
+
+
+def test_train_tour_map():
+    from pathlib import Path
+
+    from decode_predict.host_eval import sha
+
+    path = Path("configs/tours/ben-affleck.csv")
+    assert (
+        sha(path) == "49df5b674af06f139b9dcfc1ffc39bbe2153cc41ad8f5871e251643726505e39"
+    )
+    tours = pd.read_csv(path).set_index("episode_id", verify_integrity=True)
+    assert len(tours) == 47
+    assert tours.loc[["p3", "p90", "p10"], "tour_id"].nunique() == 1
+    assert tours.tour_id.eq("way-back").sum() == 8

@@ -122,10 +122,10 @@ def test_sign_audit_and_drift():
     assert values["periods"]["2005-2009"]["negative_share"] == 0
 
 
-def test_local_host_tables():
+def test_local_masked_inputs():
     root = Path("data/raw/ben-affleck")
     if not (root / "host_inputs.parquet").exists():
-        pytest.skip("Local host answers unavailable")
+        pytest.skip("Local masked questions unavailable")
     inputs = pq.read_table(root / "host_inputs.parquet")
     assert set(inputs.column_names) == {
         "date",
@@ -136,7 +136,16 @@ def test_local_host_tables():
         "target",
         "attribution_method",
     }
+    assert len(inputs) == len(set(inputs["question_id"].to_pylist())) == 119
+
+
+def test_local_host_tables():
+    root = Path("data/raw/ben-affleck")
+    if not (root / "host_records.parquet").exists():
+        pytest.skip("Local host answers unavailable")
+    inputs = pq.read_table(root / "host_inputs.parquet")
     rows = pq.read_table(root / "host_records.parquet").to_pylist()
+    assert set(inputs["question_id"].to_pylist()) == {r["question_id"] for r in rows}
     assert len(inputs) == len({r["question_id"] for r in rows}) == 119
     assert len(rows) == len({r["source_id"] for r in rows}) == 195
     assert all(
