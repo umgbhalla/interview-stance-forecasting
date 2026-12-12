@@ -1,0 +1,56 @@
+{
+  "dev": {
+    "full": {
+      "both": 18,
+      "reference_only": 0,
+      "candidate_only": 6,
+      "neither": 26,
+      "agreement": 0.88,
+      "kappa": 0.7572815533980582
+    },
+    "in_turn": {
+      "both": 18,
+      "reference_only": 0,
+      "candidate_only": 6,
+      "neither": 26,
+      "agreement": 0.88,
+      "kappa": 0.7572815533980582
+    }
+  },
+  "dev_opus_adjudicated": {
+    "full": {
+      "both": 23,
+      "reference_only": 0,
+      "candidate_only": 1,
+      "neither": 26,
+      "agreement": 0.98,
+      "kappa": 0.9598715890850722
+    },
+    "in_turn": {
+      "both": 23,
+      "reference_only": 0,
+      "candidate_only": 1,
+      "neither": 26,
+      "agreement": 0.98,
+      "kappa": 0.9598715890850722
+    }
+  },
+  "test": {
+    "full": {
+      "both": 18,
+      "reference_only": 2,
+      "candidate_only": 8,
+      "neither": 22,
+      "agreement": 0.8,
+      "kappa": 0.6031746031746033
+    },
+    "in_turn": {
+      "both": 15,
+      "reference_only": 1,
+      "candidate_only": 11,
+      "neither": 23,
+      "agreement": 0.76,
+      "kappa": 0.526813880126183
+    }
+  }
+}
