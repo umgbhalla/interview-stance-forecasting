@@ -14,3 +14,5 @@ data/derived/*/
 .ruff_cache/
 research/papers/
 research/codebooks/
+
+/reports/terminal/sealed-predictions.csv

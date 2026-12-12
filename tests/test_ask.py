@@ -1,0 +1,72 @@
+import json
+from pathlib import Path
+from runpy import run_path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from decode_predict import ask
+from decode_predict.transform import model
+
+
+def test_registration():
+    state = ask.load_state()
+    digest = run_path("reports/prereg/refit.py")["digest"]
+    cells = pd.DataFrame(state["cells"])
+    kernel, _ = ask._kernel(cells, cells, walk=False)
+    expected = json.loads(Path("reports/prereg/train-fit.json").read_text())["M1"][
+        "state"
+    ]
+    assert expected == dict(
+        cells=len(cells),
+        kernel=digest(kernel.tolist()),
+        **{k: digest(state[k]) for k in ["mass", "outcomes", "alpha", "system"]},
+    )
+    for i, row in cells.iterrows():
+        effects, n = ask.explain(state, row.parent, row.leaf, row.occasion)
+        assert n >= 1
+        assert sum(x for _, x, _ in effects) == pytest.approx(
+            kernel[i] @ np.array(state["alpha"])
+        )
+
+
+ARGS = [
+    "--question",
+    "Larry King asks Ben Affleck about casting",
+    "--occasion",
+    "press_tour",
+]
+
+
+def test_manual(capsys, monkeypatch):
+    monkeypatch.setattr(
+        ask, "code_topic", lambda *_: pytest.fail("unexpected provider")
+    )
+    ask.main(ARGS + ["--topic", "E01", "--date", "2026-01-01"])
+    assert "P3 0.211120" in capsys.readouterr().out
+    ask.main(ARGS + ["--topic", "N02"])
+    assert "thin data" in capsys.readouterr().out
+    ask.main(ARGS + ["--topic", "P01.105"])
+    result = capsys.readouterr().out
+    assert "thin data" in result and "n=0" in result
+    for extra in [["--topic", "BAD"], ["--date", "2000-01-01"]]:
+        with pytest.raises(SystemExit):
+            ask.main(ARGS + extra)
+
+
+def test_blind(monkeypatch, capsys):
+    calls = []
+
+    def fake(root, engine, prompt, fields, system):
+        calls.append(engine)
+        assert "most specific code" in system
+        assert "press_tour" not in prompt
+        assert "Affleck" not in prompt and "King" not in prompt
+        assert "casting" in json.loads(prompt)["host_question"]
+        return {"topic_code": "E02.5", "parent_code": "E02", "confidence": "high"}
+
+    monkeypatch.setattr(model, "ask", fake)
+    ask.main(ARGS)
+    assert calls == ["claude-opus-5-5"]
+    assert "Topic E02.5" in capsys.readouterr().out
