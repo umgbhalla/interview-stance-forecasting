@@ -253,7 +253,10 @@ class HybridTwin(TabularTwin):
 
     def __init__(self, t3, model="tree", *, checkpoint=None):
         super().__init__(model, hybrid=True, checkpoint=checkpoint)
-        self.t3 = t3
+        columns = ["source_id", "episode_id", "date", "axis", "position"]
+        if "split" in t3:
+            columns.append("split")
+        self.t3 = t3[columns].copy()
 
     def fit(self, records: pd.DataFrame) -> None:
         self.ready = False
@@ -274,45 +277,41 @@ class HybridTwin(TabularTwin):
         examples = table.examples
         examples[["axis_1", "axis_2"]] = 0.0
         examples["quote_stance"] = np.nan
-        self.history = {}
+        history = {}
+        medians = {}
         previous = None
         for day, group in records.groupby("date", sort=False):
             if previous is not None:
                 examples.loc[group.index, ["axis_1", "axis_2"]] = daily.loc[
                     previous
                 ].values
-            guesses = self._quotes(group[["topic", "date"]])
-            examples.loc[group.index, "quote_stance"] = group.topic.map(guesses)
+            examples.loc[group.index, "quote_stance"] = group.topic.map(medians)
             # Add labels only after every example on this date has its features.
-            for topic, stance in zip(group.topic, group.stance, strict=True):
-                self.history.setdefault(topic, []).append(int(stance))
+            for topic, rows in group.groupby("topic", sort=False, observed=True):
+                history[topic] = (history.get(topic, []) + rows.stance.tolist())[-5:]
+                medians[topic] = float(np.median(history[topic]))
             previous = day
         self.last_day = pd.Timestamp(previous)
         examples["missing_quote"] = examples.quote_stance.isna()
-        table.snapshots["quote_stance"] = np.nan
-        table.snapshots["missing_quote"] = True
+        self._log_missing(records.loc[examples.missing_quote], "fit")
+        table.snapshots["quote_stance"] = table.snapshots.topic.map(medians)
+        table.snapshots["missing_quote"] = False
         for axis in (1, 2):
             table.snapshots[f"axis_{axis}"] = daily.at[previous, axis]
         super().fit(table)
 
-    def _quotes(self, inputs):
-        counts = inputs.topic.value_counts()
-        values = {}
-        for topic, day in inputs.drop_duplicates().itertuples(index=False, name=None):
-            if topic in self.history:
-                values[topic] = float(np.median(self.history[topic][-5:]))
-            else:
-                self.quote_abstentions.append(
-                    {
-                        "stage": "predict" if self.ready else "fit",
-                        "topic": topic,
-                        "date": day,
-                        "reason": "No prior topic evidence",
-                        "missing_inputs": int(counts[topic]),
-                    }
-                )
-                values[topic] = np.nan
-        return values
+    def _log_missing(self, rows, stage):
+        counts = rows.groupby(["topic", "date"], sort=False, observed=True).size()
+        for (topic, date), n in counts.items():
+            self.quote_abstentions.append(
+                {
+                    "stage": stage,
+                    "topic": topic,
+                    "date": date,
+                    "reason": "No prior topic evidence",
+                    "missing_inputs": int(n),
+                }
+            )
 
     def predict(self, questions):
         if not self.ready:
@@ -322,10 +321,10 @@ class HybridTwin(TabularTwin):
         inputs = questions[["topic", "date"]].reset_index(drop=True)
         if not (pd.to_datetime(inputs.date) > self.last_day).all():
             raise ValueError("predictions must follow the training dates")
-        frame = self.final.reindex(inputs.topic, fill_value=0).reset_index(drop=True)
+        frame = self.final.reindex(inputs.topic).reset_index(drop=True)
+        missing = frame.quote_stance.isna()
+        self._log_missing(inputs.loc[missing], "predict")
+        frame.loc[missing, list(FEATURES)] = 0
+        frame["missing_quote"] = missing
         frame[["axis_1", "axis_2"]] = self.final.iloc[0][["axis_1", "axis_2"]].values
-        for _, group in inputs.groupby("date"):
-            guesses = self._quotes(group)
-            frame.loc[group.index, "quote_stance"] = group.topic.map(guesses)
-        frame["missing_quote"] = frame.quote_stance.isna()
         return self._predict_frame(frame)

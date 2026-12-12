@@ -5,12 +5,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .score import metrics
+from .score import check_candidates, metrics
 from .tabular import MODELS
 
 
 def paired_scores(y, answers, *, draws=1000, seed=0):
     """Point estimates and paired percentile intervals relative to fold majority."""
+    check_candidates(answers)
     sample = np.random.default_rng(seed).integers(len(y), size=(draws, len(y)))
 
     def estimates(p):

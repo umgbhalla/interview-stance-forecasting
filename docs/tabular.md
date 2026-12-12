@@ -63,8 +63,10 @@ predictions = hybrid.predict(valid[["topic", "date"]])
 
 The depth-3 tree uses the median extracted T1 stance from up to five
 previous quotes on the same topic. A median can lie between two labels.
-Every example on one date uses the same earlier history. Validation
-queries use the frozen fit history. No prompt or cached guess is used.
+Every example on one date uses the same earlier history. Fit stores the
+final median and axis means with each topic snapshot. Prediction reads
+only topic and date and looks up these frozen features. It makes no
+provider calls and reads no cached guesses.
 Missing evidence uses NaN with a boolean `missing_quote` column.
 The missing-input log records the date, topic and number of affected rows.
 
@@ -80,7 +82,7 @@ Use the matching config and local directory containing the frozen
 `manifest.csv`, `splits.json`, `t1.parquet` and `t3.parquet`. For #4530
 the private dataset revision is `ab91ee16253523c977614d2509a56e9e771ab30f`.
 The runner verifies the split checksum, training IDs and dates before fitting.
-Run from the repository root with the completed cache and no provider key.
+Run from the repository root. No LLM cache or provider key is required.
 
 ```sh
 TABPFN_DISABLE_TELEMETRY=1 uv run --locked --extra tabular scripts/tabular-cv.py \

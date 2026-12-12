@@ -46,3 +46,10 @@ def test_topic_accuracy_and_abstention_reasons(tmp_path):
     p["tree"] = [1, None, 1]
     with pytest.raises(ValueError, match="Unexplained"):
         write_comparison(q, p, tmp_path)
+
+
+@pytest.mark.parametrize("reference", ["llm", "llm-prior", "LLM ceiling", "Leak probe"])
+def test_tabular_deltas_exclude_historical_forecasts(reference):
+    y = np.array([1, -1])
+    with pytest.raises(ValueError, match="Historical LLM"):
+        paired_scores(y, {"majority": y, reference: y})
