@@ -229,13 +229,43 @@ def _population(q, cutoff, priors):
     )
 
 
+def policy_eligibility(rows):
+    """Use both reviewed fields. Missing or inconsistent codes cannot open B2."""
+    prefix = "ref_" if "ref_is_policy" in rows else ""
+    flag = rows[prefix + "is_policy"].astype("string").str.lower()
+    parent = rows[prefix + "topic_parent"].astype("string")
+    leaf = rows[prefix + "topic_leaf"].astype("string")
+    return (
+        (
+            flag.isin(["yes", "true"])
+            & parent.str.fullmatch(r"P[0-9]{2}")
+            & leaf.str.fullmatch(r"P[0-9]{2}(?:\.[0-9]+)?")
+            & leaf.str.split(".", regex=False).str[0].eq(parent)
+        )
+        .fillna(False)
+        .astype(bool)
+    )
+
+
 def floor_cv(rows, *, priors=None, subject="ben-affleck"):
     """Same forward TRAIN folds as primary. Optional item links must be host-only."""
     _check_rows(rows)
+    reviewed = "ref_is_policy" in rows or "is_policy" in rows
+    if reviewed:
+        leaf = "ref_topic_leaf" if "ref_is_policy" in rows else "topic_leaf"
+        rows = rows.assign(
+            policy_eligible=policy_eligibility(rows),
+            topic_code=rows[leaf],
+            # Only a separately supplied directed host proposition can specify
+            # an action. A target type or the coder's free text cannot.
+            target_text=rows.get("policy_proposition", ""),
+        )
     bank = "topic_code" in rows
     topic = "topic_code" if bank else "topic"
     target = "target_text" if bank and "target_text" in rows else "target"
     fields = ["question_id", topic, target]
+    if reviewed:
+        fields.append("policy_eligible")
     if priors is None and {"item_id", "anchor_match", "polarity"}.issubset(rows):
         priors = seed_priors()
     if priors is not None:
@@ -272,6 +302,12 @@ def floor_cv(rows, *, priors=None, subject="ben-affleck"):
                 if subject == "ben-affleck"
                 else _forecast(reason="no declared camp coded for subject"),
             }
+            if reviewed:
+                if not q.policy_eligible:
+                    models["camp-line"] = _forecast(
+                        reason="outside reviewed policy scope"
+                    )
+                models["camp-line"]["policy_eligible"] = q.policy_eligible
             if priors is not None:
                 models["population"] = _population(q, cutoff, priors)
             for name, forecast in models.items():
