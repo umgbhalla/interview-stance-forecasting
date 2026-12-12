@@ -285,3 +285,13 @@ def test_offline_host_report_without_answer_or_provider(tmp_path, monkeypatch):
             "hierarchical",
         }
         assert scores.valid_draws.max() == 1000
+
+
+def test_all_historical_rows_stay_outside_candidate_scores():
+    from decode_predict.host_report import REFERENCE
+    from decode_predict.score import check_candidates
+
+    for name in ["LLM ceiling (k=5)", "Leak probe (k=0)", "hybrid-tree"]:
+        assert f"| {name}" in REFERENCE
+        with pytest.raises(ValueError):
+            check_candidates([name])
