@@ -51,9 +51,9 @@ def run_track(t1, t3, dates, cfg, out):
     q = pd.concat(parts, ignore_index=True)
     write_comparison(q, answers, out)
     q.join(pd.DataFrame(answers)).to_csv(out / "tabular-predictions.csv", index=False)
-    pd.DataFrame(missing, columns=["fold", "stage", "topic", "date", "reason"]).to_csv(
-        out / "quote-abstentions.csv", index=False
-    )
+    pd.DataFrame(
+        missing, columns=["fold", "stage", "topic", "date", "reason", "prompt_hash"]
+    ).to_csv(out / "quote-abstentions.csv", index=False)
 
 
 def main():

@@ -297,7 +297,8 @@ def train_report(cfg, root, out, split, manifest, failures, output):
             output / track,
         )
         pd.DataFrame(
-            feature_log, columns=["fold", "stage", "topic", "date", "reason"]
+            feature_log,
+            columns=["fold", "stage", "topic", "date", "reason", "prompt_hash"],
         ).to_csv(output / track / "hybrid_inputs.csv", index=False)
     comparison(cfg, cards, output)
     print("Train CV report", (output / "README.md").resolve())
@@ -369,7 +370,7 @@ def write_track(cfg, track, train, t1, audit, failures, q, answers, output):
         f"| {t} | {count} | {count / len(t1):.1%} |" for t, count in d["topics"].items()
     )
     mix = ", ".join(
-        f"{n} {method.replace('_', ' ')}"
+        f"{n} {method.replace('_', ' ')}s"
         for method, n in d["attribution_episodes"].items()
     )
     windows = "\n".join(
@@ -391,7 +392,7 @@ The targets are extracted opinions. These scores measure agreement with machine 
 
 ## Data quality
 
-- Attribution across {len(train)} train episodes included {mix}. Caption attribution has no independent speaker check.
+- The {len(train)} training episodes used {mix}. Only the inclusive track uses caption excerpts, whose speakers lack an independent check.
 - {d["episodes_with_records"]} episodes yielded {len(t1)} records. The other bucket contains {d["topics"]["other"]} ({d["other_share"]:.1%}). Its records can refer to different issues.
 - Haiku and Sonnet both supplied usable labels on {d["paired"]} of {d["audit"]} topic-stratified audit rows. They agreed on topic for {d["topic_agreement"]}, stance for {d["stance_agreement"]} and both for {d["joint_agreement"]} of those pairs.
 - Exact span failures totaled {d["span_failures"]} across initial, retry and audit calls.
@@ -456,7 +457,7 @@ def comparison(cfg, cards, output):
         "",
         "![Paired differences](deltas.png)",
         "",
-        "| Twin | Publisher F1 | Δ vs majority [95% CI] | With captions F1 | Δ vs majority [95% CI] |",
+        "| Twin | Publisher macro-F1 | Δ vs majority [95% CI] | With captions macro-F1 | Δ vs majority [95% CI] |",
         "|---|---:|---:|---:|---:|",
     ]
     for name, a in sorted(primary.items(), key=lambda pair: -pair[1]["macro_f1"]):

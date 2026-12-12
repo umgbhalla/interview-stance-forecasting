@@ -282,19 +282,28 @@ class HybridTwin(TabularTwin):
         known = inputs.loc[inputs.topic.isin(self.known)]
         values = self.llm.predict(known) if not known.empty else []
         guesses = dict(zip(known.topic, values, strict=True))
+        details = {}
+        if not known.empty and hasattr(self.llm, "diagnostics"):
+            details = dict(zip(known.topic, self.llm.diagnostics, strict=True))
         for topic, day in inputs.itertuples(index=False, name=None):
             value = guesses.get(topic)
             if value is not None and value not in range(-2, 3):
                 raise ValueError("invalid quote stance")
             if value is None:
+                detail = details.get(topic, {})
+                reason = "No prior topic evidence, no prompt sent"
+                if topic in self.known:
+                    reason = (
+                        detail.get("abstention_reason")
+                        or "Quote twin returned abstain with prior topic evidence"
+                    )
                 self.quote_abstentions.append(
                     {
                         "stage": "predict" if self.ready else "fit",
                         "topic": topic,
                         "date": day,
-                        "reason": "Quote twin returned abstain with prior topic evidence"
-                        if topic in self.known
-                        else "No prior topic evidence, no prompt sent",
+                        "reason": reason,
+                        "prompt_hash": detail.get("prompt_hash"),
                     }
                 )
                 guesses[topic] = MISSING_QUOTE
