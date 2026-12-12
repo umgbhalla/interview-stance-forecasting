@@ -145,3 +145,24 @@ def test_bank_matches_are_exact_dated_and_oriented():
         "ideology",
         "entertainment",
     }
+
+
+def test_reviewed_policy_requires_flag_and_consistent_cap_codes():
+    from decode_predict.floor import policy_eligibility
+
+    x = sample().assign(
+        ref_topic_parent="P16",
+        ref_topic_leaf="P16.1619",
+        ref_is_policy="yes",
+        ref_target="ending the Iraq war",
+        answer="ending the Iraq war",
+    )
+    x.loc[x.question_id == 7, "ref_is_policy"] = "no"
+    x.loc[x.question_id == 8, "ref_topic_parent"] = "A06"
+    assert policy_eligibility(x).sum() == 8
+    camp = floor_cv(x).query("model=='camp-line'")
+    assert camp.policy_eligible.tolist() == [True, True, False, False]
+    assert camp.pred_sign.eq(3).all()
+    x = x.rename(columns=lambda c: c.removeprefix("ref_") if c != "ref_target" else c)
+    out = floor_cv(x.assign(policy_proposition="ending the Iraq war"))
+    assert out.query("model=='camp-line'").pred_sign.tolist() == [1, 1, 3, 3]

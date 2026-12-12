@@ -4,9 +4,9 @@
 
 The registered procedure chose B6 drift in all three folds on both tracks. B3 question retrieval had lower negative-sign log loss than drift on the publisher track (0.438 versus 0.537). The inclusive interval for that difference crossed zero. These exploratory comparisons did not change selection. B2 had no eligible policy questions and B0 had no verified survey links. The B0 training prior coincided with the B1 long-run mean.
 
-[Publisher results](#publisher-labels-primary) · [Inclusive results](#with-caption-excerpts-sensitivity) · [Ladder definitions and replay](../../docs/host-ladder.md)
+[Reviewed policy coverage](policy-coverage.md) · [Publisher results](#publisher-labels-primary) · [Inclusive results](#with-caption-excerpts-sensitivity) · [Ladder definitions and replay](../../docs/host-ladder.md)
 
-The [replay script](../../scripts/host-ladder.py) produced these results at `e939bd9`. File names below are relative to each track in the replay output. The derived tables belong in the [private dataset](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1) under `runs/2026-12-12-dp-dyn/floor36/`.
+The [replay script](../../scripts/host-ladder.py) produced these results at `e939bd9`. File names below are relative to each track in the replay output. See the [private tables at HF revision 787b174f](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/tree/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-dyn/floor36) and [archive checksums](derived-sha256.txt).
 
 Provisional labels. The frozen selection is unchanged. B2 uses dated Democratic platforms for Ben Affleck and abstains outside matched policies. Paired 95% intervals resample whole episodes 1,000 times. See [evaluation methods](../../docs/host-eval.md).
 
