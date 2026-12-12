@@ -11,7 +11,6 @@ from .content import ContentTwin
 from .ladder import label
 from .score import METRICS, negativity_scores, scoreboard
 from .tabular import TabularTwin
-from .tabular_cv import missing_counts
 
 
 def charts(rows, calibration, output):
@@ -294,19 +293,7 @@ def train_report(cfg, root, out, split, manifest, failures, output):
             q,
             answers,
             output / track,
-            feature_log,
         )
-        pd.DataFrame(
-            feature_log,
-            columns=[
-                "fold",
-                "stage",
-                "topic",
-                "date",
-                "reason",
-                "missing_inputs",
-            ],
-        ).to_csv(output / track / "hybrid_inputs.csv", index=False)
     comparison(cfg, cards, output)
     print("Train CV report", (output / "README.md").resolve())
 
@@ -333,9 +320,7 @@ def abstention_log(q, answers):
     )
 
 
-def write_track(
-    cfg, track, train, t1, audit, failures, q, answers, output, feature_log
-):
+def write_track(cfg, track, train, t1, audit, failures, q, answers, output):
     rows = scoreboard(q, answers)
     negative = negativity_scores(
         q, {"drift": q.drift_p_neg, "hierarchical": q.hierarchical_p_neg}
@@ -345,10 +330,6 @@ def write_track(
         for name, r in negative.items()
     )
     d = quality(cfg, train, t1, audit, failures, q)
-    d["hybrid_missing"] = missing_counts(q, feature_log)
-    missing = sum(
-        row["missing_quote"] for row in d["hybrid_missing"] if row["stage"] == "predict"
-    )
     output.mkdir(parents=True, exist_ok=True)
     charts(rows, None, output)
     abstention_log(q, answers).to_csv(output / "abstentions.csv", index=False)
@@ -401,7 +382,7 @@ def write_track(
     )
     (
         output / "README.md"
-    ).write_text(f"""# {cfg["name"]} · {track} train-only cross-validation
+    ).write_text(f"""# {cfg["name"]} · {track} historical five-class diagnostics (excluded from model selection)
 
 **Provisional.** The 50-record hand check is pending. No held-out answers were used.
 The targets are extracted opinions. These scores measure agreement with machine labels.
@@ -420,7 +401,7 @@ Lower log loss is better. Only models with probability outputs enter this compar
 
 ![Train CV](twins.png)
 
-[Coverage chart](coverage.png) · [Full breakdown](scorecard.md) · [JSON](scorecard.json) · [Fold predictions](predictions.csv) · [Per-topic accuracy](topics.csv) · [Abstentions](abstentions.csv) · [Missing hybrid inputs](hybrid_inputs.csv)
+[Coverage chart](coverage.png) · [Full breakdown](scorecard.md) · [JSON](scorecard.json) · [Fold predictions](predictions.csv) · [Per-topic accuracy](topics.csv) · [Abstentions](abstentions.csv)
 
 ## Data quality
 
@@ -436,14 +417,14 @@ Lower log loss is better. Only models with probability outputs enter this compar
 |---|---|---:|---|---|---:|
 {windows}
 
-Four consecutive blocks of distinct train episode dates keep ties together.
+Four contiguous blocks balance sample counts without splitting an episode or a date.
 Each fit uses all blocks before the validation block. Each validation T1 row supplies one target.
 Drift and the hierarchical model use dates and available pre-answer tags. Content queries use a neutral topic template.
 Each fold rebuilds T2 histories, drift rates and the BGE cosine cutoff.
 Drift estimates negativity from earlier episodes with a five-year half-life. Missing domain and format tags use pooled history.
 The topic vocabulary was fixed across train. Coverage means the topic occurred in the fit window.
-Abstentions count as errors. Empty prediction cells are abstentions. Zero is a balanced stance. The hybrid lacked quote stances for {missing} of {len(q)} validation inputs. Its tree receives NaN with the missing_quote flag set for these rows. Macro-F1 averages active stance labels.
-Intervals use 1,000 paired question bootstrap draws with seed 0. Repeated topics and episodes can make these intervals too narrow.
+Abstentions count as errors. Empty prediction cells are abstentions. Zero is a balanced stance. Macro-F1 averages active stance labels.
+Intervals use 1,000 paired episode bootstrap draws with seed 0. Repeated topics and episodes can make these intervals too narrow.
 
 Frozen split SHA-256 `{cfg["split_sha256"]}`
 
@@ -516,7 +497,7 @@ def comparison(cfg, cards, output):
     lines.extend(
         [
             "",
-            "Drift is refitted on each prefix. Each interval uses 1,000 paired question resamples of pooled validation predictions. Each draw subtracts the drift score on the same sampled rows. Repeated episodes can narrow these intervals.",
+            "Drift is refitted on each prefix. Each interval uses 1,000 paired episode resamples of pooled validation predictions. Each draw subtracts the drift score on the same sampled rows. Repeated episodes can narrow these intervals.",
             "",
             "## Data quality and stance distribution",
             "",

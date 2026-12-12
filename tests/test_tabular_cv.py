@@ -31,7 +31,7 @@ def test_topic_accuracy_and_abstention_reasons(tmp_path):
         },
         index=[3, 1, 3],
     )
-    p = {name: [1, 1, 1] for name in (*MODELS, "hybrid-tree", "drift")}
+    p = {name: [1, 1, 1] for name in (*MODELS, "drift")}
     p["last-stance"] = [None, 1, -1]
     scores = write_comparison(q, p, tmp_path).set_index("twin")
     assert scores.loc["last-stance", "abstentions"] == 1

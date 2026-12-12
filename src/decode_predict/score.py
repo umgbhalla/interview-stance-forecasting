@@ -10,17 +10,30 @@ from .ladder import RUNGS
 METRICS = ("accuracy", "macro_f1")
 
 
-def metrics(y, p):
+def metrics(y, p, weights=None):
     """One row per resample. Exclude abstention from the set of stance labels."""
     correct = y == p
-    total = np.zeros(len(y))
-    active = np.zeros(len(y))
+    if weights is None:
+        weights = np.ones_like(y)
+    total = np.zeros(len(weights))
+    active = np.zeros(len(weights))
     for label in range(-2, 3):
         gold = y == label
-        denom = gold.sum(axis=1) + (p == label).sum(axis=1)
-        total += 2 * (correct & gold).sum(axis=1) / np.maximum(1, denom)
+        denom = (weights * gold).sum(axis=1) + (weights * (p == label)).sum(axis=1)
+        total += 2 * (weights * (correct & gold)).sum(axis=1) / np.maximum(1, denom)
         active += denom > 0
-    return np.column_stack([correct.mean(axis=1), total / active])
+    return np.column_stack(
+        [(weights * correct).sum(axis=1) / weights.sum(axis=1), total / active]
+    )
+
+
+def cluster_weights(episode_ids, draws=1000, seed=0):
+    """One multiplicity per episode, shared by every row and every twin."""
+    episodes, inverse = np.unique(episode_ids, return_inverse=True)
+    n = len(episodes)
+    return np.random.default_rng(seed).multinomial(n, np.full(n, 1 / n), size=draws)[
+        :, inverse
+    ]
 
 
 def check_candidates(predictions):
@@ -28,6 +41,8 @@ def check_candidates(predictions):
     for name in predictions:
         label = re.sub(r"[-_\s]+", " ", name.strip().casefold())
         base = re.split(r" *\(?k *= *", label, maxsplit=1)[0].strip()
+        if base == "hybrid tree":
+            raise ValueError("hybrid-tree is excluded from model selection")
         if base in {
             "llm",
             "llm prior",
@@ -82,15 +97,18 @@ def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000
         {f"topic/{t}": questions.topic == t for t in sorted(questions.topic.unique())}
     )
     rng = np.random.default_rng(seed)
+    ids = questions.get("episode_id", questions.question_id)
+    if ids.isna().any():
+        raise ValueError("missing episode ID")
     rows = []
     for group, mask in groups.items():
         idx = np.flatnonzero(mask)
         n = len(idx)
-        sample = rng.choice(idx, (draws, n)) if n else None
+        weights = cluster_weights(ids.iloc[idx], draws, rng) if n else None
         baseline = answers.get(reference)
         if n and baseline is not None:
             base_point = metrics(gold[None, idx], baseline[None, idx])[0]
-            base_draws = metrics(gold[sample], baseline[sample])
+            base_draws = metrics(gold[None, idx], baseline[None, idx], weights)
         for name, p in answers.items():
             row = {
                 "twin": name,
@@ -102,7 +120,7 @@ def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000
             }
             if n:
                 point = metrics(gold[None, idx], p[None, idx])[0]
-                sampled = metrics(gold[sample], p[sample])
+                sampled = metrics(gold[None, idx], p[None, idx], weights)
                 bounds = np.quantile(sampled, [0.025, 0.975], axis=0)
                 if baseline is not None:
                     delta = point - base_point

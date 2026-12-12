@@ -179,7 +179,7 @@ def test_c9_rungs_cover_candidates_and_keep_c10_separate():
             "covered": [True],
         }
     )
-    rows = scoreboard(q, {m: [1] for m in (*MODELS, "content", "hybrid-tree", "drift")})
+    rows = scoreboard(q, {m: [1] for m in (*MODELS, "content", "drift")})
     assert all(row["rung"] in {"B1", "B3", "B4", "B5"} for row in rows)
     assert RUNGS["majority"] == RUNGS["drift"] == "B1"
     assert RUNGS["content"] == "B3"

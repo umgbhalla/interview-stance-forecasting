@@ -1,24 +1,56 @@
 """Expanding windows over frozen train dates. Never split an episode or date."""
 
+import itertools
+
 import numpy as np
 
 
-def folds(t1, dates):
-    days = sorted(set(dates))
+def folds(t1, dates, *, splits=3, min_train_dates=2):
+    """Partition intact date groups to minimize squared block-size deviations.
+
+    Balance distinct questions when available. Episode IDs cannot span dates.
+    The initial block is warmup. All subsequent blocks are validation windows.
+    """
     if (
-        len(days) < 4
-        or not t1.date.isin(days).all()
+        splits < 1
+        or min_train_dates < 1
+        or not t1.date.isin(set(dates)).all()
+        or t1.date.isna().any()
         or not t1.date.is_monotonic_increasing
     ):
-        raise ValueError("Need chronological records on at least four train dates")
-    for block in np.array_split(days, 4)[1:]:
-        fit = t1.loc[t1.date < block[0]]
-        valid = t1.loc[t1.date.isin(block)]
-        if valid.empty:
-            continue
-        if fit.date.nunique() < 2:
-            raise ValueError("Content tuning needs two prior dates")
-        yield fit.reset_index(drop=True), valid.reset_index(drop=True)
+        raise ValueError("Need chronological records on training dates")
+    if "episode_id" in t1 and (
+        t1.episode_id.isna().any()
+        or t1.groupby("episode_id").date.nunique().gt(1).any()
+    ):
+        raise ValueError("each episode must have one date")
+    groups = t1.groupby("date", sort=False)
+    sizes = groups.question_id.nunique() if "question_id" in t1 else groups.size()
+    if len(sizes) < min_train_dates + splits:
+        raise ValueError("too few distinct dates for expanding folds")
+    # Dynamic program over boundaries. Minimize sum of block size squared,
+    # equivalent to minimizing deviations from the common target size.
+    cumulative = np.r_[0, sizes.cumsum().to_numpy()]
+    best = {
+        i: (int(cumulative[i]) ** 2, ())
+        for i in range(min_train_dates, len(sizes) - splits + 1)
+    }
+    for k in range(1, splits + 1):
+        best = {
+            end: min(
+                (cost + int(cumulative[end] - cumulative[start]) ** 2, (*path, start))
+                for start, (cost, path) in best.items()
+                if start < end
+            )
+            for end in range(min_train_dates + k, len(sizes) - splits + k + 1)
+        }
+    boundaries = best[len(sizes)][1] + (len(sizes),)
+    rows = np.r_[0, groups.size().cumsum().to_numpy()]
+    for start, end in itertools.pairwise(boundaries):
+        yield (
+            t1.iloc[: rows[start]].reset_index(drop=True),
+            t1.iloc[rows[start] : rows[end]].reset_index(drop=True),
+        )
 
 
 def predict_fold(fit, valid, t3, t4, feature_log, fold):
@@ -27,11 +59,10 @@ def predict_fold(fit, valid, t3, t4, feature_log, fold):
     from .content import ContentTwin
     from .drift import DriftTwin
     from .negativity import HierarchicalNegativity
-    from .tabular import MODELS, HybridTwin, TabularTwin, build_t2, tabpfn_checkpoint
+    from .tabular import MODELS, TabularTwin, build_t2, tabpfn_checkpoint
 
     # No quote, answer rewrite or label from a validation record reaches a twin.
     inputs = valid[["topic", "date"]].copy()
-    train3 = t3[t3.source_id.isin(fit.source_id)]
     train4 = fit.merge(
         t4[["source_id", "question"]], on="source_id", how="left", validate="one_to_one"
     )
@@ -64,10 +95,6 @@ def predict_fold(fit, valid, t3, t4, feature_log, fold):
         )
         twin.fit(table)
         predictions[name] = twin.predict(inputs)
-    hybrid = HybridTwin(train3)
-    hybrid.fit(fit)
-    predictions[hybrid.name] = hybrid.predict(inputs)
-    feature_log.extend({**event, "fold": fold} for event in hybrid.quote_abstentions)
     details = pd.DataFrame(
         {
             "question_id": valid.source_id,

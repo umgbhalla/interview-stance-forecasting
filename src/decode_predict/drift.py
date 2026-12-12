@@ -50,7 +50,14 @@ class DriftTwin:
         if pd.Series(self.days).groupby(episodes.to_numpy()).nunique().gt(1).any():
             raise ValueError("each episode must have a single date")
         self.ids = episodes.to_numpy(copy=True)
-        self.mass = 1.0 / episodes.map(episodes.value_counts()).to_numpy(dtype=float)
+        mass = (
+            1.0 / records.groupby("question_id").stance.transform("size")
+            if "question_id" in records
+            else pd.Series(1.0, index=records.index)
+        )
+        self.mass = (mass / mass.groupby(episodes).transform("sum")).to_numpy(
+            dtype=float
+        )
         self.domain = _tags(records, "domain")
         self.format = _tags(records, "format")
         self.labels = np.eye(5)[records.stance.to_numpy(dtype=int) + 2]

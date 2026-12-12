@@ -6,17 +6,19 @@ import numpy as np
 import pandas as pd
 
 from .ladder import RUNGS, label
-from .score import check_candidates, metrics
+from .score import check_candidates, cluster_weights, metrics
 from .tabular import MODELS
 
 
-def paired_scores(y, answers, *, draws=1000, seed=0):
+def paired_scores(y, answers, *, episodes=None, draws=1000, seed=0):
     """Point estimates and paired percentile intervals relative to fold drift."""
     check_candidates(answers)
-    sample = np.random.default_rng(seed).integers(len(y), size=(draws, len(y)))
+    weights = cluster_weights(
+        np.arange(len(y)) if episodes is None else episodes, draws, seed
+    )
 
     def estimates(p):
-        return metrics(y[sample], p[sample])
+        return metrics(y[None], p[None], weights)
 
     baseline = answers["drift"]
     reference = estimates(baseline)
@@ -52,7 +54,7 @@ def write_comparison(questions, predictions, out: Path):
     ):
         raise ValueError("Expected unique questions with topics and stance labels")
     answers = {}
-    for name in (*MODELS, "hybrid-tree", "drift"):
+    for name in (*MODELS, "drift"):
         values = predictions[name]
         if len(values) != len(q) or any(
             v is not None and v not in range(-2, 3) for v in values
@@ -69,7 +71,7 @@ def write_comparison(questions, predictions, out: Path):
         twin="last-stance", reason="No prior training stance for this topic"
     )
     y = q.gold_stance.to_numpy(dtype=int)
-    scores = paired_scores(y, answers)
+    scores = paired_scores(y, answers, episodes=q.get("episode_id", q.question_id))
     correct = pd.DataFrame({name: p == y for name, p in answers.items()})
     topic = correct.groupby(q.topic).mean()
     topic.insert(0, "n", q.topic.value_counts())
@@ -88,7 +90,7 @@ def _markdown(scores, topic):
         (
             f"{int(topic.n.sum())} validation records across expanding training windows. "
             "Each fold uses its own training drift baseline. Brackets give 95% percentile "
-            "intervals for model minus drift from 1,000 paired record resamples "
+            "intervals for model minus drift from 1,000 paired episode resamples "
             "(seed 0). Records from the same episode can be correlated. "
             "Macro-F1 averages over stances present in gold or predictions per draw. "
             "Abstentions count as misses."
@@ -117,19 +119,3 @@ def _markdown(scores, topic):
         cells = [f"**{v:.1%}**" if v > r.drift else f"{v:.1%}" for v in r.iloc[1:]]
         lines.append(f"{name} | {int(r.n)} | " + " | ".join(cells))
     return "\n".join(lines) + "\n"
-
-
-def missing_counts(questions, events):
-    """Count records affected by each missing feature, including repeated topics."""
-    counts = []
-    for fold, rows in questions.groupby("fold"):
-        for stage, total in (("fit", int(rows.fit_n.iloc[0])), ("predict", len(rows))):
-            n = sum(
-                event["missing_inputs"]
-                for event in events
-                if event["stage"] == stage and event["fold"] == fold
-            )
-            counts.append(
-                {"fold": int(fold), "stage": stage, "inputs": total, "missing_quote": n}
-            )
-    return counts

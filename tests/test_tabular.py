@@ -21,7 +21,9 @@ def records():
 
 @pytest.fixture
 def questions():
-    return pd.DataFrame({"topic": ["t4", "new", "t0", "t4"]}, index=[8, 7, 7, 1])
+    return pd.DataFrame(
+        {"topic": ["t4", "new", "t0", "t4"], "date": "2030-01-01"}, index=[8, 7, 7, 1]
+    )
 
 
 def test_prior_only(records):
