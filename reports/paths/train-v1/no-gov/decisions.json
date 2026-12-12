@@ -1,0 +1,244 @@
+[
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2010-03-22",
+    "fold": 1,
+    "scope": "full",
+    "selected": "P0.uniform",
+    "weights": {
+      "P3": 1.0
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2012-12-23",
+    "fold": 2,
+    "scope": "full",
+    "selected": "P0.uniform",
+    "weights": {
+      "P3": 1.0
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2014-10-06",
+    "fold": 3,
+    "scope": "full",
+    "selected": "P0.uniform",
+    "weights": {
+      "P1.10": 0.49998775118320526,
+      "P3": 0.5000122488167947
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2017-11-17",
+    "fold": 4,
+    "scope": "full",
+    "selected": "P0.uniform",
+    "weights": {
+      "P1.10": 0.5021398059659934,
+      "P3": 0.49786019403400666
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2006-09-25",
+    "fold": 1,
+    "scope": "reference",
+    "selected": "P0.uniform",
+    "weights": {
+      "P0.persistence": 1.0
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2012-12-23",
+    "fold": 2,
+    "scope": "reference",
+    "selected": "P0.prior",
+    "weights": {
+      "P0.persistence": 1.0
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2014-10-06",
+    "fold": 3,
+    "scope": "reference",
+    "selected": "P0.uniform",
+    "weights": {
+      "P1.10": 0.32772868539308236,
+      "P3": 0.33540240765687734,
+      "P4": 0.33686890695004035
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2016-12-19",
+    "fold": 4,
+    "scope": "reference",
+    "selected": "P0.prior",
+    "weights": {
+      "P1.10": 0.33120899876930493,
+      "P3": 0.334096822289581,
+      "P4": 0.33469417894111403
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2010-03-22",
+    "fold": 1,
+    "scope": "strong-refit",
+    "selected": "P0.uniform",
+    "weights": {
+      "P3": 0.5012474097122628,
+      "P4": 0.4987525902877373
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2012-12-23",
+    "fold": 2,
+    "scope": "strong-refit",
+    "selected": "P0.uniform",
+    "weights": {
+      "P1.10": 0.33228105518071965,
+      "P3": 0.3343762381420626,
+      "P4": 0.3333427066772178
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2014-10-06",
+    "fold": 3,
+    "scope": "strong-refit",
+    "selected": "P0.uniform",
+    "weights": {
+      "P1.10": 0.5018406034526727,
+      "P3": 0.4981593965473273
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2017-11-17",
+    "fold": 4,
+    "scope": "strong-refit",
+    "selected": "P0.uniform",
+    "weights": {
+      "P1.10": 0.33687571108887465,
+      "P3": 0.33325807737548135,
+      "P4": 0.32986621153564405
+    }
+  },
+  {
+    "fold": 1,
+    "scope": "publisher_label/talk",
+    "status": "empty window"
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2007-11-02",
+    "fold": 2,
+    "scope": "publisher_label/talk",
+    "selected": "P0.uniform",
+    "weights": {
+      "P0.persistence": 1.0
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2014-10-06",
+    "fold": 3,
+    "scope": "publisher_label/talk",
+    "selected": "P0.uniform",
+    "weights": {
+      "P0.persistence": 1.0
+    }
+  },
+  {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2016-12-19",
+    "fold": 4,
+    "scope": "publisher_label/talk",
+    "selected": "P0.uniform",
+    "weights": {
+      "P0.persistence": 1.0
+    }
+  }
+]
