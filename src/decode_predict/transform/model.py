@@ -45,7 +45,7 @@ def request_key(model, prompt, fields, *, system=None, extended=False):
         prompt = {
             "input": prompt,
             "thinking": "adaptive",
-            "effort": "max",
+            "effort": "high",
             "max_tokens": 32768,
         }
     return sha256(
@@ -84,7 +84,7 @@ def ask(root, model, prompt, fields, *, system=None, extended=False):
         max_tokens=32768 if extended else 1600,
         messages=[{"role": "user", "content": prompt}],
         output_config={
-            "effort": "max" if extended else "low",
+            "effort": "high" if extended else "low",
             "format": {"type": "json_schema", "schema": schema},
         },
     )
@@ -103,7 +103,7 @@ def ask(root, model, prompt, fields, *, system=None, extended=False):
             {
                 "model": msg.model,
                 **(
-                    {"thinking_mode": "adaptive", "effort": "max", "max_tokens": 32768}
+                    {"thinking_mode": "adaptive", "effort": "high", "max_tokens": 32768}
                     if extended
                     else {}
                 ),
