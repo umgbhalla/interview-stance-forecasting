@@ -47,11 +47,11 @@ def run(subject: Annotated[Path, typer.Option()], publish: bool = False):
         train_report(
             cfg, root, out, split, manifest, failures, Path("runs") / slug / "report"
         )
+        # Explicit allowlist excludes legacy prediction artifacts in reused directories.
         allowed.extend(
-            [
-                name + ".parquet"
-                for name in ("t1", "t2", "t3", "t4", "topic_axes", "probe")
-            ]
+            f"{prefix}{name}.parquet"
+            for prefix in ("", "publisher/")
+            for name in ("t1", "t2", "t3", "t4", "topic_axes")
         )
     if publish:
         from huggingface_hub import HfApi

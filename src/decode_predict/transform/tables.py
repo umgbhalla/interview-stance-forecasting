@@ -84,6 +84,7 @@ def links(records, vectors):
                     r["question"],
                     nearest,
                     score,
+                    r.get("attribution_method"),
                 ),
                 strict=True,
             )
@@ -132,3 +133,21 @@ def write_tables(out, records, vectors):
         ),
         out / "topic_axes.parquet",
     )
+
+
+def write_tracks(out, records, vectors, sources):
+    """Keep the full train series at the legacy path and rebuild primary links."""
+    tagged = []
+    for r in records:
+        method = sources[r["episode_id"]]
+        if method not in {"publisher_label", "caption_excerpt"}:
+            raise ValueError("Unknown attribution method")
+        tagged.append({**r, "attribution_method": method})
+    publisher = [
+        i for i, r in enumerate(tagged) if r["attribution_method"] == "publisher_label"
+    ]
+    if publisher:
+        write_tables(
+            out / "publisher", [tagged[i] for i in publisher], vectors[publisher]
+        )
+    write_tables(out, tagged, vectors)

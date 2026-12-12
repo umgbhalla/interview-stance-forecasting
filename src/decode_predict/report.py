@@ -10,6 +10,7 @@ from matplotlib.figure import Figure
 from .content import ContentTwin
 from .score import METRICS, scoreboard
 from .tabular import TabularTwin
+from .tabular_cv import missing_counts
 
 
 def charts(rows, calibration, output):
@@ -257,9 +258,6 @@ def quality(cfg, train, t1, audit, failures, q):
         "joint_agreement": int((same_topic & same_stance).sum()),
         "span_failures": len(failures),
         "failures_by_model": dict(Counter(model for _, model in failures)),
-        "haiku_hits": int(q.haiku_hit.sum()),
-        "sonnet_hits": int(q.sonnet_hit.sum()),
-        "either_hits": int(q.leaked.sum()),
     }
 
 
@@ -270,7 +268,6 @@ def train_report(cfg, root, out, split, manifest, failures, output):
     tables = [pd.read_parquet(out / f"{name}.parquet") for name in ("t1", "t3", "t4")]
     if any(not t.episode_id.isin(split["train"]).all() for t in tables):
         raise ValueError("Outside frozen training episodes")
-    probe = pd.read_parquet(out / "probe.parquet")
     audit = pd.read_csv(root / "audit.csv")
     cards = {}
     for track, episodes in [
@@ -280,9 +277,7 @@ def train_report(cfg, root, out, split, manifest, failures, output):
         ids = [r["id"] for r in episodes]
         subset = [t.loc[t.episode_id.isin(ids)].reset_index(drop=True) for t in tables]
         feature_log = []
-        q, answers = evaluate(
-            manifest, {**split, "train": ids}, *subset, probe, cfg, feature_log
-        )
+        q, answers = evaluate(manifest, {**split, "train": ids}, *subset, feature_log)
         checks = audit.loc[audit.episode_id.isin(ids)]
         rejected = [f for f in failures if f[0].split(":")[0] in ids]
         cards[track] = write_track(
@@ -295,10 +290,18 @@ def train_report(cfg, root, out, split, manifest, failures, output):
             q,
             answers,
             output / track,
+            feature_log,
         )
         pd.DataFrame(
             feature_log,
-            columns=["fold", "stage", "topic", "date", "reason", "prompt_hash"],
+            columns=[
+                "fold",
+                "stage",
+                "topic",
+                "date",
+                "reason",
+                "missing_inputs",
+            ],
         ).to_csv(output / track / "hybrid_inputs.csv", index=False)
     comparison(cfg, cards, output)
     print("Train CV report", (output / "README.md").resolve())
@@ -326,9 +329,15 @@ def abstention_log(q, answers):
     )
 
 
-def write_track(cfg, track, train, t1, audit, failures, q, answers, output):
+def write_track(
+    cfg, track, train, t1, audit, failures, q, answers, output, feature_log
+):
     rows = scoreboard(q, answers)
     d = quality(cfg, train, t1, audit, failures, q)
+    d["hybrid_missing"] = missing_counts(q, feature_log)
+    missing = sum(
+        row["missing_quote"] for row in d["hybrid_missing"] if row["stage"] == "predict"
+    )
     output.mkdir(parents=True, exist_ok=True)
     charts(rows, None, output)
     abstention_log(q, answers).to_csv(output / "abstentions.csv", index=False)
@@ -396,7 +405,7 @@ The targets are extracted opinions. These scores measure agreement with machine 
 - {d["episodes_with_records"]} episodes yielded {len(t1)} records. The other bucket contains {d["topics"]["other"]} ({d["other_share"]:.1%}). Its records can refer to different issues.
 - Haiku and Sonnet both supplied usable labels on {d["paired"]} of {d["audit"]} topic-stratified audit rows. They agreed on topic for {d["topic_agreement"]}, stance for {d["stance_agreement"]} and both for {d["joint_agreement"]} of those pairs.
 - Exact span failures totaled {d["span_failures"]} across initial, retry and audit calls.
-- No-transcript leak probes matched {d["haiku_hits"]} (Haiku) and {d["sonnet_hits"]} (Sonnet) of {len(q)} validation labels. Either match flags a row as leaked ({d["either_hits"]} total). A match can occur by chance.
+
 
 ## Expanding windows
 
@@ -410,7 +419,7 @@ Twins receive topic and date only. Content queries use a neutral topic template.
 Each fold rebuilds T2 histories, T3 axis assignments and the BGE cosine cutoff.
 Dynamic weights prior topic stances using the fitted axis forecasts. Topics without an axis use unweighted votes.
 The topic vocabulary was fixed across train. Coverage means the topic occurred in the fit window.
-Abstentions count as errors. Empty prediction cells are abstentions. Zero is a balanced stance. The hybrid uses −3 only as a missing quote feature. Macro-F1 averages active stance labels.
+Abstentions count as errors. Empty prediction cells are abstentions. Zero is a balanced stance. The hybrid lacked quote stances for {missing} of {len(q)} validation inputs. Its tree receives NaN with the missing_quote flag set for these rows. Macro-F1 averages active stance labels.
 Intervals use 1,000 paired question bootstrap draws with seed 0. Repeated topics and episodes can make these intervals too narrow.
 
 Frozen split SHA-256 `{cfg["split_sha256"]}`

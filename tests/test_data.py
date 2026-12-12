@@ -6,7 +6,7 @@ from decode_predict.fixtures import fixtures
 from decode_predict.ingest import caption_lines
 from decode_predict.split import freeze
 from decode_predict.transform import extract, pipeline
-from decode_predict.transform.model import masked
+from decode_predict.transform.model import CHECK, masked
 from decode_predict.transform.tables import links, write_tables
 
 
@@ -150,7 +150,7 @@ def test_agreement_counts_abstentions():
         "both": 1,
     }
     with pytest.raises(ValueError, match="Haiku"):
-        pipeline.agreement([{**row, "model": pipeline.CHECK}], [row])
+        pipeline.agreement([{**row, "model": CHECK}], [row])
 
 
 def test_evidence_screen_is_blind(monkeypatch):
@@ -193,9 +193,103 @@ def test_classifiers_receive_identical_blinded_input(monkeypatch):
         "topic": "secret label",
         "stance": 2,
     }
-    for model in (pipeline.BULK, pipeline.CHECK):
+    for model in (pipeline.BULK, CHECK):
         extract.classify(None, cfg, row, record, model)
     assert calls[0][0] != calls[1][0] and calls[0][1:] == calls[1][1:]
     prompt = calls[0][1]
     assert "I like PERSON." in prompt and "SPEAKER on PERSON" in prompt
     assert all(word not in prompt for word in ("Alice", "Bob", "Craig", "secret label"))
+
+
+def test_publisher_track_rebuilds_neighbors_and_summaries(tmp_path):
+    from decode_predict.transform.tables import write_tracks
+
+    rows = [
+        {
+            "source_id": f"{i}:0:0",
+            "date": f"2020-01-0{i}",
+            "episode_id": str(i),
+            "topic": "film",
+            "quote": "I like this film",
+            "span_start": 0,
+            "span_end": 16,
+            "question": "Film?",
+            "axis1": 1,
+            "axis2": 0,
+            "reason1": "",
+            "reason2": "",
+            "stance": i - 1,
+            "hedge": False,
+        }
+        for i in (1, 2, 3)
+    ]
+    sources = {"1": "publisher_label", "2": "caption_excerpt", "3": "publisher_label"}
+    vectors = np.array([[1.0, 0.0], [0.0, 1.0], [0.0, 1.0]])
+    write_tracks(tmp_path, rows, vectors, sources)
+    primary = tmp_path / "publisher"
+
+    def get(path, name):
+        return pq.read_table(path / f"{name}.parquet").to_pylist()
+
+    for name in ("t1", "t3", "t4"):
+        assert all(
+            r["attribution_method"] == sources[r["episode_id"]]
+            for r in get(tmp_path, name)
+        )
+        assert {r["episode_id"] for r in get(primary, name)} == {"1", "3"}
+    assert get(primary, "t2")[0]["count"] == 2
+    assert get(tmp_path, "t4")[-1]["nearest_source_id"] == "2:0:0"
+    assert get(primary, "t4")[-1]["nearest_source_id"] == "1:0:0"
+    with pytest.raises(ValueError, match="attribution"):
+        write_tracks(tmp_path, rows, vectors, {**sources, "2": "unknown"})
+
+
+def test_topic_revision_is_blind_and_train_only(tmp_path, monkeypatch):
+    from decode_predict.transform import topics
+
+    cfg = {
+        "name": "Alice",
+        "aliases": [],
+        "mask_names": "Bob",
+        "topic_boundaries": "Pick one.",
+        "topics": ["film", "career"],
+        "topic_revision": "2.1",
+    }
+    rows = [
+        {
+            "episode_id": "e",
+            "source_id": f"e:{i}:0",
+            "quote": "I like Bob",
+            "span_start": 0,
+            "span_end": 10,
+            "topic": "film",
+            "stance": 2,
+        }
+        for i in range(101)
+    ]
+    turns = [
+        {
+            "episode_id": "e",
+            "turn_id": i,
+            "text": "I like Bob",
+            "source": "publisher_label" if i != 100 else "caption_excerpt",
+        }
+        for i in range(101)
+    ]
+    ids = [r["source_id"] for r in rows[:50]]
+
+    def blind(root, model, prompt, fields):
+        assert "Bob" not in prompt and "PERSON" in prompt and "film" not in prompt
+        assert list(fields) == ["topic"]
+        return {"topic": "career"}
+
+    monkeypatch.setattr(topics, "ask", blind)
+    result = topics.compare(tmp_path, cfg, rows, turns, ids, {"e"})
+    assert [r["source_id"] for r in result if r["sample"] == "audit"] == ids
+    assert sum(r["sample"] == "publisher_check" for r in result) == 50
+    assert result[-1]["sonnet_topic"] is None
+    with pytest.raises(ValueError, match="training records"):
+        topics.compare(tmp_path, cfg, rows, turns, ids, {"other"})
+    rows[0]["quote"] = "fabrication"
+    with pytest.raises(ValueError, match="span"):
+        topics.compare(tmp_path, cfg, rows, turns, ids, {"e"})

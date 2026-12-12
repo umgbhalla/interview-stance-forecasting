@@ -43,7 +43,6 @@ def test_expanding_folds_keep_whole_dates():
 
 def test_train_evaluation(monkeypatch):
     from decode_predict import cv
-    from decode_predict.transform.model import BULK, CHECK
 
     manifest = [{"id": k, "date": k} for k in "abcdefgh"]
     split = {"train": list("abcdefgh"), "held_out": ["future"]}
@@ -55,9 +54,6 @@ def test_train_evaluation(monkeypatch):
             "stance": [-1, 0, 1, 0, 1, 2, -1, 0],
         }
     )
-    probe = pd.DataFrame(
-        {"topic": ["test", "test"], "model": [BULK, CHECK], "guess": [1, 2]}
-    )
 
     def predict(fit, valid, *args):
         assert fit.date.max() < valid.date.min()
@@ -66,12 +62,12 @@ def test_train_evaluation(monkeypatch):
         }
 
     monkeypatch.setattr(cv, "predict_fold", predict)
-    q, p = cv.evaluate(manifest, split, t, t, t, probe, {})
+    q, p = cv.evaluate(manifest, split, t, t, t)
     assert p["test"] == [None] * 6
-    assert q.leaked.tolist() == [True, False, True, True, False, False]
+    assert "leaked" not in q
     assert q.fold.tolist() == [1, 1, 2, 2, 3, 3]
     with pytest.raises(ValueError, match="Outside"):
-        cv.evaluate(manifest, split, t, t, t.assign(episode_id="future"), probe, {})
+        cv.evaluate(manifest, split, t, t, t.assign(episode_id="future"))
 
 
 def test_axis_map_excludes_future_signals():
@@ -102,15 +98,12 @@ def test_quality_excludes_sonnet_retries_from_agreement():
         sonnet_topic=t1.topic,
         sonnet_stance=[0, 1, None],
     )
-    q = pd.DataFrame(
-        {"haiku_hit": [True], "sonnet_hit": [True], "leaked": [True], "gold_stance": 1}
-    )
+    q = pd.DataFrame({"gold_stance": [1]})
     result = quality({"topics": ["x", "y"]}, train, t1, audit, [("a", BULK)], q)
     assert result["paired"] == result["topic_agreement"] == result["span_failures"] == 1
     assert result["joint_agreement"] == result["stance_agreement"] == 0
     assert result["other_share"] == 2 / 3
     assert result["topics"]["y"] == 0
-    assert result["either_hits"] == 1
 
 
 def test_cv_report(tmp_path, monkeypatch):
@@ -118,7 +111,7 @@ def test_cv_report(tmp_path, monkeypatch):
 
     from decode_predict import cv
     from decode_predict.report import train_report
-    from decode_predict.transform.model import BULK, CHECK
+    from decode_predict.transform.model import BULK
 
     manifest = [{"id": k, "date": k, "source": "publisher_label"} for k in "abcdefgh"]
     manifest.append({"id": "i", "date": "i", "source": "caption_excerpt"})
@@ -133,15 +126,15 @@ def test_cv_report(tmp_path, monkeypatch):
     )
     for name in ["t1", "t3", "t4"]:
         t.to_parquet(tmp_path / f"{name}.parquet")
-    pd.DataFrame(
-        {"model": [BULK, CHECK], "topic": "other", "guess": [1, -1]}
-    ).to_parquet(tmp_path / "probe.parquet")
     t.assign(model=BULK, sonnet_topic="other", sonnet_stance=1).to_csv(
         tmp_path / "audit.csv", index=False
     )
 
     def predict(fit, valid, *args):
         q = valid.rename(columns={"source_id": "question_id", "stance": "gold_stance"})
+        log, fold = args[-2:]
+        if fold == 1:
+            log.append({"fold": fold, "stage": "predict", "missing_inputs": len(valid)})
         return q.assign(covered=True), {"majority": [1] * len(valid)}
 
     monkeypatch.setattr(cv, "predict_fold", predict)
@@ -150,7 +143,11 @@ def test_cv_report(tmp_path, monkeypatch):
     train_report(cfg, tmp_path, tmp_path, split, manifest, [], tmp_path)
     card = json.loads((tmp_path / "publisher" / "scorecard.json").read_text())
     assert card["rows"][0]["accuracy"] == 1
-    assert card["quality"]["either_hits"] == 6
+    assert "either_hits" not in card["quality"]
+    assert card["quality"]["hybrid_missing"][1]["missing_quote"] == 2
+    assert (
+        "2 of 6 validation inputs" in (tmp_path / "publisher" / "README.md").read_text()
+    )
     assert (tmp_path / "publisher" / "predictions.csv").read_text().count("\n") == 7
     inclusive = json.loads((tmp_path / "inclusive" / "scorecard.json").read_text())
     assert inclusive["quality"]["records"] == 9
@@ -184,20 +181,66 @@ def test_abstention_log_distinguishes_balanced_from_missing():
             "question_id": ["a", "b"],
             "topic": "x",
             "fold": 1,
-            "llm_abstention_reason": [None, "no evidence"],
+            "content_abstention_reason": [None, "no evidence"],
         }
     )
-    log = abstention_log(q, {"llm": [0, None]})
+    log = abstention_log(q, {"content": [0, None]})
     assert log.to_dict("records") == [
         {
             "fold": 1,
             "question_id": "b",
             "topic": "x",
-            "twin": "llm",
+            "twin": "content",
             "reason": "no evidence",
         }
     ]
     with pytest.raises(ValueError, match="reason"):
-        abstention_log(q, {"llm": [0, 0]})
+        abstention_log(q, {"content": [0, 0]})
     with pytest.raises(ValueError, match="reason"):
         abstention_log(q, {"unlogged": [None, 0]})
+
+
+@pytest.mark.parametrize("name", ["llm", "llm-prior", "LLM ceiling", "leak probe"])
+def test_historical_references_cannot_be_ranked(name):
+    from decode_predict.score import scoreboard
+
+    q = pd.DataFrame(
+        {
+            "question_id": ["one"],
+            "gold_stance": [1],
+            "topic": ["books"],
+            "covered": [True],
+        }
+    )
+    with pytest.raises(ValueError, match="references"):
+        scoreboard(q, {name: [1]})
+
+
+def test_fold_without_provider_or_cache(tmp_path, monkeypatch):
+    from decode_predict import content, cv, tabular
+    from decode_predict.transform import model
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("provider used during prediction or scoring")
+
+    monkeypatch.setattr(model, "client", forbidden)
+    monkeypatch.setattr(model, "ask", forbidden)
+    monkeypatch.setattr(tabular, "MODELS", ("majority", "last-stance", "tree"))
+    encoder = lambda texts: [[len(t), 1] for t in texts]
+    original = content.ContentTwin
+    monkeypatch.setattr(content, "ContentTwin", lambda: original(encoder))
+    t1, t3, t4 = [
+        pd.read_parquet(f"data/fixtures/{name}.parquet") for name in ("t1", "t3", "t4")
+    ]
+    monkeypatch.chdir(tmp_path)
+    details, answers = cv.predict_fold(t1.iloc[:8], t1.iloc[8:], t3, t4, [], 1)
+    assert set(answers) == {
+        "content",
+        "dynamic",
+        "majority",
+        "last-stance",
+        "tree",
+        "hybrid-tree",
+    }
+    assert all(len(values) == len(details) for values in answers.values())
+    assert not (tmp_path / "runs" / "llm_cache").exists()
