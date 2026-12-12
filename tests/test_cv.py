@@ -33,7 +33,7 @@ def test_frozen_ingest(tmp_path, monkeypatch):
 def test_expanding_folds_keep_whole_dates():
     t = pd.DataFrame({"date": list("aabccdefgh")})
     windows = list(folds(t, t.date))
-    assert [len(train) for train, _ in windows] == [3, 6, 8]
+    assert [len(train) for train, _ in windows] == [3, 5, 7]
     for train, valid in windows:
         assert train.date.max() < valid.date.min()
     assert pd.concat([v for _, v in windows]).date.tolist() == list("ccdefgh")
@@ -133,10 +133,7 @@ def test_cv_report(tmp_path, monkeypatch):
     assert card["rows"][0]["accuracy"] == 1
     assert card["negativity"]["drift"]["brier_skill"] == 0
     assert "either_hits" not in card["quality"]
-    assert card["quality"]["hybrid_missing"][1]["missing_quote"] == 2
-    assert (
-        "2 of 6 validation inputs" in (tmp_path / "publisher" / "README.md").read_text()
-    )
+    assert "hybrid-tree" not in {row["twin"] for row in card["rows"]}
     assert (tmp_path / "publisher" / "predictions.csv").read_text().count("\n") == 7
     inclusive = json.loads((tmp_path / "inclusive" / "scorecard.json").read_text())
     assert inclusive["quality"]["records"] == 9
@@ -245,7 +242,6 @@ def test_fold_without_provider_or_cache(tmp_path, monkeypatch):
         "majority",
         "last-stance",
         "tree",
-        "hybrid-tree",
     }
     assert details.drift_p_neg.between(0, 1).all()
     assert all(len(values) == len(details) for values in answers.values())

@@ -12,19 +12,17 @@ from decode_predict.cv import folds
 from decode_predict.drift import DriftTwin
 from decode_predict.tabular import (
     MODELS,
-    HybridTwin,
     TabularTwin,
     build_t2,
     tabpfn_checkpoint,
 )
-from decode_predict.tabular_cv import missing_counts, write_comparison
+from decode_predict.tabular_cv import write_comparison
 
 
 def run_track(t1, t3, dates, out):
     parts = []
-    missing = []
     checkpoint = tabpfn_checkpoint()
-    answers = {name: [] for name in (*MODELS, "hybrid-tree", "drift")}
+    answers = {name: [] for name in (*MODELS, "drift")}
     for i, (fit, valid) in enumerate(folds(t1, dates), 1):
         print(out.name, i, len(fit), len(valid), flush=True)
         inputs = valid[["topic", "date"]]
@@ -49,32 +47,9 @@ def run_track(t1, t3, dates, out):
             twin = TabularTwin(name, checkpoint=checkpoint)
             twin.fit(table)
             answers[name].extend(twin.predict(inputs))
-        hybrid = HybridTwin(t3)
-        hybrid.fit(fit)
-        answers[hybrid.name].extend(hybrid.predict(inputs))
-        missing.extend(dict(fold=i, **row) for row in hybrid.quote_abstentions)
     q = pd.concat(parts, ignore_index=True)
     write_comparison(q, answers, out)
     q.join(pd.DataFrame(answers)).to_csv(out / "tabular-predictions.csv", index=False)
-    counts = missing_counts(q, missing)
-    pd.DataFrame(counts).to_csv(out / "hybrid-missing.csv", index=False)
-    with (out / "tabular.md").open("a") as report:
-        report.write("\n## Missing M5 quote inputs by fold\n\n")
-        for row in counts:
-            report.write(
-                f"- Fold {row['fold']} {row['stage']} had {row['missing_quote']} missing inputs out of {row['inputs']}.\n"
-            )
-    pd.DataFrame(
-        missing,
-        columns=[
-            "fold",
-            "stage",
-            "topic",
-            "date",
-            "reason",
-            "missing_inputs",
-        ],
-    ).to_csv(out / "quote-abstentions.csv", index=False)
 
 
 def main():

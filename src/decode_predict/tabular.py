@@ -24,6 +24,7 @@ MODELS = (
 class T2:
     examples: pd.DataFrame  # topic, stance and features immediately before this answer
     snapshots: pd.DataFrame  # one row per topic as of the end of training
+    as_of: pd.Timestamp | None = None
 
 
 def _features(history, day):
@@ -49,7 +50,7 @@ def _check_training(frame):
 
 
 def build_t2(records: pd.DataFrame) -> T2:
-    """Within a date, preserve input order. A row never contributes to its own features."""
+    """Freeze history across each UTC date, including all episodes that share it."""
     _check_training(records)
     if records.empty or not records.stance.isin(range(-2, 3)).all():
         raise ValueError("expected nonempty training records with stances -2..2")
@@ -59,21 +60,29 @@ def build_t2(records: pd.DataFrame) -> T2:
         or not pd.api.types.is_bool_dtype(records.hedge)
     ):
         raise ValueError("need topic and boolean hedge")
-    dates = pd.to_datetime(records.date, errors="raise")
+    dates = pd.to_datetime(records.date, errors="raise", utc=True).dt.normalize()
     if dates.isna().any() or not dates.is_monotonic_increasing:
         raise ValueError("training dates must be chronological")
+    if "episode_id" in records and (
+        records.episode_id.isna().any()
+        or dates.groupby(records.episode_id).nunique().gt(1).any()
+    ):
+        raise ValueError("each training episode needs one date")
     histories = {}
     rows = []
-    for topic, day, stance, hedge in zip(
-        records.topic, (dates - dates.iloc[0]).dt.days, records.stance, records.hedge
-    ):
-        history = histories.setdefault(topic, [])
-        rows.append((topic, stance, *_features(history, day)))
-        history.append((day, stance, hedge))
+    for date, group in records.groupby(dates, sort=False):
+        day = (date - dates.iloc[0]).days
+        for topic, stance in zip(group.topic, group.stance, strict=True):
+            rows.append((topic, stance, *_features(histories.get(topic), day)))
+        for topic, stance, hedge in zip(
+            group.topic, group.stance, group.hedge, strict=True
+        ):
+            histories.setdefault(topic, []).append((day, stance, hedge))
     final = [(topic, *_features(history, day)) for topic, history in histories.items()]
     return T2(
         pd.DataFrame(rows, columns=["topic", "stance", *FEATURES]),
         pd.DataFrame(final, columns=["topic", *FEATURES]),
+        dates.iloc[-1],
     )
 
 
@@ -164,6 +173,7 @@ class TabularTwin:
         y = table.examples.stance
         if y.empty or not y.isin(range(-2, 3)).all():
             raise ValueError("expected training stances -2..2")
+        self.as_of = table.as_of
         self.majority = int(y.mode().min())
         self.final = (
             table.snapshots.set_index("topic", verify_integrity=True)
@@ -190,6 +200,17 @@ class TabularTwin:
                 self.models.append(estimator)
         self.ready = True
 
+    def _snapshot(self, questions):
+        frame = self.final.reindex(questions.topic).reset_index(drop=True)
+        if self.as_of is not None:
+            elapsed = (
+                pd.to_datetime(questions.date, utc=True).dt.normalize() - self.as_of
+            ).dt.days
+            if not elapsed.gt(0).all():
+                raise ValueError("predictions must follow the training dates")
+            frame["recency"] += elapsed.to_numpy()
+        return frame
+
     def predict(self, questions: pd.DataFrame) -> list[int | None]:
         if not self.ready:
             raise RuntimeError("fit first")
@@ -201,8 +222,10 @@ class TabularTwin:
             ]
         if not self.models or topics.empty:
             return [self.majority] * len(topics)
-        frame = self.final.reindex(topics, fill_value=0)
+        frame = self._snapshot(questions)
+        frame[list(FEATURES)] = frame[list(FEATURES)].fillna(0)
         if "quote_stance" in self.columns:
+            frame[["axis_1", "axis_2"]] = frame[["axis_1", "axis_2"]].fillna(0)
             frame.loc[~topics.isin(self.final.index).to_numpy(), "quote_stance"] = (
                 np.nan
             )
@@ -321,7 +344,7 @@ class HybridTwin(TabularTwin):
         inputs = questions[["topic", "date"]].reset_index(drop=True)
         if not (pd.to_datetime(inputs.date) > self.last_day).all():
             raise ValueError("predictions must follow the training dates")
-        frame = self.final.reindex(inputs.topic).reset_index(drop=True)
+        frame = self._snapshot(inputs)
         missing = frame.quote_stance.isna()
         self._log_missing(inputs.loc[missing], "predict")
         frame.loc[missing, list(FEATURES)] = 0
