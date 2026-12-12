@@ -285,3 +285,26 @@ def verified_inventory(out=OUT):
             raise ValueError(f"Changed broadcast inventory: {name}")
         result[name] = list(csv.DictReader(blob.decode().splitlines(keepends=True)))
     return result
+
+
+def mediasum_first_batch(inventory):
+    """Resolve have=no records to their staged episodes, including reruns.
+
+    The census 'have' flag used show and date, so a byte-identical earlier
+    broadcast marked 'yes' can still be the primary for a 'no' rerun.
+    """
+    screen = {r["id"]: r for r in inventory["screen.csv"]}
+    owners = set()
+    for entry in screen.values():
+        if entry["have"] != "no" or entry["status"] in {"clip_only", "v1_url"}:
+            continue
+        owner = screen[entry["owner"]]
+        if owner["status"] == "segment":
+            owner = screen[owner["owner"]]
+        if owner["status"] != "candidate":
+            raise ValueError("Unresolved MediaSum appearance")
+        owners.add("broadcast-" + owner["id"])
+    batch = [r for r in inventory["manifest.csv"] if r["id"] in owners]
+    if len(batch) != len(owners) or {r["id"] for r in batch} != owners:
+        raise ValueError("Missing or duplicated MediaSum manifest row")
+    return batch
