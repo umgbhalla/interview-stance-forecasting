@@ -1,0 +1,1 @@
+{"id":"P6","weighting":"exp(-mean_log_loss)","eligible":"strictly_better_than_best_floor","fallback":"best_floor"}
