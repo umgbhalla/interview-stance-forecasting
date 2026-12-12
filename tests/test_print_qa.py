@@ -2,7 +2,7 @@
 
 import pytest
 
-from decode_predict.print_qa import parse_print_qa, print_pairs
+from decode_predict.print_qa import parse_print_qa, print_pairs, read_print_source
 
 
 def parse(body, **kwargs):
@@ -122,3 +122,40 @@ def test_local_train_pair_contract():
     for bad in ({3: 2}, {3: 4}, {4: 0}):
         with pytest.raises(ValueError):
             pair(bad)
+
+
+@pytest.mark.parametrize("suffix", ["html", "pdf"])
+def test_registry_and_cutoff_checked_before_source_access(tmp_path, suffix):
+    from datetime import date
+    from hashlib import sha256
+
+    data = b"synthetic"
+    row = {
+        "id": "print-demo",
+        "date": "2019-12-31",
+        "format": "print_qa",
+        "attribution_method": "publisher_label",
+        "url": f"https://example.org/a.{suffix}",
+        "sha256": sha256(data).hexdigest(),
+    }
+
+    def read(record):
+        return read_print_source(
+            tmp_path, record, approved={"print-demo"}, cutoff=date(2020, 1, 1)
+        )
+
+    for change in (
+        {"id": "print-unapproved"},
+        {"date": "2020-01-01"},
+        {"date": "2021-03-01"},
+        {"attribution_method": "caption_excerpt"},
+        {"sha256": ""},
+    ):
+        with pytest.raises(ValueError, match="approved"):
+            read(row | change)
+    path = tmp_path / f"print-demo.{suffix}"
+    path.write_bytes(data)
+    assert read(row) == data
+    path.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="bytes changed"):
+        read(row)
