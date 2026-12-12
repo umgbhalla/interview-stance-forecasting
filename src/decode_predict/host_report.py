@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from .host_evidence import audit_links
 from .host_features import (
     FIELDS,
     KNN_COLUMNS,
@@ -16,9 +17,10 @@ from .host_features import (
     knn_negativity,
     screened_inputs,
 )
+from .ladder import RUNGS
 from .transform.model import BULK, request_key
 
-REFERENCE = """## Historical references only
+REFERENCE = """## C10 · Historical references only
 
 | Reference | Earlier five-class publisher macro-F1 | Earlier five-class inclusive macro-F1 |
 |---|---:|---:|
@@ -78,8 +80,22 @@ def display(score):
     return "—" if pd.isna(score) else f"{score:.3f}"
 
 
+def host_rungs(predictions):
+    # Selection is a policy. Report its actual underlying model in each fold.
+    choices = predictions.loc[predictions.model == "selected", "choice"].astype(str)
+    selected = {"B1" if c == "drift" else "off-ladder" for c in choices}
+    return {
+        "drift": RUNGS["drift"],
+        "content": RUNGS["content"],
+        "hierarchical": "B6 prototype",
+        "logistic": "off-ladder",
+        "selected": "/".join(sorted(selected)),
+    }
+
+
 def summary(track, predictions, scores, loo):
     drift = predictions[predictions.model == "drift"]
+    rungs = host_rungs(predictions)
     count = drift.question_id.nunique()
     episodes = drift.episode_id.nunique()
     title = (
@@ -102,7 +118,7 @@ def summary(track, predictions, scores, loo):
         .reindex(columns=[-1, 0, 1, 3], fill_value=0)
     )
     calls = "\n".join(
-        f"| {name} | " + " | ".join(map(str, values)) + " |"
+        f"| {rungs[name]} · {name} | " + " | ".join(map(str, values)) + " |"
         for name, values in call_counts.iterrows()
     )
     lines = [
@@ -135,12 +151,14 @@ def summary(track, predictions, scores, loo):
             )
         ]
         lines.append(
-            f"| {model} | {loss.score:.3f} | {delta} | " + " | ".join(values) + " |"
+            f"| {rungs[model]} · {model} | {loss.score:.3f} | {delta} | "
+            + " | ".join(values)
+            + " |"
         )
         values = [
             display(stats.at[k, "score"]) for k in ("five_macro_f1", "qwk", "mae")
         ]
-        secondary.append(f"| {model} | " + " | ".join(values) + " |")
+        secondary.append(f"| {rungs[model]} · {model} | " + " | ".join(values) + " |")
     lines.extend(
         [
             "",
@@ -159,7 +177,7 @@ def summary(track, predictions, scores, loo):
     for model, g in loo[loo.metric == "log_loss"].groupby("model"):
         if model != "drift":
             lines.append(
-                f"- {model} minus drift ranged from {g.delta.min():+.3f} to {g.delta.max():+.3f} after omitting one validation episode at a time."
+                f"- {rungs[model]} · {model} minus B1 drift ranged from {g.delta.min():+.3f} to {g.delta.max():+.3f} after omitting one validation episode at a time."
             )
     lines.extend(
         [
@@ -266,7 +284,6 @@ def write_track(rows, output):
     from .hierarchical_cv import hierarchical_cv
     from .host_eval import evaluate_predictions
     from .primary import coverage_matched, nested_cv
-    from .risk import write_risk_report
 
     predictions, selection = nested_cv(rows)
 
@@ -306,21 +323,52 @@ def write_track(rows, output):
         predictions.abstention_reason.fillna("").ne("")
     ):
         raise ValueError("Missing or inconsistent abstention reason")
+    return write_results(rows, output, predictions, selection, links, matched)
+
+
+def write_results(rows, output, predictions, selection, links, matched):
+    """Render paired forecasts without rerunning prediction or selection."""
+    from .host_eval import evaluate_predictions
+    from .risk import write_risk_report
+
     scores, loo = evaluate_predictions(predictions)
+    evidence = audit_links(rows, links, predictions)
+    rungs = host_rungs(predictions)
+    for frame in (predictions, matched, scores, loo):
+        frame["rung"] = frame.model.map(rungs)
+    predictions.loc[predictions.model == "selected", "rung"] = predictions.loc[
+        predictions.model == "selected", "choice"
+    ].map(lambda c: "B1" if c == "drift" else "off-ladder")
+    selection["rung"] = selection.candidate.map(
+        lambda c: "B1" if c == "drift" else "off-ladder"
+    )
     output.mkdir(parents=True, exist_ok=True)
     for name, frame in [
         ("predictions", predictions),
         ("selection", selection),
         ("neighbors", links),
+        ("evidence", evidence),
         ("scores", scores),
         ("matched-coverage", matched),
         ("loo", loo),
     ]:
         frame.to_csv(output / f"{name}.csv", index=False)
+    risk = write_risk_report(predictions, output)
+    # Keep the registered risk module and numeric model keys unchanged.
+    for model, rung in rungs.items():
+        risk = risk.replace(f"\n{model} |", f"\n{rung} · {model} |")
     return (
         summary(output.name, predictions, scores, loo)
         + "\n\n"
-        + write_risk_report(predictions, output)
+        + risk
+        + f"""
+
+### C11 · B3 evidence checks
+
+All {len(evidence)} cited questions matched earlier training records and reproduced the stored probabilities.
+Removing one cited question and retrieving the next available neighbour changed P(negative) in {evidence.changed.sum()} of {len(evidence)} checks.
+This measures reliance on the retrieved records. It cannot establish the truth of a statement or independent corroboration.
+[Inspect source IDs and removal results]({output.name}/evidence.csv)"""
     )
 
 
@@ -348,6 +396,10 @@ def build_report(subject, output):
         ),
         write_track(rows, output / "inclusive"),
     ]
+    write_overview(output, cfg, features, path, sections)
+
+
+def write_overview(output, cfg, features, path, sections):
     references = REFERENCE if cfg["subject"] == "ben-affleck" else ""
     pilot = (
         "The first Ben Affleck label pilot (board #4736) reported 24 correct signs and 21 correct five-class stances out of 30. This pilot does not establish accuracy on the screened questions."
@@ -361,7 +413,28 @@ No held-out episode was scored. Each question contributes one unit of weight div
 {pilot}
 The tracks have different validation questions and dates. Their difference cannot isolate a caption effect.
 
-## Primary outcomes from outer episode CV
+## C9 · Baseline ladder
+
+| Rung | Host-question coverage |
+|---|---|
+| B0 | Chance or population baseline unavailable in this run |
+| B1 | Episode-weighted drift, a decayed persistence baseline |
+| B2 | Independent camp or peer response unavailable |
+| B3 | Nearest earlier host questions |
+| B4 | Rule models have no scores on these host windows |
+| B5 | Forest, boosting and TabPFN have no scores on these host windows |
+| B6 | Single-person hierarchical prototype, without a comparable panel |
+
+The B1–B3 floor is unverified without B2. Logistic regression is an additional comparator outside the named ladder.
+Selected rows identify the underlying rung chosen by the nested procedure.
+## C7 · Evaluation scope
+
+These are forward training windows only. They do not implement the full F2 gap protocol.
+No held-out F1 within-period, F2 forward, F3 unseen-topic or F4 contamination-flagged scores are available.
+Neither name-only nor completion controls ran here. The C4 gold-set precision and recall thresholds remain unverified.
+Source reliability and time-indexed corroboration have not been estimated. Prediction scores cannot certify evidence quality.
+
+## C11 · Primary outcomes from outer episode CV
 
 Lower log loss for P(negative) is better. Positive Brier skill means lower squared error than drift.
 Sign macro-F1 uses negative, balanced and positive. Abstentions count as errors.
@@ -373,10 +446,11 @@ These scores estimate the procedure across outer training prefixes. Each paired 
 
 {sections[1]}
 
-## Feature provenance
+## C5 · Host feature provenance
 
 Only the masked host turn reaches Haiku and BGE. The question tags cover target type, public relationship, framing, controversy and format.
 Across {len(features)} screened training questions, {features.q_format.eq("unknown").sum()} have unknown format and {features.q_relationship.eq("unknown").sum()} have unknown relationship.
+These question-situation tags are experimental and have no separate human validation yet.
 The nearest-neighbour feature uses the negative fraction for each distinct earlier training question. Ties are resolved by question ID. No same-day or same-episode labels qualify.
 
 Frozen split SHA-256 `{cfg["split_sha256"]}`

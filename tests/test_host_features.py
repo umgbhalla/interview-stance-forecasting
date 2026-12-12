@@ -274,6 +274,10 @@ def test_offline_host_report_without_answer_or_provider(tmp_path, monkeypatch):
     out = tmp_path / "report"
     host_report.build_report(cfg, out)
     text = (out / "README.md").read_text()
+    assert "B1–B3 floor is unverified" in text
+    assert "B6 prototype · hierarchical" in text
+    assert "B3 · content" in text
+    assert "C11 · B3 evidence checks" in text
     assert text.index("Sign macro-F1") < text.index("Secondary five-class")
     for track in ["publisher", "inclusive"]:
         scores = pd.read_csv(out / track / "scores.csv")
@@ -285,6 +289,11 @@ def test_offline_host_report_without_answer_or_provider(tmp_path, monkeypatch):
             "hierarchical",
         }
         assert scores.valid_draws.max() == 1000
+        assert scores.loc[scores.model == "content", "rung"].eq("B3").all()
+        assert scores.loc[scores.model == "logistic", "rung"].eq("off-ladder").all()
+        evidence = pd.read_csv(out / track / "evidence.csv")
+        assert len(evidence) == len(pd.read_csv(out / track / "neighbors.csv"))
+        assert evidence.newest_support.notna().all()
         curves = pd.read_csv(out / track / "risk-coverage.csv")
         summary = pd.read_csv(out / track / "aurc.csv").set_index("model")
         assert set(summary.index) == set(scores.model)
@@ -302,3 +311,34 @@ def test_all_historical_rows_stay_outside_candidate_scores():
         assert f"| {name} |" in REFERENCE
         with pytest.raises(ValueError):
             check_candidates([name])
+
+
+def test_evidence_checks_cutoff_provenance_and_removal():
+    from decode_predict.host_evidence import audit_links
+    from decode_predict.host_report import retrieval_cv
+
+    rows = pd.DataFrame(
+        {
+            "episode_id": list("abcdefghijk"),
+            "question_id": list("ABCDEFGHIJK"),
+            "date": pd.date_range("2019-01-01", periods=11).strftime("%Y-%m-%d"),
+            "q_embedding": [[1, 0]] * 11,
+            "sign": [-1] + [1] * 10,
+        }
+    )
+    rows = rows.assign(stance=rows.sign, source_id=rows.question_id, weight=1.0)
+    predictions, links = retrieval_cv(rows)
+    audit = audit_links(rows, links, predictions)
+    first = audit.query("neighbor=='A'")
+    assert first.changed.all() and (first.without_neighbor < first.p_neg).all()
+    assert first.source_ids.eq('["A"]').all()
+    assert not audit.query("fold==3 and neighbor=='B'").changed.any()
+    for bad in [
+        links.assign(neighbor_date="2030-01-01"),
+        links.assign(neighbor="absent"),
+        links.iloc[1:],
+    ]:
+        with pytest.raises(ValueError, match="citation"):
+            audit_links(rows, bad, predictions)
+    with pytest.raises(ValueError, match="probability"):
+        audit_links(rows, links, predictions.assign(p_neg=0))
