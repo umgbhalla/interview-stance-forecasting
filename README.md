@@ -1,9 +1,35 @@
 # decode-predict
 
-Shortest end-to-end pass of a person decode-and-predict pipeline. Subject: Ben Affleck (public interviews and podcasts).
-Non-LLM twins first, scored on a frozen 80/20 time split. Plan: orbit board #decode-predict thread 4381 (posts 4401, 4404, 4409).
+Run the public-text pilot through the training audit. The pipeline stops there.
+Use Python 3.13 and uv on Hyperion. Load credentials in the shell only.
 
-Stages: ingest -> split (frozen, hash posted before any model) -> records (LLM, verbatim-quote cited) -> questions -> features -> twins -> score.
+```sh
+set -a
+. ~/projects/decode-predict/decode-predict/.env
+set +a
+uv run --locked dp run --subject configs/ben-affleck.yaml
+uv run --locked dp fixtures --seed 0
+uv run --locked pytest -q
+```
 
-Secrets: copy .env.example to .env (gitignored). Raw transcripts and audio stay local (data/raw, gitignored); only the
-manifest, splits and derived records go to the private HF dataset umgbhalla/decode-predict-stage1.
+Add `--publish` to the run to upload only the manifest, split and derived tables to the configured private HF dataset. Synthetic fixtures live in `data/fixtures`. Raw text, API responses and the audit stay in `data/raw/<subject>`. Keep that directory on Hyperion. Reruns reuse cached responses. A cold run requires the public sources, model downloads and paid API calls. Publishers can change captions or remove pages. The pinned digest rejects changed episodes.
+
+## Inputs and freeze
+
+For another subject, create a YAML with a subject slug, name, aliases, mask_names (space-separated tokens), dataset and sources. Use a unique id, url and paragraph selector for labelled HTML with an air date or publication time. For English YouTube captions use the video id and a reviewed half-open line range after removing VTT tags, timing and rolling duplicates. Check the speaker and avoid duplicate appearances. Ingest uses yt-dlp with media download disabled.
+
+Start without split_sha256 or split_receipt. Inspect manifest.csv and splits.json under `data/derived/<subject>`. Freeze near 80% by count with whole dates kept together. Post the printed SHA-256 before extraction. Set split_sha256 and split_receipt to that digest and post number. The hash binds episode membership and extracted turns. Source dates are checked in the manifest. Configure 30 fixed topic propositions plus the implicit other bucket. The pilot uses Haiku's initial proposal from five deterministic training sources via transform.model.propose. Human topic edits remain pending.
+
+The pilot mixes 11 publisher-labelled sources and 40 selected caption excerpts. Air, publication and upload dates are proxies for the original conversation. Published turns come from explicit labels. Caption boundaries were selected from text without audio verification. Many are partial and have transcription errors. A null attribution score marks excerpts. A score of one marks an explicit label, with no independent verification. The corpus includes speeches and short clips. It is uneven across years and formats.
+
+## Training outputs and audit
+
+The model receives masked answer chunks only, without the host question. Chunks shorter than 40 characters are skipped. The name list is heuristic and contextual clues remain. Haiku returns at most one opinion per chunk with two axis assessments and one neutral question. Sonnet checks failed spans and the deterministic round-robin topic sample. Source IDs encode episode, turn and chunk offset. Quote offsets count Unicode characters in the original turn, end exclusive.
+
+- T1 stores exact cited opinions on a scale from −2 strongly against to +2 strongly for. Zero means balanced. Hedge is independent.
+- T2 summarizes each topic at training end. Slope and recency use days. Fit supervised models on prior-only histories.
+- T3 contains two placements per record. Negative means progressive on policy or industry insider. Positive means conservative or outsider. Zero also encodes insufficient evidence. The topic map chooses the larger total absolute signal and omits ties. Axis polarity may differ from proposition agreement.
+- T4 links canonical questions to earlier training dates by cosine of normalized BGE-small-en-v1.5 CLS embeddings. First-date links are null.
+- Probe stores both models' no-transcript guesses for all 31 topic buckets. Matching to held-out labels is deferred.
+
+Review `data/raw/<subject>/audit.csv` against the source links and context. Mark speaker_ok, quote_ok, topic_ok and stance_ok for each row. A blank Sonnet opinion means no usable second extraction. Record disagreements in notes. The sample emphasizes topic coverage and does not estimate corpus-wide accuracy. Preserve it across reruns. Umang and remote.claude must check 50 rows and Umang must approve at least 45 correct before proceeding. No held-out extraction, linking or scoring runs here.

@@ -7,10 +7,12 @@ import pyarrow.parquet as pq
 import typer
 import yaml
 
+from .fixtures import fixtures
 from .ingest import ingest
 from .split import freeze
 
 main = typer.Typer()
+main.command()(fixtures)
 
 
 @main.callback()
@@ -35,6 +37,17 @@ def run(subject: Annotated[Path, typer.Option()], publish: bool = False):
         w = csv.DictWriter(f, fieldnames=manifest[0])
         w.writeheader()
         w.writerows(manifest)
+    allowed = ["manifest.csv", "splits.json"]
+    if cfg.get("split_receipt") and cfg.get("split_sha256") == digest:
+        from .transform.pipeline import transform
+
+        transform(cfg, root, out, split, manifest, rows)
+        allowed.extend(
+            [
+                name + ".parquet"
+                for name in ("t1", "t2", "t3", "t4", "topic_axes", "probe")
+            ]
+        )
     if publish:
         from huggingface_hub import HfApi
 
@@ -47,6 +60,6 @@ def run(subject: Annotated[Path, typer.Option()], publish: bool = False):
                 path_in_repo=slug,
                 repo_id=cfg["dataset"],
                 repo_type="dataset",
-                allow_patterns=["manifest.csv", "splits.json"],
+                allow_patterns=allowed,
             )
         )
