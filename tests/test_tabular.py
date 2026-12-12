@@ -177,3 +177,31 @@ def test_missing_quote_with_neutral_and_invalid_inputs(model, records):
         twin._matrix(t.examples.assign(missing_quote=False))
     with pytest.raises(ValueError, match="nonfinite"):
         twin._matrix(t.examples.assign(axis_2=np.nan))
+
+
+def test_hybrid_freezes_extracted_stances_without_text_or_forecasts(
+    tmp_path, monkeypatch
+):
+    from decode_predict.tabular import HybridTwin
+
+    t1 = pd.read_parquet("data/fixtures/t1.parquet").iloc[:6].drop(columns="quote")
+    t3 = pd.read_parquet("data/fixtures/t3.parquet").drop(columns="quote")
+    t1 = t1.assign(topic="music", stance=[-2, -2, -1, 0, 1, 2], quote_stance=2)
+    monkeypatch.chdir(tmp_path)
+    twin = HybridTwin(t3)
+    twin.fit(t1)
+    # Last five have a neutral median. All six would give -0.5.
+    assert twin.final.at["music", "quote_stance"] == 0
+    assert not twin.final.at["music", "missing_quote"]
+    questions = pd.DataFrame({"topic": ["music", "new"], "date": "2024-01-01"})
+    expected = twin.predict(questions)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("prediction recomputed training features")
+
+    monkeypatch.setattr(np, "median", forbidden)
+    assert (
+        twin.predict(questions.assign(quote="unused", quote_stance=-2, stance=-2))
+        == expected
+    )
+    assert not (tmp_path / "runs" / "llm_cache").exists()

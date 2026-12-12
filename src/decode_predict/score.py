@@ -19,14 +19,18 @@ def metrics(y, p):
     return np.column_stack([correct.mean(axis=1), total / active])
 
 
-def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000):
+def check_candidates(predictions):
     if any(
-        name.casefold() in {"llm", "llm-prior", "llm ceiling", "leak probe"}
+        name.strip().casefold() in {"llm", "llm-prior", "llm ceiling", "leak probe"}
         for name in predictions
     ):
         raise ValueError(
             "Historical LLM references are outside the candidate scoreboard"
         )
+
+
+def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000):
+    check_candidates(predictions)
     if (
         questions.empty
         or questions.question_id.isna().any()
