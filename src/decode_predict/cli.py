@@ -53,6 +53,10 @@ def run(subject: Annotated[Path, typer.Option()], publish: bool = False):
                 for name in ("t1", "t2", "t3", "t4", "topic_axes", "probe")
             ]
         )
+        allowed.extend(
+            f"publisher/{name}.parquet"
+            for name in ("t1", "t2", "t3", "t4", "topic_axes")
+        )
     if publish:
         from huggingface_hub import HfApi
 

@@ -7,7 +7,7 @@ import pyarrow.parquet as pq
 
 from .extract import VALUE, run_extraction
 from .model import BULK, CHECK, ask
-from .tables import embed, write_tables
+from .tables import embed, write_tracks
 
 
 def probe(root, topics):
@@ -99,12 +99,12 @@ def transform(cfg, root, out, split, manifest, rows):
         raise ValueError("overlapping split")
     train = [r for r in rows if r["episode_id"] in ids]
     records, audit, checks, failures = run_extraction(root, cfg, train)
-    write_tables(out, records, embed([r["question"] for r in records]))
+    sources = {r["id"]: r["source"] for r in manifest if r["id"] in ids}
+    write_tracks(out, records, embed([r["question"] for r in records]), sources)
     guesses = probe(root, [*cfg["topics"], "other"])
     pq.write_table(pa.Table.from_pylist(guesses), out / "probe.parquet")
     path = root / "audit.csv"
     audit_sheet(path, manifest, train, audit, checks)
-    sources = {r["id"]: r["source"] for r in manifest}
     print("Records by source", dict(Counter(sources[r["episode_id"]] for r in records)))
     print("Other", sum(r["topic"] == "other" for r in records), "of", len(records))
     print("Haiku and Sonnet agreement", agreement(audit, checks))
