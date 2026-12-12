@@ -9,16 +9,17 @@ tags:
 
 # Decode Predict | Ben Affleck stance study
 
-This research dataset documents a statistical model of one person's public answers. P3 estimates the probability that an eligible, on-target stance will be negative given the host's topic and the occasion. It conditions on a stance being present. It cannot tell whether the person will answer, what words they will use or what they privately believe.
+This release contains TRAIN labels and the frozen numeric state of a statistical model of one person's public answers. P3 estimates the probability that an eligible, on-target stance will be negative given the host's topic and the occasion. It conditions on a stance being present. It cannot tell whether the person will answer, what words they will use or what they privately believe.
 
 Use the release to study annotation reliability and topic coverage. Avoid personal assessments, individual decisions or treating inferred labels as quotations. The study does not establish performance for other speakers.
 
 ## Files and scope
 
 - `labels-train.csv` contains 670 eligible TRAIN stances from 347 questions, 361 turns and 43 appearances, dated 1997-11-01 through 2024-11-13. The registered analysis used 654 stances from 336 questions and 41 appearances after its additional host and cohort checks. The public table is the earlier eligibility stage.
-- `p3-fit-receipt.json` records 84 fitted cells and the SHA256 digests of five arrays. The original run retained neither numeric coefficients nor ordered cell keys. This receipt can verify a separately reproduced fit. It cannot generate predictions.
+- `p3-fit-receipt.json` records 84 fitted cells and the SHA256 digests of five arrays. The receipt alone cannot generate predictions.
+- `p3-state.json` contains the recovered TRAIN state. The ordered cells identify parent topic, leaf topic and occasion. The arrays `mass` and `outcomes` give each cell's total question weight and weighted negative fraction. The fitted arrays `alpha` and `system` use that same order. The last TRAIN date is 2024-11-13. All four array digests and the kernel reconstructed from the ordered cells match the original registration. The full file hash also pins the cell names, which the original array digests alone cannot authenticate.
 - `code-refs.json` identifies the source revision, registration, relevant files and input hashes. Full reproduction requires additional private inputs including occasion and screening tables.
-- `SHA256SUMS` covers the four other files. The release excludes transcripts, evidence spans, claims, individual verifier votes, predictions and held-out rows.
+- `SHA256SUMS` covers the five other files. The release excludes transcripts, evidence spans, claims, individual verifier votes, predictions and held-out rows.
 
 Each CSV row has a unique `stance_id`. The `source_id` identifies an answer turn. Group by `question_id` for question weights and `appearance_id` for deduplicated appearances. `episode_id` identifies the original episode and `date` is ISO 8601. Keep IDs as strings. The `sign` values -1, 0 and 1 denote negative, neutral and positive respectively. TRAIN contains 224 negative, 15 neutral and 431 positive labels. `answer_topic_code` describes the labelled stance and is outcome-side information. `host_topic_code` and `host_parent_code` come from host-only coding. Codes use the bank pinned in the code references.
 

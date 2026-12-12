@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from .dynamic_paths import _kernel
 from .host_topic_agreement import BANK, index, pinned
 
 REGISTRATION = "e989bb5b237006a8ac217f7728a99dcc318b2729"
@@ -15,6 +16,7 @@ FIT = "d3fd3ad010d1d5d2590441d477cdc57d9ee696631b1880be68a87497ea0aa626"
 IDS = ["stance_id", "source_id", "question_id", "episode_id", "appearance_id"]
 FIELDS = [*IDS, "date", "sign", "topic_code"]
 ROOT = Path("runs")
+STATE = "11d0e64e7b0e0035b67dca5bc5ca6dd5a7046ca9c2ff05f5ea5b93c248b4d2b7"
 
 
 def project(frame, hosts, bank):
@@ -41,8 +43,38 @@ def project(frame, hosts, bank):
     )
 
 
-def stage(out):
+def verify_state(raw, expected):
+    """Verify the TRAIN state without fitting the model or generating predictions."""
+    state = json.loads(raw)
+    if (
+        set(state) != {"cells", "alpha", "mass", "outcomes", "system", "last_date"}
+        or state["last_date"] != "2024-11-13"
+    ):
+        raise ValueError("Unexpected P3 state fields or date")
+    cells = pd.DataFrame(state["cells"])
+    if (
+        set(cells) != {"parent", "leaf", "occasion"}
+        or cells.isna().any().any()
+        or cells.duplicated().any()
+    ):
+        raise ValueError("Invalid P3 cells")
+    kernel, _ = _kernel(cells, cells, walk=False)
+    arrays = {k: state[k] for k in ("alpha", "mass", "outcomes", "system")}
+    arrays["kernel"] = kernel.tolist()
+    actual = {
+        name: sha256(
+            json.dumps(a, sort_keys=True, allow_nan=False).encode()
+        ).hexdigest()
+        for name, a in arrays.items()
+    }
+    if {"cells": len(cells), **actual} != expected:
+        raise ValueError("P3 state differs from registration")
+
+
+def stage(out, state_path=Path("reports/terminal/p3-state.json")):
     fit = json.loads(pinned(Path("reports/prereg/train-fit.json"), FIT))
+    raw = pinned(state_path, STATE)
+    verify_state(raw, fit["M1"]["state"])
     inputs = fit["inputs"]
     bank = {
         r["id"]: r["parent"] or r["id"]
@@ -66,12 +98,14 @@ def stage(out):
     ):
         raise ValueError("Unexpected release cohort")
     out.mkdir(parents=True, exist_ok=False)
+    (out / "p3-state.json").write_bytes(raw)
     rows.to_csv(out / "labels-train.csv", index=False, lineterminator="\n")
     (out / "README.md").write_bytes(Path("docs/model-card.md").read_bytes())
     refs = {
         "repository": "https://github.com/umgbhalla/decode-predict",
         "registration": REGISTRATION,
         "fit_receipt_sha256": FIT,
+        "p3_state_sha256": STATE,
         "registration_files": [
             "reports/prereg/README.md",
             "reports/prereg/train-fit.json",
@@ -107,4 +141,4 @@ def stage(out):
 
 
 if __name__ == "__main__":
-    stage(ROOT / "public-review")
+    stage(ROOT / "public-review-p3")

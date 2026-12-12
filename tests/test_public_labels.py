@@ -66,3 +66,33 @@ def test_public_projection():
 def test_reject_bad_inputs(field, value):
     with pytest.raises(ValueError):
         export(fixture_rows().assign(**{field: value}))
+
+
+def test_state_integrity():
+    import json
+    from hashlib import sha256
+
+    from decode_predict.public_labels import verify_state
+
+    state = {
+        "cells": [{"parent": "E01", "leaf": "E01", "occasion": "press_tour"}],
+        "alpha": [0.1],
+        "mass": [1.0],
+        "outcomes": [0.0],
+        "system": [[1.0]],
+        "last_date": "2024-11-13",
+    }
+    arrays = {k: state[k] for k in ("alpha", "mass", "outcomes", "system")}
+    arrays["kernel"] = [[1.5**2 + 0.75**2 + 0.5**2 + 0.5**2]]
+    expected = {
+        k: sha256(json.dumps(v).encode()).hexdigest() for k, v in arrays.items()
+    }
+    expected["cells"] = 1
+    verify_state(json.dumps(state), expected)
+    for patch in (
+        {"alpha": [0.2]},
+        {"claim": "private"},
+        {"cells": state["cells"] * 2},
+    ):
+        with pytest.raises(ValueError):
+            verify_state(json.dumps(state | patch), expected)
