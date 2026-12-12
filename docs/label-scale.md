@@ -1,10 +1,11 @@
 # TRAIN label batch handoff
 
-Status is template only. No owner decision, TEST pass, scale authorization or production alpha is implied. Run `python -m decode_predict.label_manifest` from the project root to regenerate the empty private templates in runs/label-scale. The command never reads a transcript. Use only paired TRAIN turns from the approved registry after the gates clear. Keep caption excerpts marked unverified.
+Status is template only. The owner accepted the DEV adjudication, subject to later row-level overrides. TEST scoring of the independent Opus agent is authorized. This template grants no scale authorization. Run `python -m decode_predict.label_manifest` from the project root to regenerate the empty private templates in runs/label-scale. The command never reads a transcript. Use only paired TRAIN turns from the approved registry after the gates clear. Keep caption excerpts marked unverified.
 
 | File in runs/label-scale | Contents |
 |---|---|
 | manifest.template.json | Empty TRAIN manifest, seed, fraction and maximum batch size |
+| batch.template.json | Private assignment record with engine, coder ID, source IDs and hashes |
 | blind.schema.json | The seven fields used by the independent Opus coder |
 | blind.example.json | One synthetic interview turn |
 | coded.schema.json | Expected relation and stance array for each source ID |
@@ -13,7 +14,7 @@ Status is template only. No owner decision, TEST pass, scale authorization or pr
 
 Use one unique source_id per complete question and answer turn. Preserve the original episode_id, attribution_method, question_id, date, host_question and answer_turn. Key the outer JSON object by source_id. Keep the original question link for off-target replies. Do not give coders machine labels, reference signs, agreement data or selection status.
 
-`layout(ids)` sorts unique IDs for primary assignment in groups of at most 50. Independently rank all IDs by SHA256 of `dp-labels-20261212-double-v1|source_id`. Use the first 15 percent rounded to nearest whole turn, ties up, for independent second coding. For 2,400 turns this is 48 primary batches and eight second batches covering 360 turns. Use primary/0001/blind.json and second/0001/blind.json and increment the batch number. Each coder receives only the blind file and codebook. Keep the source frame hash, role, batch number, file hash, ordered IDs, appearance links and output hash in the coordinator's private manifest.
+`layout(ids)` sorts unique IDs for primary assignment in groups of at most 50. Independently rank all IDs by SHA256 of `dp-labels-20261212-double-v1|source_id`. Use the first 15 percent rounded to nearest whole turn, ties up, for independent second coding. For 2,400 turns this is 48 primary batches and eight second batches covering 360 turns. Use primary/0001/blind.json and second/0001/blind.json and increment the batch number. Assign each second coding to a different qualified engine and a different coder. If only one engine qualifies, leave the cross-engine comparison pending. Record the engine on each labelled turn and each derived stance, outside the blind input. Each coder receives only the blind file and codebook. Keep the source frame hash, role, batch number, file hash, ordered IDs, appearance links and output hash in the coordinator's private manifest.
 
 ## Return and reliability
 
