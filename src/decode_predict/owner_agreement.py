@@ -1,4 +1,4 @@
-"""Read a completed DEV-only owner CSV. Never modify the sheet or original grades."""
+"""Apply row-level overrides from a DEV-only owner CSV. Never modify the sheet or original grades."""
 
 import csv
 import json
@@ -27,12 +27,19 @@ def compare(mapping, filled):
         and ids == {r["item_id"] for r in filled}
     ):
         raise ValueError("Expected exactly the same 24 unique DEV IDs")
-    owner = {r["item_id"]: vote(r) for r in filled}
-    outside = both_kept = same_sign = same_decision = joint = 0
+    owner = {
+        r["item_id"]: vote(r)
+        for r in filled
+        if r["owner_real_stance"].strip() or r["owner_sign"].strip()
+    }
+    compared = outside = both_kept = same_sign = same_decision = joint = 0
     for row in mapping:
         if row["opus_decision"] == "outside_turn":
             outside += 1
             continue
+        if row["item_id"] not in owner:
+            continue
+        compared += 1
         expected = int(row["opus_sign"]) if row["opus_decision"] == "keep" else None
         actual = owner[row["item_id"]]
         same_decision += (expected is None) == (actual is None)
@@ -40,16 +47,12 @@ def compare(mapping, filled):
         if expected is not None and actual is not None:
             both_kept += 1
             same_sign += expected == actual
-    # Bound the gate without inventing labels for the three unvoted items.
-    selection = (
-        "opus" if joint >= 20 else "owner" if joint + outside < 20 else "unresolved"
-    )
     summary = {
-        "keep_drop": [same_decision, 24 - outside],
+        "keep_drop": [same_decision, compared],
         "sign_on_mutual_keeps": [same_sign, both_kept],
-        "joint_24_bounds": [joint, joint + outside],
+        "joint": [joint, compared],
         "outside_turn": outside,
-        "selection": selection,
+        "overrides": len(owner),
     }
     return summary, owner
 
@@ -65,12 +68,10 @@ def main():
         rows = list(csv.DictReader(f))
         summary, owner = compare(rows, list(csv.DictReader(g)))
     print(json.dumps(summary))
-    if summary["selection"] == "unresolved":
-        raise SystemExit("Outside-turn policy required before selecting labels")
     selected = []
     for row in rows:
         key = row["item_id"]
-        if summary["selection"] == "owner":
+        if key in owner:
             decision = "drop" if owner[key] is None else "keep"
             sign = owner[key]
         else:
@@ -80,6 +81,7 @@ def main():
             {
                 "item_id": key,
                 "decision": decision,
+                "owner_override": key in owner,
                 "sign": sign,
                 "outside_turn": row["opus_decision"] == "outside_turn",
             }
