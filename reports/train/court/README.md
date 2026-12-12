@@ -15,6 +15,7 @@ The [scoreboard](scores.csv) includes the saved P0–P8 rows and appearance-boot
 The #5307 cohort has 654 eligible stances across 336 questions in 41 appearances. The four expanding windows cover 327 stances, 149 questions and 26 appearances. Each question gets one unit of weight divided equally across its eligible stances. The binary target is negative given an eligible on-target stance. The runner checks P3 log loss against the prior scoreboard in every window and pooled.
 
 The [five P9 trees](trees.md) use host topic parent and leaf, occasion, medium, year and the earlier negative rate for the topic parent. Depth is capped at three. A split must leave at least 20 question units on each side. The full tree first splits on the parent rate at 28.44%. The only other feature it uses is the junket indicator.
+The non-monotonic CART splits on `parent_rate` are consistent with topic memorisation because each rate bucket captures a different mix of areas, with filmmaking crafts accounting for 14 of 23 questions in the 24.47–28.44% bucket.
 
 P10 adds earlier overall and leaf rates and an overall rate with a five-year half-life. Rates use one vote per distinct question, adding 0.5 negative and 1.5 total units. Missing or unseen topics fall back to the overall rate. Each feature uses only strictly earlier dates in the fit prefix. Validation answers never update history. One-hot columns come from the fit prefix.
 
