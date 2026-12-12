@@ -1,6 +1,7 @@
 """Stage the five ECI appearances without reading any transcript text."""
 
 import csv
+from datetime import date
 from hashlib import sha256
 from io import StringIO
 from pathlib import Path
@@ -11,6 +12,12 @@ MANIFEST = Path("data/derived") / LANE / "manifest.csv"
 MANIFEST_SHA256 = (
     "5968ea2f0620e41377fc46af7311b349211ad3747454c4dbc5f61ef11e8d1722"  # #4965
 )
+# Private candidate metadata at ba57a2f5. The shared split is separate.
+INVENTORY_SHA256 = {
+    "manifest.csv": MANIFEST_SHA256,
+    "sealed-podcast-leads.csv": "3946ffd6165f571cf0fe0b11a5055a108709d75cd8c03605d324ef0392321ef1",
+    "hearing-alias-candidates.csv": "f15961243bf02807634c85efbc495a1246ebcd9d3747ee29375bdd81f9ef974d",
+}
 CSIS = "https://csis-website-prod.s3.amazonaws.com/s3fs-public/event/101201_csis-drc_policy.pdf"
 
 # Dates from the hearing or panel cover, not the upload timestamp.
@@ -51,6 +58,34 @@ SOURCES = {
         "Diplomacy, Development, and National Security",
     ),
 }
+
+
+def inventory(directory=MANIFEST.parent):
+    """Verify the archived metadata independently of any source access."""
+    result = {}
+    for name, digest in INVENTORY_SHA256.items():
+        data = (directory / name).read_bytes()
+        if sha256(data).hexdigest() != digest:
+            raise ValueError(f"Changed government inventory: {name}")
+        result[name] = list(csv.DictReader(StringIO(data.decode())))
+    return result
+
+
+def read_train_source(
+    episode_id, *, approved: set[str], cutoff: date, root=RAW, directory=MANIFEST.parent
+):
+    """Require the registry's TRAIN release before reading pinned source bytes."""
+    files = {"gov-" + Path(name).stem: name for name in SOURCES}
+    if episode_id not in approved or episode_id not in files:
+        raise ValueError("Not an approved government TRAIN source")
+    rows = inventory(directory)["manifest.csv"]
+    row = next(r for r in rows if r["id"] == episode_id)
+    if date.fromisoformat(row["date"]) >= cutoff:
+        raise ValueError("Outside TRAIN window")
+    data = (root / files[episode_id]).read_bytes()
+    if sha256(data).hexdigest() != row["sha256"]:
+        raise ValueError(f"Changed source bytes: {episode_id}")
+    return data
 
 
 def records(root):

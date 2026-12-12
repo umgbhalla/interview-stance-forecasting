@@ -65,3 +65,38 @@ def test_hearing_labels_skip_mentions():
         ("Mr. Affleck", "Yes. I heard Mr. Affleck."),
         ("Senator Guest", "Next."),
     ]
+
+
+def test_release_required_before_reading_raw(tmp_path, monkeypatch):
+    from datetime import date
+
+    def read(key, approved, cutoff=date(2025, 4, 17)):
+        return gov.read_train_source(
+            key, approved=approved, cutoff=cutoff, root=tmp_path, directory=tmp_path
+        )
+
+    target = "gov-csis"
+    with pytest.raises(ValueError, match="approved"):
+        read(target, set())
+    with pytest.raises(ValueError, match="approved"):
+        read("gov-podcast-2026-10-06", {"gov-podcast-2026-10-06"})
+    expected = b"synthetic panel"
+    manifest = (
+        f"id,date,sha256\n{target},2010-11-30,{sha256(expected).hexdigest()}\n".encode()
+    )
+    file = tmp_path / "manifest.csv"
+    file.write_bytes(manifest)
+    monkeypatch.setattr(
+        gov, "INVENTORY_SHA256", {file.name: sha256(manifest).hexdigest()}
+    )
+    with pytest.raises(ValueError, match="Outside TRAIN"):
+        read(target, {target}, date(2010, 11, 30))
+    path = tmp_path / "csis.pdf"
+    path.write_bytes(expected)
+    assert read(target, {target}) == expected
+    path.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="source bytes"):
+        read(target, {target})
+    file.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="inventory"):
+        read(target, {target})
