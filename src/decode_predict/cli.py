@@ -40,21 +40,13 @@ def run(subject: Annotated[Path, typer.Option()], publish: bool = False):
         w.writerows(manifest)
     allowed = ["manifest.csv", "splits.json"]
     if cfg.get("split_receipt") and cfg.get("split_sha256") == digest:
-        from .report import train_report
         from .transform.pipeline import transform
 
-        failures = transform(cfg, root, out, split, manifest, rows)
-        train_report(
-            cfg, root, out, split, manifest, failures, Path("runs") / slug / "report"
-        )
+        transform(cfg, root, out, split, manifest, rows)
+        # Explicit allowlist excludes legacy prediction artifacts in reused directories.
         allowed.extend(
-            [
-                name + ".parquet"
-                for name in ("t1", "t2", "t3", "t4", "topic_axes", "probe")
-            ]
-        )
-        allowed.extend(
-            f"publisher/{name}.parquet"
+            f"{prefix}{name}.parquet"
+            for prefix in ("", "publisher/")
             for name in ("t1", "t2", "t3", "t4", "topic_axes")
         )
     if publish:

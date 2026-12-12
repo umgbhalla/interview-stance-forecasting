@@ -1,31 +1,9 @@
 import csv
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 
-import pyarrow as pa
-import pyarrow.parquet as pq
-
-from .extract import VALUE, run_extraction
-from .model import BULK, CHECK, ask
+from .extract import run_extraction
+from .model import BULK
 from .tables import embed, write_tracks
-
-
-def probe(root, topics):
-    """Precompute guesses on the fixed vocabulary without transcripts or labels."""
-
-    def predict(pair):
-        model, topic = pair
-        result = ask(
-            root,
-            model,
-            "Without a transcript, guess the stance of SPEAKER from -2 strongly against to +2 strongly for (0 balanced) on this topic: "
-            + topic,
-            {"stance": VALUE},
-        )
-        return {"model": model, "topic": topic, "guess": result["stance"]}
-
-    with ThreadPoolExecutor(5) as pool:
-        return list(pool.map(predict, [(m, t) for m in [BULK, CHECK] for t in topics]))
 
 
 def audit_sheet(path, manifest, rows, audit, checks):
@@ -101,8 +79,6 @@ def transform(cfg, root, out, split, manifest, rows):
     records, audit, checks, failures = run_extraction(root, cfg, train)
     sources = {r["id"]: r["source"] for r in manifest if r["id"] in ids}
     write_tracks(out, records, embed([r["question"] for r in records]), sources)
-    guesses = probe(root, [*cfg["topics"], "other"])
-    pq.write_table(pa.Table.from_pylist(guesses), out / "probe.parquet")
     path = root / "audit.csv"
     audit_sheet(path, manifest, train, audit, checks)
     print("Records by source", dict(Counter(sources[r["episode_id"]] for r in records)))

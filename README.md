@@ -1,6 +1,6 @@
 # decode-predict
 
-Run the public-text pilot through training extraction, audit preparation and train-only cross-validation. The held-out evaluation stays closed.
+Run the public-text pilot through training extraction and audit preparation. The held-out evaluation stays closed.
 Use Python 3.13 and uv on Hyperion. Load credentials in the shell only.
 
 ```sh
@@ -36,24 +36,18 @@ The model receives masked answer chunks only, without the host question. Chunks 
 - T2 summarizes each topic at training end. Slope and recency use days. Fit supervised models on prior-only histories.
 - T3 contains two placements per record. Negative means progressive on policy or industry insider. Positive means conservative or outsider. Zero also encodes insufficient evidence. The topic map chooses the larger total absolute signal and omits ties. Axis polarity may differ from proposition agreement.
 - T4 links canonical questions to earlier training dates by cosine of normalized BGE-small-en-v1.5 CLS embeddings. First-date links are null.
-- Probe stores both models' no-transcript guesses for all 31 topic buckets. Matching to held-out labels is deferred.
+- Legacy no-transcript LLM guesses are historical references only. Current transforms neither generate nor upload them.
 
 Review `data/raw/<subject>/audit.csv` against the source links and context. Mark speaker_ok, quote_ok, topic_ok and stance_ok for each row. The sonnet_topic and sonnet_stance columns refer to the fixed quote. The reextracted columns show the independent Sonnet extraction, or blanks when unusable. Record disagreements in notes. The sample emphasizes topic coverage and does not estimate corpus-wide accuracy. Preserve it across reruns. Umang and remote.claude must check 50 rows and Umang must approve at least 45 correct before proceeding. No held-out extraction, linking or scoring runs here.
 
-## Train-only report
+## Prediction boundary
 
-Open `runs/<subject>/report/README.md` for fold sizes, data quality, the headline table and charts.
-The directory also includes the full scorecard by coverage, probe match and topic, plus per-record predictions.
-A run needs the two model extras, a C++ compiler and CMake. The first run fetches the TabPFN checkpoint.
-See [tabular setup](docs/tabular.md) and [LLM inputs](docs/llm_twin.md).
-Cache files in `runs/llm_cache` permit replay without new Sonnet calls.
-
-Four blocks of distinct train dates define three expanding validation windows.
-Each prior prefix supplies the tabular histories, T3 axis map, T4 question index, content threshold and masked quotes.
-All models see only topic and date as validation inputs. A target is one extracted opinion.
-A probe match means either no-transcript guess equals that label. A match alone cannot establish memorization.
-The fixed topic vocabulary and machine labels limit interpretation. Human review is still pending.
-The report stays local and is excluded from dataset uploads.
+`dp run` ends at the training audit and optional publication of derived tables.
+It does not start the historical validation report. Language models may extract
+and label training evidence. Scoring uses deterministic code. Archived LLM
+ceiling and leak probe results are references outside the candidate scoreboard.
+Only tabular, embedding retrieval, dynamic and non-LLM hybrid predictors are
+eligible. A feature must never contain a model guess of the target stance.
 
 ## Synthetic M6 report
 

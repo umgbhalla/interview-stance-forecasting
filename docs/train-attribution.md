@@ -3,7 +3,11 @@
 Use `data/derived/ben-affleck/publisher/` as the primary track. It contains
 294 publisher-labelled records, 588 axis rows and 294 questions. Use the
 parent directory for the comparison with 57 caption excerpts included.
-Both tracks use the parent manifest, frozen split and no-transcript probes.
+Both tracks use the parent manifest and frozen split. The transformation
+pipeline only labels supplied evidence. Historical `probe.parquet` files
+contain no-transcript LLM guesses from earlier runs. Keep them as reference
+material outside prediction and evaluation. The pipeline no longer creates
+or publishes them.
 Select eligible training dates by track before constructing folds. Never
 read held-out answers for these comparisons.
 
