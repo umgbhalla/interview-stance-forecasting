@@ -1,0 +1,91 @@
+from datetime import date
+from hashlib import sha256
+
+import pytest
+
+from decode_predict.broadcast import (
+    FRESH,
+    labelled_turns,
+    pair,
+    read_sources,
+    source_url,
+)
+
+ROW = {
+    "id": "broadcast-CNN-1",
+    "source_ids": "CNN-1",
+    "date": "2001-02-03",
+    "attribution_method": "publisher_label",
+}
+
+
+def test_exact_cnn_segment():
+    assert (
+        source_url(
+            {
+                "mediasum_id": "CNN-1",
+                "url": "http://transcripts.cnn.com/TRANSCRIPTS/0102/03/i_at.09.html",
+            }
+        )
+        == "https://transcripts.cnn.com/show/i_at/date/2001-02-03/segment/09"
+    )
+
+
+def test_sealed_before_io_and_source_pin(tmp_path):
+    def read(**changes):
+        return read_sources(
+            ROW | changes, tmp_path, approved={ROW["id"]}, cutoff=date(2025, 4, 17)
+        )
+
+    with pytest.raises(ValueError, match="authorized"):
+        read(date="2025-04-17")
+    with pytest.raises(ValueError, match="authorized"):
+        read(id="not-in-registry")
+    (tmp_path / "CNN-1.jsonl").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="bytes"):
+        read(sha256="missing")
+    assert read(sha256=sha256(b"changed").hexdigest()) == [("CNN-1", b"changed")]
+
+
+def test_followups_continuers_exclusions_and_speaker_boundaries():
+    turns = [
+        {"source": "CNN-1", "speaker": s, "text": t}
+        for s, t in [
+            ("KING, HOST", "Why?"),
+            ("B. AFFLECK", "First."),
+            ("KING", "Right."),
+            ("B. AFFLECK", "Second."),
+            ("KING", "And then?"),
+            ("B. AFFLECK", "Third."),
+            ("C. AFFLECK", "Why again?"),
+            ("B. AFFLECK", "Fourth."),
+            ("KING", "A film?"),
+            ("BEN AFFLECK, ACTOR", "Dialogue"),
+            ("AFFLECK", "Unlinked"),
+            ("KING", "End?"),
+        ]
+    ]
+    turns.append({"source": "CNN-2", "speaker": "AFFLECK", "text": "Separate segment"})
+    rows = list(pair(ROW, turns, {"KING"}, excluded={9}, followups={4}))
+    assert [r["host_index"] for r in rows] == [0, 0, 4, None, None, None]
+    assert rows[0]["chain_id"] == rows[2]["chain_id"] != rows[2]["question_id"]
+    assert rows[-1]["question"] is None
+    assert [r["answer_index"] for r in rows] == [1, 3, 5, 7, 10, 12]
+
+
+def test_source_offsets():
+    html = '<div class="type-segment__transcript__inner"><p>GROSS:  Why &amp; how?</p><p>AFFLECK: Yes.</p></div>'
+    lines = list(
+        labelled_turns(
+            [
+                (FRESH, html.encode()),
+                ("CNN-1", b'{"turn_index":7,"speaker":"KING","text":"Hi?"}'),
+            ]
+        )
+    )
+    assert (
+        "GROSS:  Why & how?"[lines[0]["start"] : lines[0]["end"]]
+        == lines[0]["text"]
+        == "Why & how?"
+    )
+    assert lines[-1]["unit"] == 7
