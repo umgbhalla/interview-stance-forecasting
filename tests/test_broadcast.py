@@ -141,3 +141,26 @@ def test_stage_drops_clip_and_duplicate_groups_segments(tmp_path):
     assert not sealed["sha256"]
     assert merged["source_ids"] == "CNN-1 CNN-3"
     assert merged["sha256"] == sha256(b"ab").hexdigest()
+
+
+def test_first_batch_follows_rerun_to_original_and_preserves_segment_groups():
+    from decode_predict.broadcast import mediasum_first_batch
+
+    screen = [
+        {"id": "CNN-1", "have": "yes", "status": "candidate", "owner": "CNN-1"},
+        {"id": "CNN-2", "have": "no", "status": "same_bytes", "owner": "CNN-1"},
+        {"id": "CNN-3", "have": "no", "status": "clip_only", "owner": ""},
+        {"id": "CNN-4", "have": "no", "status": "candidate", "owner": "CNN-4"},
+        {"id": "CNN-5", "have": "no", "status": "segment", "owner": "CNN-4"},
+        {"id": "CNN-6", "have": "yes", "status": "candidate", "owner": "CNN-6"},
+    ]
+    manifest = [
+        ROW,
+        {"id": "broadcast-CNN-4"},
+        {"id": "broadcast-CNN-6"},
+        {"id": FRESH},
+    ]
+    inventory = {"manifest.csv": manifest, "screen.csv": screen}
+    assert mediasum_first_batch(inventory) == manifest[:2]
+    with pytest.raises(ValueError, match="manifest row"):
+        mediasum_first_batch(inventory | {"manifest.csv": manifest[1:]})
