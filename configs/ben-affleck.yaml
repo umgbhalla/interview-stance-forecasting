@@ -291,3 +291,8 @@ topic_boundaries: >
   Candidate support or opposition is leadership. Party loyalty requires an evaluation of allegiance to a party or partisanship itself.
   International aid and human rights includes civilian institutions, humanitarian recovery and protection of vulnerable people.
   National security covers intelligence and defense against threats. Military intervention covers the use of armed force.
+pilots:
+  stance:
+    seed: "8eadab8a975f3943d19851e52ebfc159"
+    size: 30
+    frame_sha256: e0b4b52da1c6536a7b78127c31ee8bb0a7783491a3baff2a4159e258692c600e

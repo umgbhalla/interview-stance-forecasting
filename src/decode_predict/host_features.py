@@ -57,7 +57,9 @@ def check_columns(frame, allowed):
         raise ValueError(f"Unexpected feature schema. Only {sorted(allowed)} allowed")
 
 
-def extract_features(questions, root):
+def extract_features(questions, root, pilot_round=None):
+    from .transform.pilot import prompt_hash, tag_review
+
     check_columns(questions, INPUT)
     if (
         questions.empty
@@ -80,6 +82,23 @@ def extract_features(questions, root):
             raise ValueError("Invalid question tags")
         return result, request_key(BULK, prompt, FIELDS)
 
+    questions_by_id = dict(zip(questions.question_id, texts, strict=True))
+
+    def infer(key):
+        return tag(questions_by_id[key])[0]
+
+    tag_review(
+        root,
+        "question-tags",
+        questions_by_id,
+        dict(zip(questions.question_id, questions.attribution_method, strict=True)),
+        prompt_hash([PROMPT, FIELDS], [tag]),
+        infer,
+        ("speaker", "quote", *FIELDS),
+        pilot_round,
+    )
+    if pilot_round is not None:
+        return
     with ThreadPoolExecutor(8) as pool:
         cache = dict(
             zip(dict.fromkeys(texts), pool.map(tag, dict.fromkeys(texts)), strict=True)
@@ -136,12 +155,15 @@ def screened_inputs(cfg, root, out):
     return questions
 
 
-def build(subject):
+def build(subject, pilot_round=None):
     cfg = yaml.safe_load(Path(subject).read_text())
     root = Path("data/raw") / cfg["subject"]
     out = Path("data/derived") / cfg["subject"]
     questions = screened_inputs(cfg, root, out)
-    features, hashes = extract_features(questions, root)
+    result = extract_features(questions, root, pilot_round)
+    if pilot_round is not None:
+        return
+    features, hashes = result
     features.to_parquet(out / "host_features.parquet", index=False)
     pd.DataFrame({"question_id": features.question_id, "request_key": hashes}).to_csv(
         out / "host_feature_receipts.csv", index=False
@@ -207,4 +229,4 @@ def knn_negativity(history, queries, k=5):
 if __name__ == "__main__":
     import sys
 
-    build(sys.argv[1])
+    build(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else None)

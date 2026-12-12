@@ -205,8 +205,10 @@ def tag(root, cfg, question):
     }
 
 
-def build(subject):
+def build(subject, pilot_round=None):
     from concurrent.futures import ThreadPoolExecutor
+
+    from .transform.pilot import prompt_hash, tag_review
 
     cfg = yaml.safe_load(subject.read_text())
     review = yaml.safe_load((subject.parent / "hosts" / subject.name).read_text())
@@ -224,6 +226,22 @@ def build(subject):
     cfg["mask_names"] += (
         " " + cfg.get("context_mask_names", "") + " " + review["mask_names"]
     )
+
+    def infer(key):
+        return tag(root, cfg, questions[key])
+
+    tag_review(
+        root,
+        "host-question",
+        questions,
+        {r["question_id"]: r["attribution_method"] for r in eligible},
+        prompt_hash(cfg, [tag]),
+        infer,
+        ("speaker", "quote", "topic", "target"),
+        pilot_round,
+    )
+    if pilot_round is not None:
+        return
     with ThreadPoolExecutor(8) as pool:
         tags = dict(
             zip(
@@ -271,4 +289,4 @@ def build(subject):
 if __name__ == "__main__":
     import sys
 
-    build(Path(sys.argv[1]))
+    build(Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else None)
