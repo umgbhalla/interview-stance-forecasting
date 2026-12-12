@@ -24,7 +24,7 @@ REFERENCE = """## Historical references only
 |---|---:|---:|
 | LLM ceiling (k=5) | 0.2179 | 0.1927 |
 | Leak probe (k=0) | 0.2210 | 0.2288 |
-| hybrid-tree (retired) | 0.2211 | 0.1891 |
+| hybrid-tree | 0.2211 | 0.1891 |
 
 These archived results from split 4530 used a different target set and different windows.
 They are not comparable to the host-question results. No reference was rerun, used as a feature or ranked.
