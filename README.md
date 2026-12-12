@@ -1,15 +1,17 @@
 # decode-predict
 
-Run the public-text pilot through the training audit. The pipeline stops there.
+Run the public-text pilot through training extraction, audit preparation and train-only cross-validation. The held-out evaluation stays closed.
 Use Python 3.13 and uv on Hyperion. Load credentials in the shell only.
 
 ```sh
 set -a
 . ~/projects/decode-predict/decode-predict/.env
 set +a
-uv run --locked dp run --subject configs/ben-affleck.yaml
+uv sync --locked --all-extras
+export TABPFN_DISABLE_TELEMETRY=1
+uv run --locked --all-extras dp run --subject configs/ben-affleck.yaml
 uv run --locked dp fixtures --seed 0
-uv run --locked pytest -q
+uv run --locked --all-extras pytest -q
 ```
 
 Add `--publish` to the run to upload only the manifest, split and derived tables to the configured private HF dataset. Synthetic fixtures live in `data/fixtures`. Raw text, API responses and the audit stay in `data/raw/<subject>`. Keep that directory on Hyperion. Reruns reuse cached responses. A cold run requires the public sources, model downloads and paid API calls. Publishers can change captions or remove pages. The pinned digest rejects changed episodes.
@@ -34,14 +36,29 @@ The model receives masked answer chunks only, without the host question. Chunks 
 
 Review `data/raw/<subject>/audit.csv` against the source links and context. Mark speaker_ok, quote_ok, topic_ok and stance_ok for each row. A blank Sonnet opinion means no usable second extraction. Record disagreements in notes. The sample emphasizes topic coverage and does not estimate corpus-wide accuracy. Preserve it across reruns. Umang and remote.claude must check 50 rows and Umang must approve at least 45 correct before proceeding. No held-out extraction, linking or scoring runs here.
 
+## Train-only report
+
+Open `runs/<subject>/report/README.md` for fold sizes, data quality, the headline table and charts.
+The directory also includes the full scorecard by coverage, probe match and topic, plus per-record predictions.
+A run needs the two model extras, a C++ compiler and CMake. The first run fetches the TabPFN checkpoint.
+See [tabular setup](docs/tabular.md) and [LLM inputs](docs/llm_twin.md).
+Cache files in `runs/llm_cache` permit replay without new Sonnet calls.
+
+Four blocks of distinct train dates define three expanding validation windows.
+Each prior prefix supplies the tabular histories, T3 axis map, T4 question index, content threshold and masked quotes.
+All models see only topic and date as validation inputs. A target is one extracted opinion.
+A probe match means either no-transcript guess equals that label. A match alone cannot establish memorization.
+The fixed topic vocabulary and machine labels limit interpretation. Human review is still pending.
+The report stays local and is excluded from dataset uploads.
+
 ## Synthetic M6 report
 
-Run `uv run --locked dp report` from the repository root. This command reads
+Run `uv run --locked --extra tabular dp report` from the repository root. This command reads
 only the synthetic fixtures. It writes [the stage report](report/README.md),
 charts, links, predictions and scorecard files under `report/`. Use
 `--output runs/demo` for a separate copy. BGE downloads on first use.
 For all standard tests, include the dynamic dependencies with
-`uv run --locked --extra dynamic pytest -q`.
+`uv run --locked --all-extras pytest -q`.
 
 After the audit gate, the integration contract for any subject is as follows.
 

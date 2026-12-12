@@ -40,9 +40,13 @@ def run(subject: Annotated[Path, typer.Option()], publish: bool = False):
         w.writerows(manifest)
     allowed = ["manifest.csv", "splits.json"]
     if cfg.get("split_receipt") and cfg.get("split_sha256") == digest:
+        from .report import train_report
         from .transform.pipeline import transform
 
-        transform(cfg, root, out, split, manifest, rows)
+        failures = transform(cfg, root, out, split, manifest, rows)
+        train_report(
+            cfg, root, out, split, manifest, failures, Path("runs") / slug / "report"
+        )
         allowed.extend(
             [
                 name + ".parquet"
