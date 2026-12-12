@@ -70,3 +70,53 @@ def test_blind(monkeypatch, capsys):
     ask.main(ARGS)
     assert calls == ["claude-opus-5-5"]
     assert "Topic E02.5" in capsys.readouterr().out
+
+
+P11 = ARGS + ["--model", "p11", "--topic", "E02.1"]
+
+
+def test_manual_p11_changes_only_framed_probability(monkeypatch, capsys):
+    monkeypatch.setattr(
+        model, "ask", lambda *_a, **_kw: pytest.fail("unexpected provider")
+    )
+    for invitation, expected in (("positive", "0.212670"), ("negative", "0.363682")):
+        ask.main(
+            P11 + ["--invites", invitation, "--tone", "neutral", "--qtype", "opinion"]
+        )
+        output = capsys.readouterr().out
+        assert "P3 0.231887" in output and "Uniform 0.333333" in output
+        assert f"P11 exploratory, TRAIN only, not confirmed {expected}" in output
+    with pytest.raises(SystemExit):
+        ask.main(ARGS + ["--tone", "warm"])
+    with pytest.raises(SystemExit):
+        ask.main(P11 + ["--invites", "bad"])
+
+
+def test_opus_framing_one_blind_call_and_override(monkeypatch, capsys):
+    calls = []
+
+    def fake(root, engine, prompt, fields, system):
+        calls.append(engine)
+        assert set(fields) == {"invites", "tone", "qtype"}
+        assert all(
+            k not in prompt
+            for k in ["King", "Affleck", "press_tour", "E02.1", "2026", "hostile"]
+        )
+        assert "casting" in json.loads(prompt)["host_question"]
+        return {"invites": "negative", "tone": "neutral", "qtype": "opinion"}
+
+    monkeypatch.setattr(model, "ask", fake)
+    ask.main(P11)
+    assert "0.363682" in capsys.readouterr().out
+    ask.main(P11 + ["--tone", "hostile", "--date", "2026-12-12"])
+    result = capsys.readouterr().out
+    assert "tone=hostile (manual)" in result and "invites=negative (Opus)" in result
+    assert calls == ["claude-opus-5-5"] * 2
+
+
+def test_p11_state_pin(tmp_path, monkeypatch):
+    bad = tmp_path / "bad.json"
+    bad.write_text("{}")
+    monkeypatch.setattr(ask, "P11_STATE", bad)
+    with pytest.raises(ValueError, match="state changed"):
+        ask.main(P11 + ["--tone", "neutral", "--qtype", "fact", "--invites", "neutral"])
