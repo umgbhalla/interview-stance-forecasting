@@ -42,7 +42,18 @@ Review `data/raw/<subject>/audit.csv` against the source links and context. Mark
 
 ## Train-only report
 
-Open `runs/<subject>/report/README.md` for fold sizes, data quality, the headline table and charts.
+Open `runs/<subject>/report/README.md` for the macro-F1 comparison and stance counts.
+The primary track includes only publisher-labelled episodes. The inclusive track adds captions.
+Each track splits its own dates and filters all model inputs to its own episodes before fitting.
+Track differences can reflect dates and target mix as well as attribution quality.
+The topic taxonomy stays fixed for both tracks.
+
+Deltas subtract the global majority fitted on the corresponding fold prefix.
+The 95% percentile intervals resample validation records 1,000 times with seed 0.
+Each paired draw uses identical row indices for the twin and its majority reference.
+Abstentions stay blank in predictions and count as incorrect. Zero denotes balanced stance.
+Each track includes `topics.csv` with per-topic accuracy, `abstentions.csv` with one reason per missing prediction,
+and `hybrid_inputs.csv` for missing quote features.
 The directory also includes the full scorecard by coverage, probe match and topic, plus per-record predictions.
 A run needs the two model extras, a C++ compiler and CMake. The first run fetches the TabPFN checkpoint.
 See [tabular setup](docs/tabular.md) and [LLM inputs](docs/llm_twin.md).

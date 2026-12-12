@@ -7,8 +7,7 @@ import numpy as np
 import pandas as pd
 
 FEATURES = ("last", "mean", "slope", "count", "recency", "hedge_share")
-MISSING_QUOTE = -3
-HYBRID = ("quote_stance", "axis_1", "axis_2")
+HYBRID = ("quote_stance", "axis_1", "axis_2", "missing_llm")
 ORDINAL = ("fft", "corels", "rulefit")
 MODELS = (
     "last-stance",
@@ -127,10 +126,29 @@ class TabularTwin:
         self.ready = False
 
     def _matrix(self, frame):
-        x = frame.loc[:, self.columns].to_numpy(dtype=float)
-        if not np.isfinite(x).all():
+        features = frame.loc[:, self.columns]
+        x = features.to_numpy(dtype=float)
+        if not np.isfinite(
+            features.drop(columns="quote_stance", errors="ignore").to_numpy(dtype=float)
+        ).all():
             raise ValueError("nonfinite T2 feature")
+        if "quote_stance" in self.columns:
+            missing = features.quote_stance.isna()
+            if (
+                not features.missing_llm.equals(missing)
+                or not features.quote_stance[~missing].isin(range(-2, 3)).all()
+            ):
+                raise ValueError("invalid quote stance or missing_llm flag")
+            if self.model != "tree":
+                # Other backends may require finite input. Fit only on this prefix.
+                if not self.ready:
+                    from sklearn.impute import SimpleImputer
+
+                    self.imputer = SimpleImputer(strategy="most_frequent").fit(x)
+                x = self.imputer.transform(x)
         if self.model in ("corels", "gosdt"):
+            if not self.ready:
+                self.cuts = np.quantile(x, [0.25, 0.5, 0.75], axis=0)
             return (
                 (x[:, None, :] > self.cuts)
                 .reshape(len(x), -1)
@@ -160,10 +178,6 @@ class TabularTwin:
         self.classes = np.unique(y.to_numpy(dtype=int))
         self.models = []
         if self.model not in ("last-stance", "majority") and len(self.classes) > 1:
-            if self.model in ("corels", "gosdt"):
-                self.cuts = np.quantile(
-                    table.examples.loc[:, self.columns], [0.25, 0.5, 0.75], axis=0
-                )
             x = self._matrix(table.examples)
             targets = [np.searchsorted(self.classes, y)]
             if self.model in ORDINAL:
@@ -187,7 +201,13 @@ class TabularTwin:
             ]
         if not self.models or topics.empty:
             return [self.majority] * len(topics)
-        return self._predict_frame(self.final.reindex(topics, fill_value=0))
+        frame = self.final.reindex(topics, fill_value=0)
+        if "quote_stance" in self.columns:
+            frame.loc[~topics.isin(self.final.index).to_numpy(), "quote_stance"] = (
+                np.nan
+            )
+            frame["missing_llm"] = frame.quote_stance.isna()
+        return self._predict_frame(frame)
 
     def _predict_frame(self, frame):
         if not self.models:
@@ -253,7 +273,8 @@ class HybridTwin(TabularTwin):
             raise ValueError("expected two T3 axes per training source")
         daily = placements.groupby(["date", "axis"]).position.mean().unstack()
         examples = table.examples
-        examples[list(HYBRID)] = 0.0
+        examples[["axis_1", "axis_2"]] = 0.0
+        examples["quote_stance"] = np.nan
         self.known = set()
         previous = None
         for day, group in records.groupby("date", sort=False):
@@ -263,12 +284,14 @@ class HybridTwin(TabularTwin):
                 examples.loc[group.index, ["axis_1", "axis_2"]] = daily.loc[
                     previous
                 ].values
-            guesses = self._quotes(group[["topic", "date"]].drop_duplicates())
+            guesses = self._quotes(group[["topic", "date"]])
             examples.loc[group.index, "quote_stance"] = group.topic.map(guesses)
             previous = day
         self._fit_quotes(records)
         self.last_day = pd.Timestamp(previous)
-        table.snapshots["quote_stance"] = MISSING_QUOTE
+        examples["missing_llm"] = examples.quote_stance.isna()
+        table.snapshots["quote_stance"] = np.nan
+        table.snapshots["missing_llm"] = True
         for axis in (1, 2):
             table.snapshots[f"axis_{axis}"] = daily.at[previous, axis]
         super().fit(table)
@@ -279,25 +302,37 @@ class HybridTwin(TabularTwin):
 
     def _quotes(self, inputs):
         # Without evidence a no-quote prior would contaminate the M5 feature.
+        counts = inputs.topic.value_counts()
+        inputs = inputs.drop_duplicates()
         known = inputs.loc[inputs.topic.isin(self.known)]
         values = self.llm.predict(known) if not known.empty else []
         guesses = dict(zip(known.topic, values, strict=True))
+        details = {}
+        if not known.empty and hasattr(self.llm, "diagnostics"):
+            details = dict(zip(known.topic, self.llm.diagnostics, strict=True))
         for topic, day in inputs.itertuples(index=False, name=None):
             value = guesses.get(topic)
             if value is not None and value not in range(-2, 3):
                 raise ValueError("invalid quote stance")
             if value is None:
+                detail = details.get(topic, {})
+                reason = "No prior topic evidence, no prompt sent"
+                if topic in self.known:
+                    reason = (
+                        detail.get("abstention_reason")
+                        or "Quote twin returned abstain with prior topic evidence"
+                    )
                 self.quote_abstentions.append(
                     {
                         "stage": "predict" if self.ready else "fit",
                         "topic": topic,
                         "date": day,
-                        "reason": "Quote twin returned abstain with prior topic evidence"
-                        if topic in self.known
-                        else "No prior topic evidence, no prompt sent",
+                        "reason": reason,
+                        "missing_inputs": int(counts[topic]),
+                        "prompt_hash": detail.get("prompt_hash"),
                     }
                 )
-                guesses[topic] = MISSING_QUOTE
+                guesses[topic] = np.nan
         return guesses
 
     def predict(self, questions):
@@ -311,6 +346,7 @@ class HybridTwin(TabularTwin):
         frame = self.final.reindex(inputs.topic, fill_value=0).reset_index(drop=True)
         frame[["axis_1", "axis_2"]] = self.final.iloc[0][["axis_1", "axis_2"]].values
         for _, group in inputs.groupby("date"):
-            guesses = self._quotes(group.drop_duplicates())
+            guesses = self._quotes(group)
             frame.loc[group.index, "quote_stance"] = group.topic.map(guesses)
+        frame["missing_llm"] = frame.quote_stance.isna()
         return self._predict_frame(frame)

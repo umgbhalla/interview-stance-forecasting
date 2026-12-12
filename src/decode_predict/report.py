@@ -10,13 +10,14 @@ from matplotlib.figure import Figure
 from .content import ContentTwin
 from .score import METRICS, scoreboard
 from .tabular import TabularTwin
+from .tabular_cv import missing_counts
 
 
 def charts(rows, calibration, output):
     table = pd.DataFrame(rows).set_index(["group", "twin"])
     names = table.loc["all"].index
     for file, groups, keys in [
-        ("twins", ["all", "all"], METRICS),
+        ("twins", ["all", "all"], METRICS[::-1]),
         ("coverage", ["covered", "uncovered"], ["accuracy"] * 2),
     ]:
         fig = Figure(figsize=(10, max(4, len(names) * 0.38)), layout="constrained")
@@ -201,22 +202,35 @@ The diagonal represents perfect calibration.
 """)
 
 
-def markdown(rows):
-    def display(r, k):
-        if not r["n"]:
-            return "—"
-        lo, hi = r[k + "_ci"]
-        return f"{r[k]:.2f} [{lo:.2f}, {hi:.2f}]"
+def interval(row, key):
+    if row.get(key) is None:
+        return "—"
+    lo, hi = row[key + "_ci"]
+    return f"{row[key]:.3f} [{lo:.3f}, {hi:.3f}]"
 
+
+def markdown(rows):
+    keys = ["macro_f1", "accuracy"]
+    headers = ["Macro-F1", "Accuracy"]
+    if "macro_f1_delta" in rows[0]:
+        keys = ["macro_f1", "macro_f1_delta", "accuracy", "accuracy_delta"]
+        headers = ["Macro-F1", "Δ vs majority", "Accuracy", "Δ vs majority"]
     lines = [
-        "| Group | Twin | N | Abstained | Accuracy [95% CI] | Macro-F1 [95% CI] |",
-        "|---|---|---:|---:|---:|---:|",
+        "| Group | Twin | N | Abstained | "
+        + " | ".join(h + " [95% CI]" for h in headers)
+        + " |",
+        "|---|---|---:|---:|" + "---:|" * len(keys),
     ]
     for r in rows:
+        values = " | ".join(interval(r, k) for k in keys)
         lines.append(
-            f"| {r['group']} | {r['twin']} | {r['n']} | {r['abstentions']} | {display(r, 'accuracy')} | {display(r, 'macro_f1')} |"
+            f"| {r['group']} | {r['twin']} | {r['n']} | {r['abstentions']} | {values} |"
         )
     return "\n".join(lines)
+
+
+def distribution(series):
+    return series.value_counts().reindex(range(-2, 3), fill_value=0).to_dict()
 
 
 def quality(cfg, train, t1, audit, failures, q):
@@ -232,6 +246,8 @@ def quality(cfg, train, t1, audit, failures, q):
         "episodes": len(train),
         "episodes_with_records": t1.episode_id.nunique(),
         "records": len(t1),
+        "train_stances": distribution(t1.stance),
+        "validation_stances": distribution(q.gold_stance),
         "attribution_episodes": dict(Counter(r["source"] for r in train)),
         "topics": topics.to_dict(),
         "other_share": float(topics["other"] / len(t1)),
@@ -251,23 +267,110 @@ def quality(cfg, train, t1, audit, failures, q):
 def train_report(cfg, root, out, split, manifest, failures, output):
     from .cv import evaluate
 
-    def read(table):
-        return pd.read_parquet(out / f"{table}.parquet")
-
-    t1 = read("t1")
-    q, answers = evaluate(
-        manifest, split, t1, read("t3"), read("t4"), read("probe"), cfg
-    )
-    rows = scoreboard(q, answers)
     train = [r for r in manifest if r["id"] in split["train"]]
-    d = quality(cfg, train, t1, pd.read_csv(root / "audit.csv"), failures, q)
+    tables = [pd.read_parquet(out / f"{name}.parquet") for name in ("t1", "t3", "t4")]
+    if any(not t.episode_id.isin(split["train"]).all() for t in tables):
+        raise ValueError("Outside frozen training episodes")
+    probe = pd.read_parquet(out / "probe.parquet")
+    audit = pd.read_csv(root / "audit.csv")
+    cards = {}
+    for track, episodes in [
+        ("publisher", [r for r in train if r["source"] == "publisher_label"]),
+        ("inclusive", train),
+    ]:
+        ids = [r["id"] for r in episodes]
+        subset = [t.loc[t.episode_id.isin(ids)].reset_index(drop=True) for t in tables]
+        feature_log = []
+        q, answers = evaluate(
+            manifest, {**split, "train": ids}, *subset, probe, cfg, feature_log
+        )
+        checks = audit.loc[audit.episode_id.isin(ids)]
+        rejected = [f for f in failures if f[0].split(":")[0] in ids]
+        cards[track] = write_track(
+            cfg,
+            track,
+            episodes,
+            subset[0],
+            checks,
+            rejected,
+            q,
+            answers,
+            output / track,
+            feature_log,
+        )
+        pd.DataFrame(
+            feature_log,
+            columns=[
+                "fold",
+                "stage",
+                "topic",
+                "date",
+                "reason",
+                "prompt_hash",
+                "missing_inputs",
+            ],
+        ).to_csv(output / track / "hybrid_inputs.csv", index=False)
+    comparison(cfg, cards, output)
+    print("Train CV report", (output / "README.md").resolve())
+
+
+def abstention_log(q, answers):
+    rows = []
+    for name, values in answers.items():
+        reasons = q.get(name + "_abstention_reason", [None] * len(q))
+        for i, (value, reason) in enumerate(zip(values, reasons, strict=True)):
+            if (value is None) != (isinstance(reason, str) and bool(reason.strip())):
+                raise ValueError(f"Prediction and reason disagree for {name} at {i}")
+            if value is None:
+                rows.append(
+                    (
+                        q.fold.iloc[i],
+                        q.question_id.iloc[i],
+                        q.topic.iloc[i],
+                        name,
+                        reason,
+                    )
+                )
+    return pd.DataFrame(
+        rows, columns=["fold", "question_id", "topic", "twin", "reason"]
+    )
+
+
+def write_track(
+    cfg, track, train, t1, audit, failures, q, answers, output, feature_log
+):
+    rows = scoreboard(q, answers)
+    d = quality(cfg, train, t1, audit, failures, q)
+    d["hybrid_missing"] = missing_counts(q, feature_log)
+    missing = sum(
+        row["missing_llm"] for row in d["hybrid_missing"] if row["stage"] == "predict"
+    )
     output.mkdir(parents=True, exist_ok=True)
     charts(rows, None, output)
-    q.join(pd.DataFrame(answers)).to_csv(output / "predictions.csv", index=False)
+    abstention_log(q, answers).to_csv(output / "abstentions.csv", index=False)
+    topics_table = pd.DataFrame([r for r in rows if r["group"].startswith("topic/")])
+    topics_table["topic"] = topics_table.group.str.removeprefix("topic/")
+    topics_table[
+        [
+            "topic",
+            "twin",
+            "n",
+            "accuracy",
+            "accuracy_delta",
+            "macro_f1",
+            "macro_f1_delta",
+            "abstentions",
+        ]
+    ].to_csv(output / "topics.csv", index=False)
+    q.join(pd.DataFrame(answers, dtype="Int64")).to_csv(
+        output / "predictions.csv", index=False
+    )
     card = {
         "subject": cfg["subject"],
         "split_sha256": cfg["split_sha256"],
         "evaluation": "train_cv",
+        "track": track,
+        "reference": "majority",
         "seed": 0,
         "draws": 1000,
         "quality": d,
@@ -283,14 +386,16 @@ def train_report(cfg, root, out, split, manifest, failures, output):
         f"| {t} | {count} | {count / len(t1):.1%} |" for t, count in d["topics"].items()
     )
     mix = ", ".join(
-        f"{n} {method.replace('_', ' ')}"
+        f"{n} {method.replace('_', ' ')}s"
         for method, n in d["attribution_episodes"].items()
     )
     windows = "\n".join(
         f"| {i} | {g.fit_end.iloc[0]} | {g.fit_n.iloc[0]} | {g.date.min()} | {g.date.max()} | {len(g)} |"
         for i, g in q.groupby("fold")
     )
-    (output / "README.md").write_text(f"""# {cfg["name"]} · train-only cross-validation
+    (
+        output / "README.md"
+    ).write_text(f"""# {cfg["name"]} · {track} train-only cross-validation
 
 **Provisional.** The 50-record hand check is pending. No held-out answers were used.
 The targets are extracted opinions. These scores measure agreement with machine labels.
@@ -299,11 +404,11 @@ The targets are extracted opinions. These scores measure agreement with machine 
 
 ![Train CV](twins.png)
 
-[Coverage chart](coverage.png) · [Full breakdown](scorecard.md) · [JSON](scorecard.json) · [Fold predictions](predictions.csv)
+[Coverage chart](coverage.png) · [Full breakdown](scorecard.md) · [JSON](scorecard.json) · [Fold predictions](predictions.csv) · [Per-topic accuracy](topics.csv) · [Abstentions](abstentions.csv) · [Missing hybrid inputs](hybrid_inputs.csv)
 
 ## Data quality
 
-- Attribution across {len(train)} train episodes included {mix}. Caption attribution has no independent speaker check.
+- The {len(train)} training episodes used {mix}. Only the inclusive track uses caption excerpts, whose speakers lack an independent check.
 - {d["episodes_with_records"]} episodes yielded {len(t1)} records. The other bucket contains {d["topics"]["other"]} ({d["other_share"]:.1%}). Its records can refer to different issues.
 - Haiku and Sonnet both supplied usable labels on {d["paired"]} of {d["audit"]} topic-stratified audit rows. They agreed on topic for {d["topic_agreement"]}, stance for {d["stance_agreement"]} and both for {d["joint_agreement"]} of those pairs.
 - Exact span failures totaled {d["span_failures"]} across initial, retry and audit calls.
@@ -319,9 +424,9 @@ Four consecutive blocks of distinct train episode dates keep ties together.
 Each fit uses all blocks before the validation block. Each validation T1 row supplies one target.
 Twins receive topic and date only. Content queries use a neutral topic template.
 Each fold rebuilds T2 histories, T3 axis assignments and the BGE cosine cutoff.
-Dynamic rounds an axis position directly. Axis polarity can differ from agreement with a topic proposition.
+Dynamic weights prior topic stances using the fitted axis forecasts. Topics without an axis use unweighted votes.
 The topic vocabulary was fixed across train. Coverage means the topic occurred in the fit window.
-Abstentions count as errors. Macro-F1 averages active stance labels.
+Abstentions count as errors. Empty prediction cells are abstentions. Zero is a balanced stance. The hybrid lacked quote stances for {missing} of {len(q)} validation inputs. Its tree receives NaN with the missing_llm flag set for these rows. Macro-F1 averages active stance labels.
 Intervals use 1,000 paired question bootstrap draws with seed 0. Repeated topics and episodes can make these intervals too narrow.
 
 Frozen split SHA-256 `{cfg["split_sha256"]}`
@@ -332,4 +437,72 @@ Frozen split SHA-256 `{cfg["split_sha256"]}`
 |---|---:|---:|
 {topics}
 """)
-    print("Train CV report", (output / "README.md").resolve())
+    return card
+
+
+def comparison(cfg, cards, output):
+    def headline(card):
+        return {r["twin"]: r for r in card["rows"] if r["group"] == "all"}
+
+    primary = headline(cards["publisher"])
+    inclusive = headline(cards["inclusive"])
+    order = sorted(primary, key=lambda name: primary[name]["macro_f1"])
+    fig = Figure(figsize=(11, max(3, 0.41 * len(order) + 1)), layout="constrained")
+    for ax, title, values in zip(
+        fig.subplots(1, 2, sharex=True, sharey=True),
+        ["Publisher labels · primary", "With caption excerpts"],
+        [primary, inclusive],
+        strict=True,
+    ):
+        ax.axvline(0, color="#65778c", linestyle="--", linewidth=1)
+        ax.set_title(f"{title} (n={values['majority']['n']})")
+        for name in order:
+            row = values[name]
+            lo, hi = row["macro_f1_delta_ci"]
+            color = "#215b82" if lo <= 0 <= hi else "#007966" if lo > 0 else "#ad4728"
+            ax.plot([lo, hi], [name, name], "|-", color=color)
+            ax.plot(row["macro_f1_delta"], name, "o", color=color)
+        ax.set_xlabel("Macro-F1 minus majority · paired 95% interval")
+    fig.savefig(output / "deltas.png", dpi=150)
+    lines = [
+        f"# {cfg['name']} · train-only macro-F1",
+        "",
+        "Publisher labels are the primary track. The second track adds caption excerpts.",
+        "Each track uses its own dates and validation rows. The difference between tracks cannot isolate the effect of captions.",
+        "The human audit is pending. No held-out text entered evaluation.",
+        "",
+        "![Paired differences](deltas.png)",
+        "",
+        "| Twin | Publisher macro-F1 | Δ vs majority [95% CI] | With captions macro-F1 | Δ vs majority [95% CI] |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for name, a in sorted(primary.items(), key=lambda pair: -pair[1]["macro_f1"]):
+        b = inclusive[name]
+        lines.append(
+            f"| {name} | {a['macro_f1']:.3f} | {interval(a, 'macro_f1_delta')} | {b['macro_f1']:.3f} | {interval(b, 'macro_f1_delta')} |"
+        )
+    lines.extend(
+        [
+            "",
+            "Majority is refitted on each prefix. Each interval uses 1,000 paired question resamples of pooled validation predictions. Each draw subtracts the majority score on the same sampled rows. Repeated episodes can narrow these intervals.",
+            "",
+            "## Data quality and stance distribution",
+            "",
+            "| Track | Rows | N | −2 | −1 | 0 | +1 | +2 |",
+            "|---|---|---:|---:|---:|---:|---:|---:|",
+        ]
+    )
+    for track, card in cards.items():
+        for kind in ["train", "validation"]:
+            counts = card["quality"][kind + "_stances"]
+            n = sum(counts.values())
+            values = " | ".join(f"{c} ({c / n:.1%})" for c in counts.values())
+            lines.append(f"| {track} | {kind} | {n} | {values} |")
+    for track in cards:
+        lines.extend(
+            [
+                "",
+                f"[{track.title()} diagnostics]({track}/README.md) · [Full scores and accuracy deltas]({track}/scorecard.md) · [Per-topic accuracy]({track}/topics.csv) · [Abstention reasons]({track}/abstentions.csv)",
+            ]
+        )
+    (output / "README.md").write_text("\n".join(lines) + "\n")
