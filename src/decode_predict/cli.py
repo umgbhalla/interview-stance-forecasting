@@ -76,3 +76,23 @@ def report_command(output: Path = Path("report")):
     from .report import demo
 
     demo(output)
+
+
+@main.command("host-features")
+def host_features(subject: Annotated[Path, typer.Option()]):
+    """Tag screened masked host questions and embed them with BGE."""
+    from .host_features import build
+    from .host_report import check_host_file
+
+    check_host_file(subject)
+    build(subject)
+
+
+@main.command("host-report")
+def host_report(
+    subject: Annotated[Path, typer.Option()], output: Path = Path("runs/host-report")
+):
+    """Run offline nested evaluation on the prepared training questions."""
+    from .host_report import build_report
+
+    build_report(subject, output)

@@ -78,3 +78,41 @@ predictions and losses, inner selection scores, paired metrics, leave-one-
 episode-out sensitivity and matched-coverage results. The fitted objects
 are private local artifacts. Do not publish them or load untrusted joblib
 files. The human audit and source review remain separate prerequisites.
+
+## Host-only features and comparison
+
+Use the reviewed masked host input under `data/raw/<subject>/host_inputs.parquet`.
+The Ben Affleck config pins the file in #4681. If the review changes, regenerate
+and review the questions before changing the pin. Reuse the frozen split,
+manifest, host labels and inclusion list from the same review.
+
+```sh
+uv sync --locked --all-extras
+uv run --locked --all-extras dp host-features --subject configs/ben-affleck.yaml
+uv run --locked --all-extras dp host-report --subject configs/ben-affleck.yaml
+```
+
+Only the first command after sync can issue paid model requests. It reuses the
+transformation cache. Its input schema excludes answer text, quotes, labels
+and answer rewrites. The tagger and BGE receive only the masked question.
+The inclusion join reads only source IDs from the audit design. Question order
+and topic labels are not included in the tag prompt. Inspect
+`host_feature_receipts.csv` for the request key per question.
+The format is inferred from the host wording and may be unknown.
+Relationship means a public professional or institutional connection.
+The derived table contains one row per question and no transcript text.
+
+The report runs offline. See `runs/host-report/README.md`. In each outer
+window, `neighbors.csv` records exact BGE cosine, rank, both dates and
+episode IDs, and prior negativity. A distinct earlier question contributes
+one vote, split evenly among its linked stance labels. The raw feature is
+the mean negative share over at most five questions and is missing with no
+history. The standalone B3 diagnostic smooths the five-class distribution
+with 0.25 votes at each nonzero magnitude and 0.5 at zero. Forced sign
+predictions use the largest summed sign probability. Tied maxima select
+the lower label. This diagnostic is outside nested selection.
+
+Use the sign table first. Read coverage alongside sign macro-F1 because
+the diagnostic models issue forced forecasts. The five-class table is
+secondary. Historical Sonnet references have different targets and are
+excluded from every fit, selection and metric computation.

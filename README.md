@@ -52,6 +52,15 @@ on the screened training files. The [protocol](docs/host-eval.md) describes
 the nested episode splits, sign target, probability scores and model freeze.
 Hybrid-tree and LLM references are excluded from selection.
 
+## Host-question report
+
+Use [the screened training questions](docs/host-eval.md) to build
+`runs/host-report/README.md`. Run `dp host-features --subject configs/ben-affleck.yaml`
+to transform the reviewed masked host text, then `dp host-report --subject configs/ben-affleck.yaml`
+for the offline comparison. Read negative probability and sign scores first.
+The five-class scores are secondary. Historical LLM results appear only as references.
+This workflow does not consume T4 rewrites or the interviewee's answer text.
+
 ## Historical five-class report
 
 Open `runs/<subject>/report/README.md` for negativity log loss, Brier skill and secondary five-class scores.

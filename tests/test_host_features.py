@@ -129,3 +129,158 @@ def test_host_file_access_is_question_only(tmp_path, monkeypatch):
         )
         == 1
     )
+
+
+def test_outer_trace_restricts_neighbors_to_fit_prefix():
+    from decode_predict.host_report import retrieval_cv
+
+    rows = pd.DataFrame(
+        {
+            "episode_id": list("abcdefghijk"),
+            "question_id": list("ABCDEFGHIJK"),
+            "date": pd.date_range("2019-01-01", periods=11).strftime("%Y-%m-%d"),
+            "q_embedding": [[1, 0]] * 11,
+            "sign": [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        }
+    )
+    rows = rows.assign(stance=rows.sign, source_id=rows.question_id, weight=1.0)
+    predictions, trace = retrieval_cv(rows)
+    assert np.allclose(predictions.p_neg, 1.5 / 6.5)
+    assert predictions.pred_sign.eq(1).all()
+    changed = rows.copy()
+    changed.loc[
+        changed.question_id.isin(predictions.question_id), ["stance", "sign"]
+    ] = -1
+    other, _ = retrieval_cv(changed)
+    np.testing.assert_equal(other.p_neg.to_numpy(), predictions.p_neg.to_numpy())
+    assert trace.fold.nunique() == 3
+    assert trace.groupby("question_id").neighbor.nunique().eq(5).all()
+    assert (trace.neighbor_date <= trace.fit_end).all()
+    assert (trace.fit_end < trace.date).all()
+    assert trace.knn_negativity.eq(0.2).all()
+    assert trace.loc[trace["rank"] == 1, "neighbor"].eq("A").all()
+
+
+def test_reject_replaced_masked_text_before_any_encoder(tmp_path, monkeypatch):
+    from decode_predict.host_report import check_host_file
+
+    monkeypatch.chdir(tmp_path)
+    root = tmp_path / "data/raw/demo"
+    root.mkdir(parents=True)
+    (tmp_path / "hosts").mkdir()
+    subject = tmp_path / "demo.yaml"
+    subject.write_text("subject: demo")
+    (tmp_path / "hosts/demo.yaml").write_text("host_inputs_sha256: bad")
+    (root / "host_inputs.parquet").write_bytes(b"replaced by answer")
+    with pytest.raises(ValueError, match="reviewed masked questions"):
+        check_host_file(subject)
+
+
+def test_feature_join_rejects_answer_and_missing_ids(tmp_path):
+    from decode_predict.host_report import features_for
+
+    frame = pd.DataFrame(
+        [
+            {
+                **dict.fromkeys(hf.FIELDS, "stub"),
+                "question_id": "q",
+                "q_embedding": [1, 0],
+                "q_length": 3,
+            }
+        ]
+    )
+    path = tmp_path / "features.parquet"
+    frame.assign(answer="LEAK").to_parquet(path)
+    with pytest.raises(ValueError, match="schema"):
+        features_for(frame, path)
+    frame.to_parquet(path)
+    with pytest.raises(ValueError, match="IDs"):
+        features_for(frame.assign(question_id="missing"), path)
+
+
+def test_offline_host_report_without_answer_or_provider(tmp_path, monkeypatch):
+    from hashlib import sha256
+
+    import yaml
+
+    from decode_predict import host_report
+    from decode_predict.transform import model
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("evaluation accessed a provider or encoder")
+
+    monkeypatch.setattr(hf, "ask", forbidden)
+    monkeypatch.setattr(hf, "embed", forbidden)
+    monkeypatch.setattr(model, "client", forbidden)
+    monkeypatch.chdir(tmp_path)
+    root = tmp_path / "data/raw/demo"
+    tables = tmp_path / "data/derived/demo"
+    for folder in (root, tables, tmp_path / "audits"):
+        folder.mkdir(parents=True)
+    ids = list("abcdefghij")
+    dates = pd.date_range("2010-01-01", periods=10, freq="90D").strftime("%Y-%m-%d")
+    split = json.dumps({"train": ids, "held_out": ["future"]}).encode()
+    digest = sha256(split).hexdigest()
+    (tables / "splits.json").write_bytes(split)
+    pd.DataFrame({"id": ids, "date": dates}).to_csv(
+        tables / "manifest.csv", index=False
+    )
+    cfg = tmp_path / "demo.yaml"
+    cfg.write_text(
+        yaml.safe_dump({"subject": "demo", "name": "Demo", "split_sha256": digest})
+    )
+    (tmp_path / "audits/demo.yaml").write_text(
+        yaml.safe_dump({"split_sha256": digest, "exclude_questions": {}})
+    )
+    q = pd.DataFrame(
+        {
+            "question_id": ids,
+            "episode_id": ids,
+            "date": dates,
+            "attribution_method": "publisher_label",
+        }
+    )
+    q.assign(topic="topic", target="work", masked_question="Which work?").to_parquet(
+        root / "host_inputs.parquet"
+    )
+    y = np.arange(10) % 3 - 1
+    q.assign(source_id=ids, sign=y, stance=y).to_parquet(tables / "host_labels.parquet")
+    pd.DataFrame({"source_id": ids}).to_csv(
+        tables / "audit-design-train-host-v1.csv", index=False
+    )
+    pd.DataFrame(
+        {
+            "question_id": ids,
+            "request_key": hf.request_key(
+                hf.BULK, hf.PROMPT + json.dumps("Which work?"), hf.FIELDS
+            ),
+        }
+    ).to_csv(tables / "host_feature_receipts.csv", index=False)
+    pd.DataFrame(
+        {
+            "question_id": ids,
+            **{k: v[0] for k, v in hf.TAGS.items()},
+            "q_controversy": False,
+            "q_length": 2,
+            "q_embedding": [[1, 0]] * 10,
+        }
+    ).to_parquet(tables / "host_features.parquet")
+    (tmp_path / "hosts").mkdir()
+    (tmp_path / "hosts/demo.yaml").write_text(
+        "host_inputs_sha256: "
+        + sha256((root / "host_inputs.parquet").read_bytes()).hexdigest()
+    )
+    out = tmp_path / "report"
+    host_report.build_report(cfg, out)
+    text = (out / "README.md").read_text()
+    assert text.index("Sign macro-F1") < text.index("Secondary five-class")
+    for track in ["publisher", "inclusive"]:
+        scores = pd.read_csv(out / track / "scores.csv")
+        assert set(scores.model) == {
+            "selected",
+            "logistic",
+            "content",
+            "drift",
+            "hierarchical",
+        }
+        assert scores.valid_draws.max() == 1000
