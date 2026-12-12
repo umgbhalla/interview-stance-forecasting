@@ -266,6 +266,7 @@ def write_track(rows, output):
     from .hierarchical_cv import hierarchical_cv
     from .host_eval import evaluate_predictions
     from .primary import coverage_matched, nested_cv
+    from .risk import write_risk_report
 
     predictions, selection = nested_cv(rows)
 
@@ -283,10 +284,12 @@ def write_track(rows, output):
     pd.testing.assert_frame_equal(
         drift(predictions), drift(hierarchy), check_dtype=False, atol=1e-10, rtol=1e-10
     )
+    cutoffs = predictions.groupby("fold").fit_end.first()
     predictions = pd.concat(
         [predictions, content, hierarchy.loc[hierarchy.model == "hierarchical"]],
         ignore_index=True,
     )
+    predictions["fit_end"] = predictions.fit_end.fillna(predictions.fold.map(cutoffs))
     if set(links.question_id) != set(predictions.question_id):
         raise ValueError("Validation questions differ from neighbor trace")
     if (
@@ -314,7 +317,11 @@ def write_track(rows, output):
         ("loo", loo),
     ]:
         frame.to_csv(output / f"{name}.csv", index=False)
-    return summary(output.name, predictions, scores, loo)
+    return (
+        summary(output.name, predictions, scores, loo)
+        + "\n\n"
+        + write_risk_report(predictions, output)
+    )
 
 
 def build_report(subject, output):
@@ -354,13 +361,13 @@ No held-out episode was scored. Each question contributes one unit of weight div
 {pilot}
 The tracks have different validation questions and dates. Their difference cannot isolate a caption effect.
 
-## Primary outcomes
+## Primary outcomes from outer episode CV
 
 Lower log loss for P(negative) is better. Positive Brier skill means lower squared error than drift.
 Sign macro-F1 uses negative, balanced and positive. Abstentions count as errors.
 The selected policy compares logistic models to B1 drift in earlier episodes, preferring drift within one cluster standard error. The sign decision aims for 80% coverage on inner folds. Code 3 in pred_sign marks abstention. B3 content and the single-person B6 hierarchical prototype are separate diagnostics.
 B3 and B6 always predict. B3 adds half a vote per sign to five nearest-question votes and splits that prior equally across the two nonzero magnitudes on each side.
-Each paired interval uses 1,000 resamples of whole validation episodes with seed 0. The delete-one check keeps fitted predictions fixed.
+These scores estimate the procedure across outer training prefixes. Each paired interval uses 1,000 resamples of whole validation episodes with seed 0. Overlapping fit windows can still narrow intervals. The delete-one check keeps fitted predictions fixed.
 
 {sections[0]}
 

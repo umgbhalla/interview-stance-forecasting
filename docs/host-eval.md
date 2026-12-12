@@ -116,3 +116,65 @@ Use the sign table first. Read coverage alongside sign macro-F1 because
 the diagnostic models issue forced forecasts. The five-class table is
 secondary. Historical Sonnet references have different targets and are
 excluded from every fit, selection and metric computation.
+
+## C7 and C11 power and selective reporting amendment
+
+Run `uv run --locked --offline --all-extras python scripts/host-power.py` in
+the cowtree with the frozen #4756 registration and TRAIN predictions in
+`runs/host-primary`. This verifies both forecast files against the original
+manifest. The supplement goes to `runs/host-power`. Its registration SHA-256
+is `cc8dbf23d92c45c2800c1ed737809ca9384ede4583e2a8d33b9cf69703d4f4d7`.
+No model refit, new labels, provider access or held-out data are needed.
+
+The headline is the outer TRAIN publisher estimate for the selection
+procedure. B1 drift was selected in every fold. With provisional labels
+on 45 questions in six validation episodes, P(negative) log loss was
+0.5370 [0.4532, 0.6886] and Brier was 0.1748 [0.1360, 0.2448].
+Use paired percentile intervals with 1,000 whole-episode draws, seed 0.
+Resample the fixed outer predictions and average losses over questions,
+sharing each question's weight among its labels. Few validation episodes
+and overlapping training windows limit precision.
+
+### Power rule
+
+Keep held-out descriptive if power is below 50% at a five-point skill
+gain. This planning effect rounds the outer logistic challenger's gain
+over B1. Skill is one minus the ratio of population Brier losses.
+Ten episodes at 5% negatives are assumed. Question counts are hypothetical.
+
+Questions per episode | No negatives | Power at +5 points | MDE at 50% | MDE at 80%
+---|---:|---:|---:|---:
+Eight singles and two eights (primary) | 35.38% | 3.41% | 84 points | Unattainable
+Ten singles | 59.11% | 3.39% | Unattainable | Unattainable
+Ten eights | 4.67% | 2.07% | 77 points | 94 points
+
+Use 10,000 beta-binomial trials per scenario with episode ICC 0.10,
+seed 20261212. Conditional on negative status y, paired Gaussian signals
+have means d times y, unit variance and residual correlation 0.5.
+Apply Bayes probabilities using the marginal prevalence. Set reference
+d to 0.5 and solve for challenger d at each skill. This synthetic pair
+models one possible distribution of errors. Actual power depends on that
+distribution. Compare summed paired loss gains under all episode swaps
+(two-sided alpha 0.05, exchangeable null). Require a positive gain and
+both outcome classes. Count single-class trials as misses. In the primary
+scenario this caps power at 64.62%. Allowing single-class trials gives an
+80% MDE of 87 points. Estimate crossings on a five-point grid refined to
+one point. Monte Carlo SE at the planning effect is 0.18 percentage points.
+**Held-out is descriptive only.** The hand-check gate still applies.
+
+### Risk and coverage
+
+For each model rank distinct questions by maximum sign probability,
+descending, then ascending question ID. Freeze the reporting target at
+80% of the batch rounded to the nearest question. Retain the original
+fitted abstention policy separately. Report mean sign error among the
+first k forced decisions for every k, averaging errors within question.
+AURC is the mean of those risks over k from one through the batch size.
+Lower is better. Proper losses include all questions.
+The offline host report writes `risk-coverage.csv`, `risk-coverage.png`
+and `aurc.csv` for each track.
+
+The selected publisher procedure called all 45 questions positive under
+its fitted policy. Its matched risk was 0.278 at 36/45 and AURC was 0.277.
+This provides no evidence of negative recall. Inclusive sensitivity yielded
+risk 0.203 at 43/54 and AURC 0.198.

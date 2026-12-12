@@ -285,6 +285,13 @@ def test_offline_host_report_without_answer_or_provider(tmp_path, monkeypatch):
             "hierarchical",
         }
         assert scores.valid_draws.max() == 1000
+        curves = pd.read_csv(out / track / "risk-coverage.csv")
+        summary = pd.read_csv(out / track / "aurc.csv").set_index("model")
+        assert set(summary.index) == set(scores.model)
+        assert (out / track / "risk-coverage.png").is_file()
+        np.testing.assert_allclose(
+            curves.groupby("model").risk.mean(), summary.sort_index().aurc
+        )
 
 
 def test_all_historical_rows_stay_outside_candidate_scores():
