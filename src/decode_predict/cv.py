@@ -35,7 +35,7 @@ def axis_map(t1, t3):
     return pd.DataFrame({"topic": axes.index, "axis": axes.values})
 
 
-def predict_fold(fit, valid, t3, t4, cfg):
+def predict_fold(fit, valid, t3, t4, cfg, feature_log, fold):
     import pandas as pd
 
     from .content import ContentTwin
@@ -78,6 +78,10 @@ def predict_fold(fit, valid, t3, t4, cfg):
                 diagnostics[f"{twin.name}_{column}"] = [
                     row[column] for row in twin.diagnostics
                 ]
+        else:
+            feature_log.extend(
+                {**event, "fold": fold} for event in twin.quote_abstentions
+            )
     details = pd.DataFrame(
         {
             **diagnostics,
@@ -92,10 +96,18 @@ def predict_fold(fit, valid, t3, t4, cfg):
             "threshold": content.threshold,
         }
     )
+    details["content_abstention_reason"] = [
+        "below fitted cosine cutoff" if v is None else None
+        for v in predictions["content"]
+    ]
+    for name in ("last-stance", "dynamic"):
+        details[name + "_abstention_reason"] = [
+            "no prior topic record" if v is None else None for v in predictions[name]
+        ]
     return details, predictions
 
 
-def evaluate(manifest, split, t1, t3, t4, probe, cfg):
+def evaluate(manifest, split, t1, t3, t4, probe, cfg, feature_log=None):
     import pandas as pd
 
     from .transform.model import BULK, CHECK
@@ -108,11 +120,13 @@ def evaluate(manifest, split, t1, t3, t4, probe, cfg):
         not frame.episode_id.map(dates).eq(frame.date).all() for frame in (t1, t3, t4)
     ):
         raise ValueError("Outside frozen training episodes")
+    if feature_log is None:
+        feature_log = []
     parts = []
     answers = {}
     for i, (fit, valid) in enumerate(folds(t1, dates.values()), 1):
         print(f"CV {i}: {len(fit)} prior, {len(valid)} validation", flush=True)
-        questions, predictions = predict_fold(fit, valid, t3, t4, cfg)
+        questions, predictions = predict_fold(fit, valid, t3, t4, cfg, feature_log, i)
         parts.append(questions.assign(fold=i, fit_end=fit.date.max(), fit_n=len(fit)))
         for name, values in predictions.items():
             answers.setdefault(name, []).extend(values)

@@ -66,6 +66,10 @@ def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000
         idx = np.flatnonzero(mask)
         n = len(idx)
         sample = rng.choice(idx, (draws, n)) if n else None
+        baseline = answers.get("majority")
+        if n and baseline is not None:
+            base_point = metrics(gold[None, idx], baseline[None, idx])[0]
+            base_draws = metrics(gold[sample], baseline[sample])
         for name, p in answers.items():
             row = {
                 "twin": name,
@@ -75,11 +79,18 @@ def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000
             }
             if n:
                 point = metrics(gold[None, idx], p[None, idx])[0]
-                bounds = np.quantile(
-                    metrics(gold[sample], p[sample]), [0.025, 0.975], axis=0
-                )
+                sampled = metrics(gold[sample], p[sample])
+                bounds = np.quantile(sampled, [0.025, 0.975], axis=0)
+                if baseline is not None:
+                    delta = point - base_point
+                    delta_bounds = np.quantile(
+                        sampled - base_draws, [0.025, 0.975], axis=0
+                    )
             for i, key in enumerate(METRICS):
                 row[key] = float(point[i]) if n else None
                 row[key + "_ci"] = bounds[:, i].tolist() if n else None
+                if baseline is not None:
+                    row[key + "_delta"] = float(delta[i]) if n else None
+                    row[key + "_delta_ci"] = delta_bounds[:, i].tolist() if n else None
             rows.append(row)
     return rows

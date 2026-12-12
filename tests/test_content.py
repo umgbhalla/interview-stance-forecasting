@@ -80,3 +80,26 @@ def test_report(tmp_path, monkeypatch):
     assert len([r for r in card["rows"] if r["group"] == "all"]) == 5
     for name in ["twins", "coverage", "calibration", "topics"]:
         assert (tmp_path / f"{name}.png").read_bytes().startswith(b"\x89PNG")
+
+
+def test_paired_differences_preserve_abstentions():
+    q = pd.DataFrame(
+        {
+            "question_id": list("abcd"),
+            "topic": "x",
+            "gold_stance": [1, 1, 0, 0],
+            "covered": True,
+            "leaked": False,
+        }
+    )
+    rows = scoreboard(
+        q, {"copy": [1] * 4, "abstain": [1, 1, None, None], "majority": [1] * 4}
+    )
+    indexed = {(r["group"], r["twin"]): r for r in rows}
+    for metric in ("accuracy", "macro_f1"):
+        assert indexed["all", "copy"][metric + "_delta_ci"] == [0, 0]
+        assert indexed["leaked", "copy"][metric + "_delta_ci"] is None
+    a = indexed["all", "abstain"]
+    assert a["accuracy_delta_ci"] == [0, 0]
+    assert a["macro_f1_delta"] == pytest.approx(0.5 - 1 / 3)
+    assert a["abstentions"] == 2

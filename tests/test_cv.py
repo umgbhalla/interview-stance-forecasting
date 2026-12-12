@@ -93,14 +93,18 @@ def test_quality_excludes_sonnet_retries_from_agreement():
     from decode_predict.transform.model import BULK, CHECK
 
     train = [{"source": "publisher_label"}, {"source": "caption_excerpt"}]
-    t1 = pd.DataFrame({"episode_id": ["a", "a", "b"], "topic": ["other", "other", "x"]})
+    t1 = pd.DataFrame(
+        {"episode_id": ["a", "a", "b"], "topic": ["other", "other", "x"], "stance": 1}
+    )
     audit = t1.assign(
         model=[BULK, CHECK, BULK],
         stance=1,
         sonnet_topic=t1.topic,
         sonnet_stance=[0, 1, None],
     )
-    q = pd.DataFrame({"haiku_hit": [True], "sonnet_hit": [True], "leaked": [True]})
+    q = pd.DataFrame(
+        {"haiku_hit": [True], "sonnet_hit": [True], "leaked": [True], "gold_stance": 1}
+    )
     result = quality({"topics": ["x", "y"]}, train, t1, audit, [("a", BULK)], q)
     assert result["paired"] == result["topic_agreement"] == result["span_failures"] == 1
     assert result["joint_agreement"] == result["stance_agreement"] == 0
@@ -117,11 +121,12 @@ def test_cv_report(tmp_path, monkeypatch):
     from decode_predict.transform.model import BULK, CHECK
 
     manifest = [{"id": k, "date": k, "source": "publisher_label"} for k in "abcdefgh"]
+    manifest.append({"id": "i", "date": "i", "source": "caption_excerpt"})
     t = pd.DataFrame(
         {
-            "episode_id": list("abcdefgh"),
-            "date": list("abcdefgh"),
-            "source_id": list("abcdefgh"),
+            "episode_id": list("abcdefghi"),
+            "date": list("abcdefghi"),
+            "source_id": list("abcdefghi"),
             "topic": "other",
             "stance": 1,
         }
@@ -137,14 +142,62 @@ def test_cv_report(tmp_path, monkeypatch):
 
     def predict(fit, valid, *args):
         q = valid.rename(columns={"source_id": "question_id", "stance": "gold_stance"})
-        return q.assign(covered=True), {"baseline": [1] * len(valid)}
+        return q.assign(covered=True), {"majority": [1] * len(valid)}
 
     monkeypatch.setattr(cv, "predict_fold", predict)
     cfg = {"name": "Fixture", "subject": "fixture", "split_sha256": "abc", "topics": []}
-    split = {"train": list("abcdefgh"), "held_out": ["future"]}
+    split = {"train": list("abcdefghi"), "held_out": ["future"]}
     train_report(cfg, tmp_path, tmp_path, split, manifest, [], tmp_path)
-    card = json.loads((tmp_path / "scorecard.json").read_text())
+    card = json.loads((tmp_path / "publisher" / "scorecard.json").read_text())
     assert card["rows"][0]["accuracy"] == 1
     assert card["quality"]["either_hits"] == 6
-    assert (tmp_path / "predictions.csv").read_text().count("\n") == 7
+    assert (tmp_path / "publisher" / "predictions.csv").read_text().count("\n") == 7
+    inclusive = json.loads((tmp_path / "inclusive" / "scorecard.json").read_text())
+    assert inclusive["quality"]["records"] == 9
+    assert card["quality"]["records"] == 8
+    assert card["quality"]["train_stances"] == {
+        "-2": 0,
+        "-1": 0,
+        "0": 0,
+        "1": 8,
+        "2": 0,
+    }
+    assert card["rows"][0]["macro_f1_delta_ci"] == [0, 0]
+    assert (
+        "i"
+        not in pd.read_csv(
+            tmp_path / "publisher" / "predictions.csv"
+        ).episode_id.tolist()
+    )
+    assert (
+        "i"
+        in pd.read_csv(tmp_path / "inclusive" / "predictions.csv").episode_id.tolist()
+    )
     assert "Data quality" in (tmp_path / "README.md").read_text()
+
+
+def test_abstention_log_distinguishes_balanced_from_missing():
+    from decode_predict.report import abstention_log
+
+    q = pd.DataFrame(
+        {
+            "question_id": ["a", "b"],
+            "topic": "x",
+            "fold": 1,
+            "llm_abstention_reason": [None, "no evidence"],
+        }
+    )
+    log = abstention_log(q, {"llm": [0, None]})
+    assert log.to_dict("records") == [
+        {
+            "fold": 1,
+            "question_id": "b",
+            "topic": "x",
+            "twin": "llm",
+            "reason": "no evidence",
+        }
+    ]
+    with pytest.raises(ValueError, match="reason"):
+        abstention_log(q, {"llm": [0, 0]})
+    with pytest.raises(ValueError, match="reason"):
+        abstention_log(q, {"unlogged": [None, 0]})
