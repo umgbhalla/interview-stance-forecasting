@@ -1,0 +1,686 @@
+{
+  "sonnet": {
+    "c": {
+      "in_turn": {
+        "matrix": [
+          [
+            15,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            13,
+            0
+          ],
+          [
+            2,
+            2,
+            4,
+            0
+          ]
+        ],
+        "signs": {
+          "-1": {
+            "precision": 0.8333333333333334,
+            "recall": 0.9375,
+            "pass": false
+          },
+          "0": {
+            "precision": 0.5,
+            "recall": 0.6666666666666666,
+            "pass": null
+          },
+          "1": {
+            "precision": 0.7647058823529411,
+            "recall": 0.9285714285714286,
+            "pass": false
+          }
+        },
+        "pass": false
+      },
+      "full": {
+        "matrix": [
+          [
+            15,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            13,
+            2
+          ],
+          [
+            2,
+            2,
+            4,
+            0
+          ]
+        ],
+        "signs": {
+          "-1": {
+            "precision": 0.8333333333333334,
+            "recall": 0.8823529411764706,
+            "pass": false
+          },
+          "0": {
+            "precision": 0.5,
+            "recall": 0.6666666666666666,
+            "pass": null
+          },
+          "1": {
+            "precision": 0.7647058823529411,
+            "recall": 0.8125,
+            "pass": false
+          }
+        },
+        "pass": false
+      },
+      "disjoint": [],
+      "presence": {
+        "full": {
+          "both": 19,
+          "reference_only": 0,
+          "candidate_only": 5,
+          "neither": 26,
+          "agreement": 0.9,
+          "kappa": 0.7980613893376414
+        },
+        "in_turn": {
+          "both": 19,
+          "reference_only": 0,
+          "candidate_only": 5,
+          "neither": 26,
+          "agreement": 0.9,
+          "kappa": 0.7980613893376414
+        }
+      }
+    },
+    "f": {
+      "in_turn": {
+        "matrix": [
+          [
+            15,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            12,
+            2
+          ],
+          [
+            4,
+            1,
+            8,
+            0
+          ]
+        ],
+        "signs": {
+          "-1": {
+            "precision": 0.75,
+            "recall": 0.9375,
+            "pass": false
+          },
+          "0": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "pass": null
+          },
+          "1": {
+            "precision": 0.5714285714285714,
+            "recall": 0.8571428571428571,
+            "pass": false
+          }
+        },
+        "pass": false
+      },
+      "full": {
+        "matrix": [
+          [
+            15,
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            12,
+            4
+          ],
+          [
+            4,
+            1,
+            8,
+            0
+          ]
+        ],
+        "signs": {
+          "-1": {
+            "precision": 0.75,
+            "recall": 0.8823529411764706,
+            "pass": false
+          },
+          "0": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "pass": null
+          },
+          "1": {
+            "precision": 0.5714285714285714,
+            "recall": 0.75,
+            "pass": false
+          }
+        },
+        "pass": false
+      },
+      "disjoint": [],
+      "presence": {
+        "full": {
+          "both": 18,
+          "reference_only": 1,
+          "candidate_only": 6,
+          "neither": 25,
+          "agreement": 0.86,
+          "kappa": 0.7172859450726978
+        },
+        "in_turn": {
+          "both": 18,
+          "reference_only": 1,
+          "candidate_only": 6,
+          "neither": 25,
+          "agreement": 0.86,
+          "kappa": 0.7172859450726978
+        }
+      }
+    }
+  },
+  "panel_negative": {
+    "c": {
+      "in_turn": {
+        "matrix": [
+          [
+            15,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            12,
+            1
+          ],
+          [
+            2,
+            2,
+            5,
+            0
+          ]
+        ],
+        "signs": {
+          "-1": {
+            "precision": 0.8333333333333334,
+            "recall": 0.9375,
+            "pass": false
+          },
+          "0": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "pass": null
+          },
+          "1": {
+            "precision": 0.7058823529411765,
+            "recall": 0.8571428571428571,
+            "pass": false
+          }
+        },
+        "pass": false
+      },
+      "full": {
+        "matrix": [
+          [
+            15,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            12,
+            3
+          ],
+          [
+            2,
+            2,
+            5,
+            0
+          ]
+        ],
+        "signs": {
+          "-1": {
+            "precision": 0.8333333333333334,
+            "recall": 0.8823529411764706,
+            "pass": false
+          },
+          "0": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "pass": null
+          },
+          "1": {
+            "precision": 0.7058823529411765,
+            "recall": 0.75,
+            "pass": false
+          }
+        },
+        "pass": false
+      },
+      "disjoint": [],
+      "presence": {
+        "full": {
+          "both": 19,
+          "reference_only": 0,
+          "candidate_only": 5,
+          "neither": 26,
+          "agreement": 0.9,
+          "kappa": 0.7980613893376414
+        },
+        "in_turn": {
+          "both": 19,
+          "reference_only": 0,
+          "candidate_only": 5,
+          "neither": 26,
+          "agreement": 0.9,
+          "kappa": 0.7980613893376414
+        }
+      }
+    },
+    "f": {
+      "in_turn": {
+        "matrix": [
+          [
+            15,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            12,
+            2
+          ],
+          [
+            5,
+            1,
+            8,
+            0
+          ]
+        ],
+        "signs": {
+          "-1": {
+            "precision": 0.75,
+            "recall": 0.9375,
+            "pass": false
+          },
+          "0": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "pass": null
+          },
+          "1": {
+            "precision": 0.5714285714285714,
+            "recall": 0.8571428571428571,
+            "pass": false
+          }
+        },
+        "pass": false
+      },
+      "full": {
+        "matrix": [
+          [
+            15,
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            12,
+            4
+          ],
+          [
+            5,
+            1,
+            8,
+            0
+          ]
+        ],
+        "signs": {
+          "-1": {
+            "precision": 0.75,
+            "recall": 0.8823529411764706,
+            "pass": false
+          },
+          "0": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "pass": null
+          },
+          "1": {
+            "precision": 0.5714285714285714,
+            "recall": 0.75,
+            "pass": false
+          }
+        },
+        "pass": false
+      },
+      "disjoint": [],
+      "presence": {
+        "full": {
+          "both": 18,
+          "reference_only": 1,
+          "candidate_only": 6,
+          "neither": 25,
+          "agreement": 0.86,
+          "kappa": 0.7172859450726978
+        },
+        "in_turn": {
+          "both": 18,
+          "reference_only": 1,
+          "candidate_only": 6,
+          "neither": 25,
+          "agreement": 0.86,
+          "kappa": 0.7172859450726978
+        }
+      }
+    }
+  },
+  "panel_neutral": {
+    "c": {
+      "in_turn": {
+        "matrix": [
+          [
+            15,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            12,
+            1
+          ],
+          [
+            2,
+            2,
+            5,
+            0
+          ]
+        ],
+        "signs": {
+          "-1": {
+            "precision": 0.8333333333333334,
+            "recall": 1.0,
+            "pass": false
+          },
+          "0": {
+            "precision": 0.5,
+            "recall": 0.6666666666666666,
+            "pass": null
+          },
+          "1": {
+            "precision": 0.7058823529411765,
+            "recall": 0.8571428571428571,
+            "pass": false
+          }
+        },
+        "pass": false
+      },
+      "full": {
+        "matrix": [
+          [
+            15,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            12,
+            3
+          ],
+          [
+            2,
+            2,
+            5,
+            0
+          ]
+        ],
+        "signs": {
+          "-1": {
+            "precision": 0.8333333333333334,
+            "recall": 0.9375,
+            "pass": false
+          },
+          "0": {
+            "precision": 0.5,
+            "recall": 0.6666666666666666,
+            "pass": null
+          },
+          "1": {
+            "precision": 0.7058823529411765,
+            "recall": 0.75,
+            "pass": false
+          }
+        },
+        "pass": false
+      },
+      "disjoint": [],
+      "presence": {
+        "full": {
+          "both": 19,
+          "reference_only": 0,
+          "candidate_only": 5,
+          "neither": 26,
+          "agreement": 0.9,
+          "kappa": 0.7980613893376414
+        },
+        "in_turn": {
+          "both": 19,
+          "reference_only": 0,
+          "candidate_only": 5,
+          "neither": 26,
+          "agreement": 0.9,
+          "kappa": 0.7980613893376414
+        }
+      }
+    },
+    "f": {
+      "in_turn": {
+        "matrix": [
+          [
+            14,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            12,
+            2
+          ],
+          [
+            5,
+            1,
+            8,
+            0
+          ]
+        ],
+        "signs": {
+          "-1": {
+            "precision": 0.7,
+            "recall": 0.9333333333333333,
+            "pass": false
+          },
+          "0": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "pass": null
+          },
+          "1": {
+            "precision": 0.5714285714285714,
+            "recall": 0.8571428571428571,
+            "pass": false
+          }
+        },
+        "pass": false
+      },
+      "full": {
+        "matrix": [
+          [
+            14,
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            12,
+            4
+          ],
+          [
+            5,
+            1,
+            8,
+            0
+          ]
+        ],
+        "signs": {
+          "-1": {
+            "precision": 0.7,
+            "recall": 0.875,
+            "pass": false
+          },
+          "0": {
+            "precision": 0.5,
+            "recall": 0.3333333333333333,
+            "pass": null
+          },
+          "1": {
+            "precision": 0.5714285714285714,
+            "recall": 0.75,
+            "pass": false
+          }
+        },
+        "pass": false
+      },
+      "disjoint": [],
+      "presence": {
+        "full": {
+          "both": 18,
+          "reference_only": 1,
+          "candidate_only": 6,
+          "neither": 25,
+          "agreement": 0.86,
+          "kappa": 0.7172859450726978
+        },
+        "in_turn": {
+          "both": 18,
+          "reference_only": 1,
+          "candidate_only": 6,
+          "neither": 25,
+          "agreement": 0.86,
+          "kappa": 0.7172859450726978
+        }
+      }
+    }
+  }
+}
