@@ -1,0 +1,45 @@
+{
+  "folds": [
+    {
+      "fold": "1",
+      "questions": 187,
+      "end": "2010-11-30",
+      "forest": "P10.10.sqrt",
+      "selected": "P0.uniform"
+    },
+    {
+      "fold": "2",
+      "questions": 226,
+      "end": "2012-12-23",
+      "forest": "P10.10.sqrt",
+      "selected": "P0.uniform"
+    },
+    {
+      "fold": "3",
+      "questions": 286,
+      "end": "2015-03-26",
+      "forest": "P10.10.sqrt",
+      "selected": "P0.prior"
+    },
+    {
+      "fold": "4",
+      "questions": 317,
+      "end": "2017-11-17",
+      "forest": "P10.10.sqrt",
+      "selected": "P0.uniform"
+    },
+    {
+      "fold": "full",
+      "questions": 336,
+      "end": "2024-11-13",
+      "forest": "P10.10.sqrt",
+      "selected": "P0.uniform"
+    }
+  ],
+  "pins": {
+    "court-train.py": "143a00cc0b78ae9ab680b35e5d16dbd9ccdb42234145d16cfd12c17aa50100d8",
+    "court_trees.py": "971ae0dafddb9e2dd78342667b9bc5e4c7b4b801d22848b2581d23234eb01e37",
+    "train-fit.json": "d3fd3ad010d1d5d2590441d477cdc57d9ee696631b1880be68a87497ea0aa626",
+    "scores.csv": "67336151966ce01a7ff3e10cb50a87ec87c0394ad4a9346a2e3645518b35c3b3"
+  }
+}
