@@ -82,7 +82,7 @@ def evaluate(rows, fields=FIELDS, *, spot=False):
                 raise ValueError("Grade every emitted field and explain abstentions")
     emitted = [r for r in rows if r["status"] == "accepted"]
     scores = {key: sum(r[key + "_ok"] == "yes" for r in emitted) for key in fields}
-    limits = {**LIMITS, **{k: 0.8 for k in fields if k.startswith("q_")}}
+    limits = {**LIMITS, **{k: 0.9 for k in fields if k.startswith("q_")}}
     if "target" in fields and "sign" not in fields:
         limits["target"] = 0.9
     passed = len(emitted) >= (1 if spot else 20) and all(
@@ -249,9 +249,16 @@ def batches(root, step, inputs, infer, phash, fields=FIELDS, *, size=424):
         if set(data) != set(batch):
             raise ValueError("Batch inputs changed")
         emitted = [k for k in batch if data[k] is not None]
+        total_emitted = len(emitted)
+        if step == "question-tags":
+            draw_meta = json.loads((folder / f"{step}-draw.json").read_text())
+            tuned = {r["source_id"] for r in draw_meta["sample"]}
+            emitted = [key for key in emitted if key not in tuned]
+            if len(emitted) < 30:
+                raise ValueError("Require 30 fresh question-tag checks")
         n = len(emitted)
         seed = digest([prefix, phash, i, "spot"])
-        count = (n + 19) // 20
+        count = 30 if step == "question-tags" else (n + 19) // 20
         draw = sorted(emitted, key=lambda k: sha256(f"{seed}|{k}".encode()).digest())[
             :count
         ]
@@ -265,7 +272,7 @@ def batches(root, step, inputs, infer, phash, fields=FIELDS, *, size=424):
                 "batch": i,
                 "prompt_hash": phash,
                 "inputs": len(batch),
-                "emitted": n,
+                "emitted": total_emitted,
                 "seed": seed,
                 "sample": sample,
                 "results_hash": digest(data),
@@ -303,7 +310,15 @@ def tag_review(root, step, inputs, attribution, settings, infer, fields, number)
     )
 
     if number is None:
-        return batches(root, step, inputs, infer, phash, fields, size=64)
+        return batches(
+            root,
+            step,
+            inputs,
+            infer,
+            phash,
+            fields,
+            size=len(inputs) if step == "question-tags" else 64,
+        )
 
 
 def examples(root, gold, answers, cfg):

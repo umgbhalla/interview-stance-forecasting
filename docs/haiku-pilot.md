@@ -87,7 +87,9 @@ run the relevant command with a round number. Omit the number to verify the
 latest grades before bulk work. Each step draws 30 by attribution. Check
 speaker and exact host text against the transcript for both host steps.
 Grade topic and target for host-question and each requested category for
-question-tags. The latter uses the same 80% threshold per categorical tag.
+question-tags. Each question tag requires 90% agreement with source grades.
+The legacy five-field run failed fresh checks. Use the v3 reference for TRAIN.
+See [the pilot results](../report/question-tag-pilot.md).
 No stance is requested from a host tagger.
 
 ```sh
