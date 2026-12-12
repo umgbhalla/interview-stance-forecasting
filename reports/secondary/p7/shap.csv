@@ -1,0 +1,130 @@
+feature,group,mean_abs_shap,gain_fraction
+BGE PC 4,embedding,0.07393110935644122,0.35448721437336245
+BGE PC 23,embedding,0.030905302881048573,0.07568731923612018
+BGE PC 31,embedding,0.018316047849217875,0.058183439985781404
+ref_topic_parent_E05,ref_topic_parent,0.013723201152314119,0.07801129271686966
+BGE PC 26,embedding,0.010026557611938203,0.028297059183701182
+overall_rate,overall_rate,0.009921269961159343,0.0633600943032559
+BGE PC 1,embedding,0.006978018832176057,0.023742837262576894
+BGE PC 12,embedding,0.005980760861409605,0.015000889124274924
+BGE PC 10,embedding,0.005453831731891746,0.029345012181132467
+BGE PC 20,embedding,0.005377595322107369,0.03752868980359662
+BGE PC 21,embedding,0.005286250468244887,0.027411245938288652
+BGE PC 8,embedding,0.005057139589487995,0.016743047504872353
+BGE PC 25,embedding,0.005045223681187612,0.05086319558670143
+BGE PC 9,embedding,0.00439072549794864,0.022903324137650963
+BGE PC 16,embedding,0.0030486878053112023,0.008723305990817337
+BGE PC 5,embedding,0.002683558135106421,0.02131267748923607
+BGE PC 32,embedding,0.002204569737962551,0.01751901638126717
+occasion_press_tour,occasion,0.0018164332617195784,0.006342836314503087
+parent_rate,parent_rate,0.0017580225209744048,0.009184169586593162
+BGE PC 19,embedding,0.0015969755397732368,0.004848436326970963
+BGE PC 14,embedding,0.001548248224435843,0.007349839750537717
+BGE PC 13,embedding,0.0013851911232147596,0.009140473989505168
+BGE PC 30,embedding,0.0011559850495924974,0.006741581133919068
+BGE PC 7,embedding,0.0009358525484907691,0.004232624396405426
+BGE PC 17,embedding,0.0008679607922881165,0.0026661345173155833
+BGE PC 18,embedding,0.0008261066009486331,0.003557394079558871
+BGE PC 3,embedding,0.0007950831542455006,0.005226838127904219
+leaf_rate,leaf_rate,0.0005013937495728328,0.0020443602239372245
+BGE PC 6,embedding,0.0004730539399848795,0.005669347285175491
+BGE PC 15,embedding,0.00045163003299118087,0.003575287268604261
+BGE PC 22,embedding,0.00021535772335408313,0.000301015799564126
+ref_topic_leaf_P10,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_P19.1921,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_P02.202,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_P01.107,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_P19.1901,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_P16.1602,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_P16.1619,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_P19,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_P19.1905,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E05.4,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E04.1,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E05.3,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E05.2,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E05.1,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E05,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E04.4,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E04.3,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E04.2,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_P19.1926,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E04,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E03.4,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E03.3,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_P19.1925,ref_topic_leaf,0.0,0.0
+occasion_sports_fan,occasion,0.0,0.0
+ref_topic_leaf_P19.1927,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_S01,ref_topic_leaf,0.0,0.0
+medium_talk,medium,0.0,0.0
+medium_print_qa,medium,0.0,0.0
+medium_political_news,medium,0.0,0.0
+medium_late_night,medium,0.0,0.0
+medium_junket,medium,0.0,0.0
+medium_entertainment_news,medium,0.0,0.0
+host_stance_prior_neutral,host_stance_prior,0.0,0.0
+host_stance_prior_friendly,host_stance_prior,0.0,0.0
+host_stance_prior_adversarial,host_stance_prior,0.0,0.0
+ref_topic_leaf_E03.1,ref_topic_leaf,0.0,0.0
+occasion_retrospective,occasion,0.0,0.0
+occasion_political_event,occasion,0.0,0.0
+occasion_other_unknown,occasion,0.0,0.0
+occasion_career_news,occasion,0.0,0.0
+occasion_awards_campaign,occasion,0.0,0.0
+occasion_advocacy,occasion,0.0,0.0
+ref_topic_leaf_missing,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_S06,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_S05,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_S04,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_S02,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E03.2,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_A04,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E03,ref_topic_leaf,0.0,0.0
+ref_topic_parent_P19,ref_topic_parent,0.0,0.0
+ref_topic_parent_P10,ref_topic_parent,0.0,0.0
+ref_topic_parent_P02,ref_topic_parent,0.0,0.0
+ref_topic_parent_P01,ref_topic_parent,0.0,0.0
+ref_topic_parent_E04,ref_topic_parent,0.0,0.0
+ref_topic_parent_E03,ref_topic_parent,0.0,0.0
+ref_topic_parent_E02,ref_topic_parent,0.0,0.0
+ref_topic_parent_E01,ref_topic_parent,0.0,0.0
+ref_topic_parent_A06,ref_topic_parent,0.0,0.0
+ref_topic_parent_A05,ref_topic_parent,0.0,0.0
+ref_topic_parent_A04,ref_topic_parent,0.0,0.0
+ref_topic_parent_A03,ref_topic_parent,0.0,0.0
+ref_topic_parent_A02,ref_topic_parent,0.0,0.0
+ref_topic_parent_A01,ref_topic_parent,0.0,0.0
+leaf_count,leaf_count,0.0,0.0
+gap_days,gap_days,0.0,0.0
+year,year,0.0,0.0
+BGE PC 29,embedding,0.0,0.0
+BGE PC 28,embedding,0.0,0.0
+BGE PC 27,embedding,0.0,0.0
+BGE PC 24,embedding,0.0,0.0
+BGE PC 11,embedding,0.0,0.0
+ref_topic_parent_P16,ref_topic_parent,0.0,0.0
+ref_topic_parent_S01,ref_topic_parent,0.0,0.0
+ref_topic_leaf_E02.5,ref_topic_leaf,0.0,0.0
+ref_topic_parent_S02,ref_topic_parent,0.0,0.0
+ref_topic_leaf_E02.4,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E02.3,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E02.2,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E02.1,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E02,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E01.4,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E01.3,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E01.2,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E01.1,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_E01,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_A06,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_A05,ref_topic_leaf,0.0,0.0
+BGE PC 2,embedding,0.0,0.0
+ref_topic_leaf_A03,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_A02,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_A01.1,ref_topic_leaf,0.0,0.0
+ref_topic_leaf_A01,ref_topic_leaf,0.0,0.0
+ref_topic_parent_missing,ref_topic_parent,0.0,0.0
+ref_topic_parent_S06,ref_topic_parent,0.0,0.0
+ref_topic_parent_S05,ref_topic_parent,0.0,0.0
+ref_topic_parent_S04,ref_topic_parent,0.0,0.0
+medium_testimony,medium,0.0,0.0

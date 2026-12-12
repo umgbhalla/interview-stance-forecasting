@@ -1,0 +1,74 @@
+[
+  {
+    "fold": 1,
+    "mlp_iteration_limits": 18,
+    "refits": {
+      "P7a": [
+        "P7a",
+        2,
+        0.1,
+        2
+      ],
+      "P7b": [
+        "P7b",
+        8,
+        1.0
+      ]
+    },
+    "winner": "P7a"
+  },
+  {
+    "fold": 2,
+    "mlp_iteration_limits": 16,
+    "refits": {
+      "P7a": [
+        "P7a",
+        2,
+        0.03,
+        19
+      ],
+      "P7b": [
+        "P7b",
+        8,
+        1.0
+      ]
+    },
+    "winner": "P7a"
+  },
+  {
+    "fold": 3,
+    "mlp_iteration_limits": 24,
+    "refits": {
+      "P7a": [
+        "P7a",
+        3,
+        0.1,
+        14
+      ],
+      "P7b": [
+        "P7b",
+        16,
+        1.0
+      ]
+    },
+    "winner": "P7a"
+  },
+  {
+    "fold": 4,
+    "mlp_iteration_limits": 27,
+    "refits": {
+      "P7a": [
+        "P7a",
+        2,
+        0.1,
+        4
+      ],
+      "P7b": [
+        "P7b",
+        8,
+        1.0
+      ]
+    },
+    "winner": "P7a"
+  }
+]

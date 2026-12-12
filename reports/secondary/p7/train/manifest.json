@@ -1,0 +1,11 @@
+{
+  "M2": "4dabb10d8da446079da445dbdfce9aa0e17fc597fbc59fa3e53b1f1d10854e8f",
+  "outputs": {
+    "choices.json": "939b19147c294581f0b7a55e08d1e7cd60d80bf901d170b9798d041a6e8a2ca0",
+    "forecasts.csv": "b6482f41e31650de95708f95d6b4d7a9bb87a54df91e830b74e8b854ef2953b9",
+    "importance.csv": "b8e9292533693b2c2d6bd42a6d105679362fd48e07c3989807ee65eb524d4dae",
+    "permutations.csv": "7a2381eb99174619a80413354304a018ce53dbd4187fb62244cfc79ea0151884",
+    "scores.csv": "8ac2e1fd0e312e7efceedc7f5968fcd2b67a9482a73f476e29efa7f43a835e09"
+  },
+  "script": "bbd93dcfd35b111a37ef2c160c901e1226ace499ba8f379ed19444ac73d8b05b"
+}
