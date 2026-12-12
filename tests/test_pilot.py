@@ -1,4 +1,5 @@
 import csv
+import json
 from pathlib import Path
 
 import pytest
@@ -216,3 +217,60 @@ def test_host_target_gate(correct, passed):
     assert pilot.evaluate(rows, fields)["passed"] is passed
     rows[0]["target_ok"] = "no"
     assert not pilot.evaluate(rows[:4], fields, spot=True)["passed"]
+
+
+@pytest.mark.parametrize(("correct", "passed"), [(26, False), (27, True)])
+def test_tag_precision_required_for_each_field(correct, passed):
+    fields = ("q_target_type", "q_format")
+    rows = [
+        {
+            "source_id": str(i),
+            "status": "accepted",
+            "q_target_type_reason": "checked host wording",
+            "q_target_type_ok": "yes",
+            "q_format_reason": "checked host wording",
+            "q_format_ok": "yes" if i < correct else "no",
+        }
+        for i in range(30)
+    ]
+    assert pilot.evaluate(rows, fields)["passed"] is passed
+    assert pilot.evaluate(rows, fields, spot=True)["passed"] is passed
+
+
+def test_question_tag_spot_uses_fresh_ids(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    root = tmp_path / "raw"
+    root.mkdir()
+    inputs = {str(i): "train" for i in range(75)}
+    fields = ("q_format",)
+
+    def infer(key):
+        return {"q_format": "unknown"}
+
+    args = (
+        root,
+        "question-tags",
+        {"size": 30, "seed": "test"},
+        inputs,
+        inputs,
+        "hash",
+        infer,
+    )
+    pilot.review(*args, fields=fields, number=1)
+    folder = Path("runs/pilot")
+    sheet = folder / "question-tags-1.csv"
+    with sheet.open() as f:
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        row.update(q_format_ok="yes", q_format_reason="checked")
+    with sheet.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0])
+        writer.writeheader()
+        writer.writerows(rows)
+    pilot.review(*args, fields=fields)
+    with pytest.raises(ValueError, match="Grade spot"):
+        pilot.batches(root, "question-tags", inputs, infer, "hash", fields)
+    spot = json.loads((folder / "spot-question-tags-1-b1.json").read_text())
+    assert spot["emitted"] == 75 and len(spot["sample"]) == 30
+    assert not {r["source_id"] for r in rows} & {r["source_id"] for r in spot["sample"]}
+    assert all(r["probability"] == 30 / 45 for r in spot["sample"])
