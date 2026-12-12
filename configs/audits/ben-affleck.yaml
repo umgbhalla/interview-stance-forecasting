@@ -1,0 +1,22 @@
+version: train-host-v1
+size: 50
+split_sha256: 61cc1b5634c3cb9bad04babd3207efeefd567a39e7f2265603f4fd819c4d0e04
+# Phase 1 scope review of the frozen host questions and their contexts.
+# Exclude personal relationships, family, health and recovery before sampling.
+exclude_questions:
+  p2:q:44: private life
+  p2:q:49: personal relationship
+  p2:q:73: personal relationship
+  p2:q:76: personal relationship
+  p2:q:79: personal relationship
+  p2:q:94: personal relationship
+  p2:q:224: personal relationship
+  p2:q:339: health
+  p2:q:344: health
+  fresh:q:88: family
+  new-again-ben-affleck:q:69: personal relationship
+  new-again-ben-affleck:q:74: personal relationship
+  Dyrh0SrNZ4A:q:112: recovery
+  GbwutLxlLW0:q:28: private life
+frame_sha256: 996ed315cb15c4542edd6d07e6df28f6e7ccd048b0032bdac60c6115792da0ce
+seed: "6b50e01d8a6afe293d16cebf0310e54f"
