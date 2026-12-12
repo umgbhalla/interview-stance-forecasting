@@ -5,6 +5,8 @@ import re
 import numpy as np
 import pandas as pd
 
+from .ladder import RUNGS
+
 METRICS = ("accuracy", "macro_f1")
 
 
@@ -92,6 +94,7 @@ def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000
         for name, p in answers.items():
             row = {
                 "twin": name,
+                "rung": RUNGS.get(name),
                 "reference": reference if baseline is not None else None,
                 "group": group,
                 "n": n,
@@ -145,6 +148,7 @@ def negativity_scores(questions, probabilities, *, seed=0, draws=1000):
         diff = log_loss - baseline[0]
         delta = weights @ np.bincount(ids, weights=diff) / sizes
         result[name] = {
+            "rung": RUNGS.get(name),
             "log_loss": float(log_loss.mean()),
             "brier": float(brier.mean()),
             "brier_skill": float(1 - brier.sum() / baseline[1].sum())

@@ -59,7 +59,7 @@ On frozen split 4530 the original tables lack host tags. This check
 therefore exercises pooled drift and the hierarchical time, episode and
 drift terms. Domain, format and question effects have fixture coverage.
 
-| Track | Rows | Drift log loss | Challenger log loss | Drift Brier | Challenger Brier |
+| Track | Rows | B1 drift log loss | B6 prototype log loss | B1 drift Brier | B6 prototype Brier |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Publisher | 156 | 0.6085 | 0.6087 | 0.2077 | 0.2091 |
 | With captions | 138 | 0.5476 | 0.5689 | 0.1816 | 0.1904 |
@@ -67,3 +67,28 @@ drift terms. Domain, format and question effects have fixture coverage.
 The 95% intervals for challenger minus drift log loss were −0.1290 to
 +0.0897 and −0.0106 to +0.0609 respectively. Keep drift as the baseline.
 No held-out labels were used.
+
+## C9 ladder mapping for revision 24
+
+B1 includes the last stance, the person's historical mode and the decayed
+rate. These use the person's own history. A population estimate needs an
+external population, so the personal majority cannot stand in for B0.
+The hierarchical annual random walk is a B6 prototype. It has one subject
+and cannot establish a comparable person vector across a panel or a
+change of belief. The archived two-axis model remains outside selection.
+
+| Rung | Current implementation |
+| --- | --- |
+| B0 | No chance or population result in the current train report |
+| B1 | Last stance, personal majority and drift |
+| B2 | No independent camp or peer baseline yet |
+| B3 | Content retrieval |
+| B4 | Tree, extracted-feature hybrid tree, FFT, CORELS, GOSDT and RuleFit |
+| B5 | Random forest and TabPFN |
+| B6 | Hierarchical negativity prototype on the probability scorecard |
+
+Drift is the development comparison. Establishing the C9 floor also requires
+the best B1, B2 and B3 results on the same items. The current training runs
+cannot supply that floor. Keep C7 families F1 through F4 separate once the
+audit and preregistration gates open. Historical C10 outputs cannot enter
+C9 features. C11 prediction scores do not establish evidence quality.

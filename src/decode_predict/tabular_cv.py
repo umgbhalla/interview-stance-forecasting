@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .ladder import RUNGS, label
 from .score import check_candidates, metrics
 from .tabular import MODELS
 
@@ -24,7 +25,12 @@ def paired_scores(y, answers, *, draws=1000, seed=0):
     for name, p in answers.items():
         point = metrics(y[None], p[None])[0]
         lo, hi = np.quantile(estimates(p) - reference, [0.025, 0.975], axis=0)
-        row = {"twin": name, "n": len(y), "abstentions": int((p == 3).sum())}
+        row = {
+            "twin": name,
+            "rung": RUNGS.get(name),
+            "n": len(y),
+            "abstentions": int((p == 3).sum()),
+        }
         for i, key in [(1, "macro_f1"), (0, "accuracy")]:
             row[key] = point[i]
             row[key + "_delta"] = point[i] - base_point[i]
@@ -93,7 +99,7 @@ def _markdown(scores, topic):
     ]
     for r in scores.itertuples():
         lines.append(
-            f"{r.twin} | {r.macro_f1:.4f} | {r.macro_f1_delta:+.4f} "
+            f"{label(r.twin)} | {r.macro_f1:.4f} | {r.macro_f1_delta:+.4f} "
             f"[{r.macro_f1_low:+.4f}, {r.macro_f1_high:+.4f}] | "
             f"{r.accuracy:.4f} | {r.accuracy_delta:+.4f} "
             f"[{r.accuracy_low:+.4f}, {r.accuracy_high:+.4f}] | {r.abstentions}"
@@ -104,7 +110,7 @@ def _markdown(scores, topic):
         "",
         "Bold cells beat drift on this sample. Small topic counts make these comparisons exploratory.",
         "",
-        "Topic | " + " | ".join(topic.columns),
+        "Topic | " + " | ".join(map(label, topic.columns)),
         "---|" + "|".join(["---:"] * len(topic.columns)),
     ]
     for name, r in topic.iterrows():

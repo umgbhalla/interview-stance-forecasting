@@ -8,13 +8,16 @@ import pandas as pd
 from matplotlib.figure import Figure
 
 from .content import ContentTwin
+from .ladder import label
 from .score import METRICS, negativity_scores, scoreboard
 from .tabular import TabularTwin
 from .tabular_cv import missing_counts
 
 
 def charts(rows, calibration, output):
-    table = pd.DataFrame(rows).set_index(["group", "twin"])
+    table = pd.DataFrame(rows)
+    table["twin"] = table.twin.map(label)
+    table = table.set_index(["group", "twin"])
     names = table.loc["all"].index
     for file, groups, keys in [
         ("twins", ["all", "all"], METRICS[::-1]),
@@ -225,7 +228,7 @@ def markdown(rows):
     for r in rows:
         values = " | ".join(interval(r, k) for k in keys)
         lines.append(
-            f"| {r['group']} | {r['twin']} | {r['n']} | {r['abstentions']} | {values} |"
+            f"| {r['group']} | {label(r['twin'])} | {r['n']} | {r['abstentions']} | {values} |"
         )
     return "\n".join(lines)
 
@@ -338,7 +341,7 @@ def write_track(
         q, {"drift": q.drift_p_neg, "hierarchical": q.hierarchical_p_neg}
     )
     negative_rows = "\n".join(
-        f"| {name} | {r['log_loss']:.4f} | {r['brier']:.4f} | {r['brier_skill']:.4f} | {interval(r, 'log_loss_delta')} |"
+        f"| {label(name)} | {r['log_loss']:.4f} | {r['brier']:.4f} | {r['brier_skill']:.4f} | {interval(r, 'log_loss_delta')} |"
         for name, r in negative.items()
     )
     d = quality(cfg, train, t1, audit, failures, q)
@@ -355,6 +358,7 @@ def write_track(
         [
             "topic",
             "twin",
+            "rung",
             "n",
             "accuracy",
             "accuracy_delta",
@@ -472,8 +476,8 @@ def comparison(cfg, cards, output):
             row = values[name]
             lo, hi = row["macro_f1_delta_ci"]
             color = "#215b82" if lo <= 0 <= hi else "#007966" if lo > 0 else "#ad4728"
-            ax.plot([lo, hi], [name, name], "|-", color=color)
-            ax.plot(row["macro_f1_delta"], name, "o", color=color)
+            ax.plot([lo, hi], [label(name), label(name)], "|-", color=color)
+            ax.plot(row["macro_f1_delta"], label(name), "o", color=color)
         ax.set_xlabel("Macro-F1 minus drift · paired 95% interval")
     fig.savefig(output / "deltas.png", dpi=150)
     lines = [
@@ -484,11 +488,13 @@ def comparison(cfg, cards, output):
         "The human audit is pending. No held-out text entered evaluation.",
         "Candidates use extracted evidence and deterministic scoring. The hybrid uses the median of up to five earlier topic stances.",
         "Historical references only — LLM ceiling (k=5) and leak probe (k=0) are documented separately in `docs/llm_twin.md`. Neither enters these scores.",
+        "This partial C9 ladder lacks B0 population or chance and B2 camp-line estimates. The B1–B3 floor remains unverified.",
+        "B1 drift is the time-weighted persistence reference. B6 is a single-person random-walk prototype without a comparable panel.",
         "",
         "| Track | C8 forecast | Log loss | Brier | Brier skill | Δ log loss vs drift [episode bootstrap 95% CI] |",
         "| --- | --- | ---: | ---: | ---: | ---: |",
         *[
-            f"| {track} | {name} | {r['log_loss']:.4f} | {r['brier']:.4f} | {r['brier_skill']:.4f} | {interval(r, 'log_loss_delta')} |"
+            f"| {track} | {label(name)} | {r['log_loss']:.4f} | {r['brier']:.4f} | {r['brier_skill']:.4f} | {interval(r, 'log_loss_delta')} |"
             for track, card in cards.items()
             for name, r in card["negativity"].items()
         ],
@@ -505,7 +511,7 @@ def comparison(cfg, cards, output):
     for name, a in sorted(primary.items(), key=lambda pair: -pair[1]["macro_f1"]):
         b = inclusive[name]
         lines.append(
-            f"| {name} | {a['macro_f1']:.3f} | {interval(a, 'macro_f1_delta')} | {b['macro_f1']:.3f} | {interval(b, 'macro_f1_delta')} |"
+            f"| {label(name)} | {a['macro_f1']:.3f} | {interval(a, 'macro_f1_delta')} | {b['macro_f1']:.3f} | {interval(b, 'macro_f1_delta')} |"
         )
     lines.extend(
         [

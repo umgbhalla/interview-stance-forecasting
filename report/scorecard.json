@@ -6,6 +6,8 @@
   "rows": [
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "all",
       "n": 40,
       "abstentions": 10,
@@ -14,14 +16,26 @@
         0.075,
         0.3
       ],
+      "accuracy_delta": -0.025000000000000022,
+      "accuracy_delta_ci": [
+        -0.12500000000000003,
+        0.07500000000000001
+      ],
       "macro_f1": 0.11353383458646618,
       "macro_f1_ci": [
         0.046153846153846156,
         0.1789839572192513
+      ],
+      "macro_f1_delta": 0.046867167919799516,
+      "macro_f1_delta_ci": [
+        -0.013425330757957911,
+        0.10576571076164044
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "all",
       "n": 40,
       "abstentions": 10,
@@ -30,14 +44,26 @@
         0.025,
         0.225
       ],
+      "accuracy_delta": -0.07500000000000001,
+      "accuracy_delta_ci": [
+        -0.25,
+        0.07500000000000001
+      ],
       "macro_f1": 0.1035294117647059,
       "macro_f1_ci": [
         0.026666666666666665,
         0.16444444444444445
+      ],
+      "macro_f1_delta": 0.03686274509803923,
+      "macro_f1_delta_ci": [
+        -0.05020242914979758,
+        0.10991204180343538
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "all",
       "n": 40,
       "abstentions": 0,
@@ -46,14 +72,26 @@
         0.075,
         0.325
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.06666666666666667,
       "macro_f1_ci": [
         0.027906976744186046,
         0.09811320754716982
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "all",
       "n": 40,
       "abstentions": 0,
@@ -62,14 +100,26 @@
         0.025,
         0.225
       ],
+      "accuracy_delta": -0.07500000000000001,
+      "accuracy_delta_ci": [
+        -0.22500000000000003,
+        0.09999999999999998
+      ],
       "macro_f1": 0.09190548014077425,
       "macro_f1_ci": [
         0.02,
         0.16832556556346878
+      ],
+      "macro_f1_delta": 0.025238813474107585,
+      "macro_f1_delta_ci": [
+        -0.05242980710222089,
+        0.11042160855926744
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "all",
       "n": 40,
       "abstentions": 0,
@@ -78,14 +128,26 @@
         0.05,
         0.275
       ],
+      "accuracy_delta": -0.05000000000000002,
+      "accuracy_delta_ci": [
+        -0.15,
+        0.04999999999999999
+      ],
       "macro_f1": 0.0761609907120743,
       "macro_f1_ci": [
         0.022857142857142857,
         0.1380499419279907
+      ],
+      "macro_f1_delta": 0.009494324045407634,
+      "macro_f1_delta_ci": [
+        -0.035891146589259806,
+        0.06352348479677669
       ]
     },
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "covered",
       "n": 30,
       "abstentions": 0,
@@ -94,14 +156,26 @@
         0.1,
         0.4
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        -0.13333333333333333,
+        0.13333333333333333
+      ],
       "macro_f1": 0.1274074074074074,
       "macro_f1_ci": [
         0.04444444444444444,
         0.20089772256728777
+      ],
+      "macro_f1_delta": 0.051731731731731734,
+      "macro_f1_delta_ci": [
+        -0.017738350578640958,
+        0.12207772104056931
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "covered",
       "n": 30,
       "abstentions": 0,
@@ -110,14 +184,26 @@
         0.03333333333333333,
         0.3
       ],
+      "accuracy_delta": -0.06666666666666668,
+      "accuracy_delta_ci": [
+        -0.3,
+        0.16666666666666666
+      ],
       "macro_f1": 0.11388888888888889,
       "macro_f1_ci": [
         0.03333333333333333,
         0.1832789855072464
+      ],
+      "macro_f1_delta": 0.03821321321321321,
+      "macro_f1_delta_ci": [
+        -0.054315951699135265,
+        0.12537417876241405
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "covered",
       "n": 30,
       "abstentions": 0,
@@ -126,14 +212,26 @@
         0.1,
         0.4
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.07567567567567568,
       "macro_f1_ci": [
         0.03636363636363636,
         0.11428571428571428
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "covered",
       "n": 30,
       "abstentions": 0,
@@ -142,14 +240,26 @@
         0.03333333333333333,
         0.26666666666666666
       ],
+      "accuracy_delta": -0.1,
+      "accuracy_delta_ci": [
+        -0.30000000000000004,
+        0.1
+      ],
       "macro_f1": 0.075,
       "macro_f1_ci": [
         0.015984615384615385,
         0.1410700664705241
+      ],
+      "macro_f1_delta": -0.0006756756756756827,
+      "macro_f1_delta_ci": [
+        -0.08421052631578947,
+        0.07763059349106109
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "covered",
       "n": 30,
       "abstentions": 0,
@@ -158,14 +268,26 @@
         0.06666666666666667,
         0.3
       ],
+      "accuracy_delta": -0.06666666666666668,
+      "accuracy_delta_ci": [
+        -0.19999999999999998,
+        0.06666666666666665
+      ],
       "macro_f1": 0.08425925925925926,
       "macro_f1_ci": [
         0.02857142857142857,
         0.14672180451127814
+      ],
+      "macro_f1_delta": 0.008583583583583576,
+      "macro_f1_delta_ci": [
+        -0.046696581196581204,
+        0.07079027856201768
       ]
     },
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "uncovered",
       "n": 10,
       "abstentions": 10,
@@ -174,14 +296,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": -0.1,
+      "accuracy_delta_ci": [
+        -0.3,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
         0.0,
+        0.0
+      ],
+      "macro_f1_delta": -0.03636363636363636,
+      "macro_f1_delta_ci": [
+        -0.11538461538461539,
         0.0
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "uncovered",
       "n": 10,
       "abstentions": 10,
@@ -190,14 +324,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": -0.1,
+      "accuracy_delta_ci": [
+        -0.3,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
         0.0,
+        0.0
+      ],
+      "macro_f1_delta": -0.03636363636363636,
+      "macro_f1_delta_ci": [
+        -0.11538461538461539,
         0.0
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "uncovered",
       "n": 10,
       "abstentions": 0,
@@ -206,14 +352,26 @@
         0.0,
         0.3
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.03636363636363636,
       "macro_f1_ci": [
         0.0,
         0.11538461538461539
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "uncovered",
       "n": 10,
       "abstentions": 0,
@@ -222,14 +380,26 @@
         0.0,
         0.3
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.03636363636363636,
       "macro_f1_ci": [
         0.0,
         0.11538461538461539
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "uncovered",
       "n": 10,
       "abstentions": 0,
@@ -238,14 +408,26 @@
         0.0,
         0.3
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.03636363636363636,
       "macro_f1_ci": [
         0.0,
         0.11538461538461539
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "leaked",
       "n": 7,
       "abstentions": 2,
@@ -254,14 +436,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": -0.2857142857142857,
+      "accuracy_delta_ci": [
+        -0.7142857142857143,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
         0.0,
+        0.0
+      ],
+      "macro_f1_delta": -0.1111111111111111,
+      "macro_f1_delta_ci": [
+        -0.36363636363636365,
         0.0
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "leaked",
       "n": 7,
       "abstentions": 2,
@@ -270,14 +464,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": -0.2857142857142857,
+      "accuracy_delta_ci": [
+        -0.7142857142857143,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
         0.0,
+        0.0
+      ],
+      "macro_f1_delta": -0.1111111111111111,
+      "macro_f1_delta_ci": [
+        -0.36363636363636365,
         0.0
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "leaked",
       "n": 7,
       "abstentions": 0,
@@ -286,14 +492,26 @@
         0.0,
         0.7142857142857143
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.1111111111111111,
       "macro_f1_ci": [
         0.0,
         0.36363636363636365
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "leaked",
       "n": 7,
       "abstentions": 0,
@@ -302,14 +520,26 @@
         0.0,
         0.42857142857142855
       ],
+      "accuracy_delta": -0.14285714285714285,
+      "accuracy_delta_ci": [
+        -0.5714285714285714,
+        0.2857142857142857
+      ],
       "macro_f1": 0.25,
       "macro_f1_ci": [
         0.0,
         0.3333333333333333
+      ],
+      "macro_f1_delta": 0.1388888888888889,
+      "macro_f1_delta_ci": [
+        -0.36363636363636365,
+        0.25
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "leaked",
       "n": 7,
       "abstentions": 0,
@@ -318,14 +548,26 @@
         0.14285714285714285,
         0.8571428571428571
       ],
+      "accuracy_delta": 0.14285714285714285,
+      "accuracy_delta_ci": [
+        0.0,
+        0.42857142857142855
+      ],
       "macro_f1": 0.375,
       "macro_f1_ci": [
         0.08333333333333333,
         0.60047619047619
+      ],
+      "macro_f1_delta": 0.2638888888888889,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.3872053872053872
       ]
     },
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "clean",
       "n": 33,
       "abstentions": 8,
@@ -334,14 +576,26 @@
         0.09090909090909091,
         0.36363636363636365
       ],
+      "accuracy_delta": 0.030303030303030304,
+      "accuracy_delta_ci": [
+        -0.06060606060606061,
+        0.12121212121212122
+      ],
       "macro_f1": 0.1340153452685422,
       "macro_f1_ci": [
         0.05217391304347826,
         0.2120256704980843
+      ],
+      "macro_f1_delta": 0.07247688373008065,
+      "macro_f1_delta_ci": [
+        0.0027206293706293744,
+        0.13533093114614853
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "clean",
       "n": 33,
       "abstentions": 8,
@@ -350,14 +604,26 @@
         0.030303030303030304,
         0.2727272727272727
       ],
+      "accuracy_delta": -0.030303030303030304,
+      "accuracy_delta_ci": [
+        -0.21212121212121213,
+        0.15151515151515152
+      ],
       "macro_f1": 0.12268907563025211,
       "macro_f1_ci": [
         0.03805194805194805,
         0.19060130718954246
+      ],
+      "macro_f1_delta": 0.06115061409179057,
+      "macro_f1_delta_ci": [
+        -0.03808980903762526,
+        0.14660344272844272
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "clean",
       "n": 33,
       "abstentions": 0,
@@ -366,14 +632,26 @@
         0.06060606060606061,
         0.3333333333333333
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.06153846153846154,
       "macro_f1_ci": [
         0.022857142857142857,
         0.1
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "clean",
       "n": 33,
       "abstentions": 0,
@@ -382,14 +660,26 @@
         0.030303030303030304,
         0.24242424242424243
       ],
+      "accuracy_delta": -0.06060606060606061,
+      "accuracy_delta_ci": [
+        -0.2424242424242424,
+        0.12121212121212122
+      ],
       "macro_f1": 0.08857142857142856,
       "macro_f1_ci": [
         0.019976190476190477,
         0.16149835458658987
+      ],
+      "macro_f1_delta": 0.027032967032967023,
+      "macro_f1_delta_ci": [
+        -0.05406568692078018,
+        0.1057142857142857
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "clean",
       "n": 33,
       "abstentions": 0,
@@ -398,14 +688,26 @@
         0.0,
         0.18181818181818182
       ],
+      "accuracy_delta": -0.09090909090909091,
+      "accuracy_delta_ci": [
+        -0.18181818181818182,
+        0.0
+      ],
       "macro_f1": 0.04,
       "macro_f1_ci": [
         0.0,
         0.07777777777777778
+      ],
+      "macro_f1_delta": -0.02153846153846154,
+      "macro_f1_delta_ci": [
+        -0.056218390804597694,
+        0.00741954736031489
       ]
     },
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "covered/leaked",
       "n": 5,
       "abstentions": 0,
@@ -414,14 +716,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": -0.4,
+      "accuracy_delta_ci": [
+        -0.8,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
         0.0,
+        0.0
+      ],
+      "macro_f1_delta": -0.19047619047619047,
+      "macro_f1_delta_ci": [
+        -0.4444444444444444,
         0.0
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "covered/leaked",
       "n": 5,
       "abstentions": 0,
@@ -430,14 +744,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": -0.4,
+      "accuracy_delta_ci": [
+        -0.8,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
         0.0,
+        0.0
+      ],
+      "macro_f1_delta": -0.19047619047619047,
+      "macro_f1_delta_ci": [
+        -0.4444444444444444,
         0.0
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "covered/leaked",
       "n": 5,
       "abstentions": 0,
@@ -446,14 +772,26 @@
         0.0,
         0.8
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.19047619047619047,
       "macro_f1_ci": [
         0.0,
         0.4444444444444444
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "covered/leaked",
       "n": 5,
       "abstentions": 0,
@@ -462,14 +800,26 @@
         0.0,
         0.6
       ],
+      "accuracy_delta": -0.2,
+      "accuracy_delta_ci": [
+        -0.8,
+        0.4
+      ],
       "macro_f1": 0.25,
       "macro_f1_ci": [
         0.0,
+        0.3333333333333333
+      ],
+      "macro_f1_delta": 0.059523809523809534,
+      "macro_f1_delta_ci": [
+        -0.4444444444444444,
         0.3333333333333333
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "covered/leaked",
       "n": 5,
       "abstentions": 0,
@@ -478,14 +828,26 @@
         0.2,
         1.0
       ],
+      "accuracy_delta": 0.19999999999999996,
+      "accuracy_delta_ci": [
+        0.0,
+        0.6000000000000001
+      ],
       "macro_f1": 0.5555555555555555,
       "macro_f1_ci": [
         0.16666666666666666,
         1.0
+      ],
+      "macro_f1_delta": 0.365079365079365,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.625
       ]
     },
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "covered/clean",
       "n": 25,
       "abstentions": 0,
@@ -494,14 +856,26 @@
         0.12,
         0.48
       ],
+      "accuracy_delta": 0.08000000000000002,
+      "accuracy_delta_ci": [
+        0.0,
+        0.19999999999999998
+      ],
       "macro_f1": 0.15244755244755245,
       "macro_f1_ci": [
         0.06153846153846154,
         0.239395124270444
+      ],
+      "macro_f1_delta": 0.08578088578088579,
+      "macro_f1_delta_ci": [
+        0.011442054958183978,
+        0.15417628797208538
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "covered/clean",
       "n": 25,
       "abstentions": 0,
@@ -509,15 +883,27 @@
       "accuracy_ci": [
         0.04,
         0.36
+      ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        -0.24000000000000002,
+        0.24000000000000002
       ],
       "macro_f1": 0.13743589743589743,
       "macro_f1_ci": [
         0.05,
         0.21333333333333332
+      ],
+      "macro_f1_delta": 0.07076923076923076,
+      "macro_f1_delta_ci": [
+        -0.03754289215686273,
+        0.1723983570036201
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "covered/clean",
       "n": 25,
       "abstentions": 0,
@@ -526,14 +912,26 @@
         0.04,
         0.36
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.06666666666666667,
       "macro_f1_ci": [
         0.015384615384615385,
         0.11428571428571428
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "covered/clean",
       "n": 25,
       "abstentions": 0,
@@ -542,14 +940,26 @@
         0.0,
         0.28
       ],
+      "accuracy_delta": -0.08000000000000002,
+      "accuracy_delta_ci": [
+        -0.32,
+        0.16
+      ],
       "macro_f1": 0.06,
       "macro_f1_ci": [
         0.0,
         0.11428571428571428
+      ],
+      "macro_f1_delta": -0.006666666666666668,
+      "macro_f1_delta_ci": [
+        -0.08489647832817337,
+        0.0656084656084656
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "covered/clean",
       "n": 25,
       "abstentions": 0,
@@ -558,14 +968,26 @@
         0.0,
         0.2
       ],
+      "accuracy_delta": -0.12000000000000001,
+      "accuracy_delta_ci": [
+        -0.24000000000000002,
+        0.0
+      ],
       "macro_f1": 0.03809523809523809,
       "macro_f1_ci": [
         0.0,
         0.08
+      ],
+      "macro_f1_delta": -0.028571428571428574,
+      "macro_f1_delta_ci": [
+        -0.07579912023460411,
+        0.010398467432950169
       ]
     },
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "uncovered/leaked",
       "n": 2,
       "abstentions": 2,
@@ -574,14 +996,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
         0.0,
         0.0
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "uncovered/leaked",
       "n": 2,
       "abstentions": 2,
@@ -590,14 +1024,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
         0.0,
         0.0
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "uncovered/leaked",
       "n": 2,
       "abstentions": 0,
@@ -606,14 +1052,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
         0.0,
         0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "uncovered/leaked",
       "n": 2,
       "abstentions": 0,
@@ -622,14 +1080,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
         0.0,
         0.0
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "uncovered/leaked",
       "n": 2,
       "abstentions": 0,
@@ -638,14 +1108,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
+        0.0,
+        0.0
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
         0.0,
         0.0
       ]
     },
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "uncovered/clean",
       "n": 8,
       "abstentions": 8,
@@ -654,14 +1136,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": -0.125,
+      "accuracy_delta_ci": [
+        -0.375,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
         0.0,
+        0.0
+      ],
+      "macro_f1_delta": -0.05555555555555555,
+      "macro_f1_delta_ci": [
+        -0.1818181818181818,
         0.0
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "uncovered/clean",
       "n": 8,
       "abstentions": 8,
@@ -670,14 +1164,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": -0.125,
+      "accuracy_delta_ci": [
+        -0.375,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
         0.0,
+        0.0
+      ],
+      "macro_f1_delta": -0.05555555555555555,
+      "macro_f1_delta_ci": [
+        -0.1818181818181818,
         0.0
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "uncovered/clean",
       "n": 8,
       "abstentions": 0,
@@ -686,14 +1192,26 @@
         0.0,
         0.375
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.05555555555555555,
       "macro_f1_ci": [
         0.0,
         0.1818181818181818
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "uncovered/clean",
       "n": 8,
       "abstentions": 0,
@@ -702,14 +1220,26 @@
         0.0,
         0.375
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.05555555555555555,
       "macro_f1_ci": [
         0.0,
         0.1818181818181818
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "uncovered/clean",
       "n": 8,
       "abstentions": 0,
@@ -718,14 +1248,26 @@
         0.0,
         0.375
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.05555555555555555,
       "macro_f1_ci": [
         0.0,
         0.1818181818181818
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "topic/books",
       "n": 10,
       "abstentions": 0,
@@ -734,14 +1276,26 @@
         0.0,
         0.4
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.06666666666666667,
       "macro_f1_ci": [
         0.0,
         0.19047619047619047
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "topic/books",
       "n": 10,
       "abstentions": 0,
@@ -750,14 +1304,26 @@
         0.0,
         0.3
       ],
+      "accuracy_delta": -0.1,
+      "accuracy_delta_ci": [
+        -0.4,
+        0.2
+      ],
       "macro_f1": 0.03636363636363636,
       "macro_f1_ci": [
         0.0,
         0.11538461538461539
+      ],
+      "macro_f1_delta": -0.030303030303030304,
+      "macro_f1_delta_ci": [
+        -0.16666666666666666,
+        0.08333333333333333
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "topic/books",
       "n": 10,
       "abstentions": 0,
@@ -766,14 +1332,26 @@
         0.0,
         0.4
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.06666666666666667,
       "macro_f1_ci": [
         0.0,
         0.19047619047619047
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "topic/books",
       "n": 10,
       "abstentions": 0,
@@ -782,14 +1360,26 @@
         0.0,
         0.6
       ],
+      "accuracy_delta": 0.09999999999999998,
+      "accuracy_delta_ci": [
+        -0.30000000000000004,
+        0.5
+      ],
       "macro_f1": 0.09230769230769231,
       "macro_f1_ci": [
         0.0,
         0.2222222222222222
+      ],
+      "macro_f1_delta": 0.025641025641025647,
+      "macro_f1_delta_ci": [
+        -0.09774531024531022,
+        0.20608288770053457
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "topic/books",
       "n": 10,
       "abstentions": 0,
@@ -798,14 +1388,26 @@
         0.0,
         0.4
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.06666666666666667,
       "macro_f1_ci": [
         0.0,
         0.19047619047619047
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "topic/games",
       "n": 10,
       "abstentions": 0,
@@ -814,14 +1416,26 @@
         0.0,
         0.5
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        -0.4,
+        0.4
+      ],
       "macro_f1": 0.08333333333333333,
       "macro_f1_ci": [
         0.0,
+        0.19047619047619047
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        -0.16666666666666666,
         0.19047619047619047
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "topic/games",
       "n": 10,
       "abstentions": 0,
@@ -830,14 +1444,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": -0.2,
+      "accuracy_delta_ci": [
+        -0.5,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
         0.0,
+        0.0
+      ],
+      "macro_f1_delta": -0.08333333333333333,
+      "macro_f1_delta_ci": [
+        -0.19047619047619047,
         0.0
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "topic/games",
       "n": 10,
       "abstentions": 0,
@@ -846,14 +1472,26 @@
         0.0,
         0.5
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.08333333333333333,
       "macro_f1_ci": [
         0.0,
         0.19047619047619047
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "topic/games",
       "n": 10,
       "abstentions": 0,
@@ -862,14 +1500,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": -0.2,
+      "accuracy_delta_ci": [
+        -0.5,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
         0.0,
+        0.0
+      ],
+      "macro_f1_delta": -0.08333333333333333,
+      "macro_f1_delta_ci": [
+        -0.19047619047619047,
         0.0
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "topic/games",
       "n": 10,
       "abstentions": 0,
@@ -878,14 +1528,26 @@
         0.0,
         0.5
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.08333333333333333,
       "macro_f1_ci": [
         0.0,
         0.19047619047619047
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "topic/gardening",
       "n": 10,
       "abstentions": 10,
@@ -894,14 +1556,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": -0.1,
+      "accuracy_delta_ci": [
+        -0.3,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
         0.0,
+        0.0
+      ],
+      "macro_f1_delta": -0.03636363636363636,
+      "macro_f1_delta_ci": [
+        -0.11538461538461539,
         0.0
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "topic/gardening",
       "n": 10,
       "abstentions": 10,
@@ -910,14 +1584,26 @@
         0.0,
         0.0
       ],
+      "accuracy_delta": -0.1,
+      "accuracy_delta_ci": [
+        -0.3,
+        0.0
+      ],
       "macro_f1": 0.0,
       "macro_f1_ci": [
         0.0,
+        0.0
+      ],
+      "macro_f1_delta": -0.03636363636363636,
+      "macro_f1_delta_ci": [
+        -0.11538461538461539,
         0.0
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "topic/gardening",
       "n": 10,
       "abstentions": 0,
@@ -926,14 +1612,26 @@
         0.0,
         0.3
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.03636363636363636,
       "macro_f1_ci": [
         0.0,
         0.11538461538461539
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "topic/gardening",
       "n": 10,
       "abstentions": 0,
@@ -942,14 +1640,26 @@
         0.0,
         0.3
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.03636363636363636,
       "macro_f1_ci": [
         0.0,
         0.11538461538461539
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "topic/gardening",
       "n": 10,
       "abstentions": 0,
@@ -958,14 +1668,26 @@
         0.0,
         0.3
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.03636363636363636,
       "macro_f1_ci": [
         0.0,
         0.11538461538461539
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "content",
+      "rung": "B3",
+      "reference": "majority",
       "group": "topic/music",
       "n": 10,
       "abstentions": 0,
@@ -974,14 +1696,26 @@
         0.0,
         0.6
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.09230769230769231,
       "macro_f1_ci": [
         0.0,
         0.2745098039215686
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "last-stance",
+      "rung": "B1",
+      "reference": "majority",
       "group": "topic/music",
       "n": 10,
       "abstentions": 0,
@@ -990,14 +1724,26 @@
         0.1,
         0.7
       ],
+      "accuracy_delta": 0.10000000000000003,
+      "accuracy_delta_ci": [
+        -0.39999999999999997,
+        0.6
+      ],
       "macro_f1": 0.11428571428571428,
       "macro_f1_ci": [
         0.03636363636363636,
         0.2972222222222214
+      ],
+      "macro_f1_delta": 0.02197802197802197,
+      "macro_f1_delta_ci": [
+        -0.11117424242424241,
+        0.19047619047619047
       ]
     },
     {
       "twin": "majority",
+      "rung": "B1",
+      "reference": "majority",
       "group": "topic/music",
       "n": 10,
       "abstentions": 0,
@@ -1006,14 +1752,26 @@
         0.0,
         0.6
       ],
+      "accuracy_delta": 0.0,
+      "accuracy_delta_ci": [
+        0.0,
+        0.0
+      ],
       "macro_f1": 0.09230769230769231,
       "macro_f1_ci": [
         0.0,
         0.2745098039215686
+      ],
+      "macro_f1_delta": 0.0,
+      "macro_f1_delta_ci": [
+        0.0,
+        0.0
       ]
     },
     {
       "twin": "tree",
+      "rung": "B4",
+      "reference": "majority",
       "group": "topic/music",
       "n": 10,
       "abstentions": 0,
@@ -1022,14 +1780,26 @@
         0.0,
         0.3
       ],
+      "accuracy_delta": -0.19999999999999998,
+      "accuracy_delta_ci": [
+        -0.6,
+        0.19999999999999998
+      ],
       "macro_f1": 0.03636363636363636,
       "macro_f1_ci": [
         0.0,
         0.11538461538461539
+      ],
+      "macro_f1_delta": -0.05594405594405595,
+      "macro_f1_delta_ci": [
+        -0.2745098039215686,
+        0.05955086580086577
       ]
     },
     {
       "twin": "random-forest",
+      "rung": "B5",
+      "reference": "majority",
       "group": "topic/music",
       "n": 10,
       "abstentions": 0,
@@ -1038,10 +1808,20 @@
         0.0,
         0.3
       ],
+      "accuracy_delta": -0.19999999999999998,
+      "accuracy_delta_ci": [
+        -0.6,
+        0.19999999999999998
+      ],
       "macro_f1": 0.03636363636363636,
       "macro_f1_ci": [
         0.0,
         0.11538461538461539
+      ],
+      "macro_f1_delta": -0.05594405594405595,
+      "macro_f1_delta_ci": [
+        -0.2745098039215686,
+        0.05955086580086577
       ]
     }
   ]
