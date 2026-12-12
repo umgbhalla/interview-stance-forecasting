@@ -1,0 +1,34 @@
+[
+  {
+    "fit_end": "2010-11-30",
+    "fit_questions": 187,
+    "fold": 1,
+    "innovation_variance": 0.0,
+    "selected": "P0.uniform",
+    "text_sd": 0.25
+  },
+  {
+    "fit_end": "2012-12-23",
+    "fit_questions": 226,
+    "fold": 2,
+    "innovation_variance": 0.0,
+    "selected": "P0.uniform",
+    "text_sd": 0.25
+  },
+  {
+    "fit_end": "2015-03-26",
+    "fit_questions": 286,
+    "fold": 3,
+    "innovation_variance": 0.0,
+    "selected": "P0.prior",
+    "text_sd": 0.25
+  },
+  {
+    "fit_end": "2017-11-17",
+    "fit_questions": 317,
+    "fold": 4,
+    "innovation_variance": 0.0,
+    "selected": "P0.uniform",
+    "text_sd": 0.25
+  }
+]
