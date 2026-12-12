@@ -1,0 +1,289 @@
+{
+  "opus": {
+    "in_turn": {
+      "matrix": [
+        [
+          12,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          8,
+          2
+        ],
+        [
+          5,
+          2,
+          8,
+          0
+        ]
+      ],
+      "signs": {
+        "-1": {
+          "precision": 0.6666666666666666,
+          "recall": 0.8,
+          "pass": false
+        },
+        "0": {
+          "precision": 0.25,
+          "recall": 1.0,
+          "pass": false
+        },
+        "1": {
+          "precision": 0.47058823529411764,
+          "recall": 0.7272727272727273,
+          "pass": false
+        }
+      }
+    },
+    "full": {
+      "matrix": [
+        [
+          12,
+          1,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          8,
+          4
+        ],
+        [
+          5,
+          2,
+          8,
+          0
+        ]
+      ],
+      "signs": {
+        "-1": {
+          "precision": 0.6666666666666666,
+          "recall": 0.75,
+          "pass": false
+        },
+        "0": {
+          "precision": 0.25,
+          "recall": 1.0,
+          "pass": false
+        },
+        "1": {
+          "precision": 0.47058823529411764,
+          "recall": 0.6153846153846154,
+          "pass": false
+        }
+      }
+    },
+    "disjoint": [
+      28
+    ]
+  },
+  "sonnet": {
+    "in_turn": {
+      "matrix": [
+        [
+          5,
+          0,
+          0,
+          10
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          3,
+          7
+        ],
+        [
+          2,
+          0,
+          5,
+          0
+        ]
+      ],
+      "signs": {
+        "-1": {
+          "precision": 0.625,
+          "recall": 0.3333333333333333,
+          "pass": false
+        },
+        "0": {
+          "precision": null,
+          "recall": 0.0,
+          "pass": false
+        },
+        "1": {
+          "precision": 0.375,
+          "recall": 0.2727272727272727,
+          "pass": false
+        }
+      }
+    },
+    "full": {
+      "matrix": [
+        [
+          5,
+          0,
+          0,
+          11
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          3,
+          9
+        ],
+        [
+          2,
+          0,
+          5,
+          0
+        ]
+      ],
+      "signs": {
+        "-1": {
+          "precision": 0.625,
+          "recall": 0.3125,
+          "pass": false
+        },
+        "0": {
+          "precision": null,
+          "recall": 0.0,
+          "pass": false
+        },
+        "1": {
+          "precision": 0.375,
+          "recall": 0.23076923076923078,
+          "pass": false
+        }
+      }
+    },
+    "disjoint": [
+      3,
+      12
+    ]
+  },
+  "haiku": {
+    "in_turn": {
+      "matrix": [
+        [
+          6,
+          0,
+          0,
+          9
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          4,
+          6
+        ],
+        [
+          2,
+          0,
+          4,
+          0
+        ]
+      ],
+      "signs": {
+        "-1": {
+          "precision": 0.6666666666666666,
+          "recall": 0.4,
+          "pass": false
+        },
+        "0": {
+          "precision": null,
+          "recall": 0.0,
+          "pass": false
+        },
+        "1": {
+          "precision": 0.5,
+          "recall": 0.36363636363636365,
+          "pass": false
+        }
+      }
+    },
+    "full": {
+      "matrix": [
+        [
+          6,
+          0,
+          0,
+          10
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          4,
+          8
+        ],
+        [
+          2,
+          0,
+          4,
+          0
+        ]
+      ],
+      "signs": {
+        "-1": {
+          "precision": 0.6666666666666666,
+          "recall": 0.375,
+          "pass": false
+        },
+        "0": {
+          "precision": null,
+          "recall": 0.0,
+          "pass": false
+        },
+        "1": {
+          "precision": 0.5,
+          "recall": 0.3076923076923077,
+          "pass": false
+        }
+      }
+    },
+    "disjoint": [
+      3,
+      13
+    ]
+  }
+}
