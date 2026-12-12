@@ -39,6 +39,14 @@ def join_v1(labels, questions):
     if not all(pd.api.types.is_bool_dtype(x[k]) for k in ["accepted", "off_target"]):
         raise ValueError("Expected boolean verification flags")
     keep = x.accepted.fillna(False) & ~x.off_target.fillna(True) & x.sign.notna()
+    # The release adds a modelling screen to the original #5200 contract.
+    for name, required in (("model_eligible", True), ("topic_excluded", False)):
+        if name in labels:
+            if not pd.api.types.is_bool_dtype(labels[name]):
+                raise ValueError("Expected boolean eligibility flags")
+            keep &= labels[name].eq(required).fillna(False)
+    if "status" in labels:
+        keep &= labels.status.eq("resolved").fillna(False)
     kept = x.loc[keep, ["stance_id", "source_id", *KEYS, "sign", "confidence"]].rename(
         columns={"source_id": "turn_id", "stance_id": "source_id"}
     )
