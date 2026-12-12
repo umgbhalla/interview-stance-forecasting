@@ -138,14 +138,14 @@ class HierarchicalNegativity:
         self.ready = True
 
     @staticmethod
-    def _laplace(k, y):
+    def _laplace(k, y, weights=1.0):
         """Laplace log marginal likelihood, valid even for a singular prior."""
         f = np.zeros(len(y))
         for _ in range(50):
             p = _sigmoid(f)
-            w = np.maximum(p * (1 - p), 1e-12)
+            w = np.maximum(weights * p * (1 - p), 1e-12)
             system = k + np.diag(1 / w)
-            alpha = np.linalg.solve(system, f + (y - p) / w)
+            alpha = np.linalg.solve(system, f + weights * (y - p) / w)
             updated = k @ alpha
             if np.max(np.abs(updated - f)) < 1e-8:
                 # log|I + sqrt(W) K sqrt(W)| = log|K + W^-1| + log|W|.
@@ -153,7 +153,9 @@ class HierarchicalNegativity:
                     2 * np.log(np.linalg.cholesky(system).diagonal()).sum()
                     + np.log(w).sum()
                 )
-                likelihood = y @ updated - np.logaddexp(0, updated).sum()
+                likelihood = (weights * y) @ updated - (
+                    weights * np.logaddexp(0, updated)
+                ).sum()
                 evidence = likelihood - 0.5 * (updated @ alpha + logdet)
                 return float(evidence), alpha, system
             f = updated
@@ -168,9 +170,14 @@ class HierarchicalNegativity:
         ).any():
             raise ValueError("forecast only new episodes after training")
         cross, variance = self._kernel(design, self.annual_sd)
-        variance -= (cross * np.linalg.solve(self.system, cross.T).T).sum(axis=1)
-        nodes, weights = np.polynomial.hermite.hermgauss(24)
-        logits = (cross @ self.alpha)[:, None] + np.sqrt(2 * np.maximum(variance, 0))[
-            :, None
-        ] * nodes
-        return _sigmoid(logits) @ weights / np.sqrt(np.pi)
+        return _predict_logistic(cross, variance, self.alpha, self.system)
+
+
+def _predict_logistic(cross, variance, alpha, system):
+    """Integrate the Laplace predictive distribution with Hermite quadrature."""
+    variance = variance - (cross * np.linalg.solve(system, cross.T).T).sum(axis=1)
+    nodes, weights = np.polynomial.hermite.hermgauss(24)
+    logits = (cross @ alpha)[:, None] + np.sqrt(2 * np.maximum(variance, 0))[
+        :, None
+    ] * nodes
+    return _sigmoid(logits) @ weights / np.sqrt(np.pi)
