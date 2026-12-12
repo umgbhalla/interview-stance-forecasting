@@ -4,6 +4,7 @@ import csv
 import inspect
 import json
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
 
@@ -64,8 +65,10 @@ def save(path, data):
             json.dump(data, f, indent=2, sort_keys=True)
 
 
-def evaluate(rows, fields=FIELDS):
-    if not 20 <= len(rows) <= 30 or len({r["source_id"] for r in rows}) != len(rows):
+def evaluate(rows, fields=FIELDS, *, spot=False):
+    if (not spot and not 20 <= len(rows) <= 30) or len(
+        {r["source_id"] for r in rows}
+    ) != len(rows):
         raise ValueError("Incomplete or duplicated pilot")
     for row in rows:
         for key in fields:
@@ -80,7 +83,7 @@ def evaluate(rows, fields=FIELDS):
     emitted = [r for r in rows if r["status"] == "accepted"]
     scores = {key: sum(r[key + "_ok"] == "yes" for r in emitted) for key in fields}
     limits = {**LIMITS, **{k: 0.8 for k in fields if k.startswith("q_")}}
-    passed = len(emitted) >= 20 and all(
+    passed = len(emitted) >= (1 if spot else 20) and all(
         scores[k] >= limit * len(emitted) for k, limit in limits.items() if k in fields
     )
     return {
@@ -157,9 +160,29 @@ def review(
             prev = json.loads((folder / f"{step}-{number - 1}.json").read_text())
             if prev["draw_hash"] != header["draw_hash"] or prev["prompt_hash"] == phash:
                 raise ValueError("Keep the draw and revise the prompt before retry")
-        results = {r["source_id"]: infer(r["source_id"]) for r in sample}
+        keys = [r["source_id"] for r in sample]
+        with ThreadPoolExecutor(8) as pool:
+            results = dict(zip(keys, pool.map(infer, keys), strict=True))
         save(local / (prefix + ".json"), results)
-        save(receipt, {**header, "results_hash": digest(results)})
+        meta = {**header, "results_hash": digest(results)}
+        save(receipt, meta)
+    summary = grade_sheet(prefix, sample, results, plan["seed"], phash, fields, verify)
+    if summary is None:
+        return
+    if summary["passed"]:
+        save(
+            folder / f"freeze-{prefix}.json",
+            {**meta, "grades": sha256(sheet.read_bytes()).hexdigest()},
+        )
+    print(step, number, phash, summary)
+    if verify and not summary["passed"]:
+        raise ValueError(f"Failed pilot for {step}")
+    return summary
+
+
+def grade_sheet(prefix, sample, results, seed, phash, fields, verify, *, spot=False):
+    folder = Path("runs/pilot")
+    sheet = folder / (prefix + ".csv")
     template = []
     for entry in sample:
         key = entry["source_id"]
@@ -167,7 +190,7 @@ def review(
         template.append(
             {
                 **entry,
-                "seed": plan["seed"],
+                "seed": seed,
                 "prompt_hash": phash,
                 "output_hash": digest(result),
                 "status": "accepted" if result is not None else "rejected",
@@ -189,15 +212,73 @@ def review(
         if v != ""
     ):
         raise ValueError("Pilot rows do not match the frozen draw")
-    summary = evaluate(grades, fields)
+    summary = evaluate(grades, fields, spot=spot)
     save(
         folder / f"grades-{prefix}.json",
         {"sha256": sha256(sheet.read_bytes()).hexdigest(), **summary},
     )
-    print(step, number, phash, summary)
-    if verify and not summary["passed"]:
-        raise ValueError(f"Failed pilot for {step}")
     return summary
+
+
+def batches(root, step, inputs, infer, phash, fields=FIELDS, *, size=424):
+    """Resume from immutable outputs. No next batch until its predecessor passes."""
+
+    folder = Path("runs/pilot")
+    prefix = f"{step}-{latest(step)}"
+    frozen = json.loads((folder / f"freeze-{prefix}.json").read_text())
+    if frozen["prompt_hash"] != phash:
+        raise ValueError("Unapproved prompt")
+    keys = list(inputs)
+    if size < 1 or not keys:
+        raise ValueError("Require non-empty batches")
+    save(
+        folder / f"plan-{prefix}.json",
+        {"size": size, "order": digest(keys), "freeze": digest(frozen)},
+    )
+    outputs = {}
+    for i, start in enumerate(range(0, len(keys), size), 1):
+        name = f"spot-{prefix}-b{i}"
+        batch = keys[start : start + size]
+        path = root / "pilot" / (name + ".json")
+        if not path.exists():
+            with ThreadPoolExecutor(12) as pool:
+                save(path, dict(zip(batch, pool.map(infer, batch), strict=True)))
+        data = json.loads(path.read_text())
+        if set(data) != set(batch):
+            raise ValueError("Batch inputs changed")
+        emitted = [k for k in batch if data[k] is not None]
+        n = len(emitted)
+        seed = digest([prefix, phash, i, "spot"])
+        count = (n + 19) // 20
+        draw = sorted(emitted, key=lambda k: sha256(f"{seed}|{k}".encode()).digest())[
+            :count
+        ]
+        sample = [
+            {"source_id": k, "N_h": n, "n_h": count, "probability": count / n}
+            for k in draw
+        ]
+        save(
+            folder / (name + ".json"),
+            {
+                "batch": i,
+                "prompt_hash": phash,
+                "inputs": len(batch),
+                "emitted": n,
+                "seed": seed,
+                "sample": sample,
+                "results_hash": digest(data),
+            },
+        )
+        if not n:
+            raise ValueError("Empty batch. Stop and re-pilot")
+        summary = grade_sheet(name, sample, data, seed, phash, fields, False, spot=True)
+        if summary is None:
+            raise ValueError(f"Grade {name}.csv before continuing")
+        print(name, summary, flush=True)
+        if not summary["passed"]:
+            raise ValueError(f"Failed {name}. Change prompt and re-pilot")
+        outputs.update((key, data[key]) for key in emitted)
+    return outputs
 
 
 def tag_review(root, step, inputs, attribution, settings, infer, fields, number):
@@ -206,17 +287,50 @@ def tag_review(root, step, inputs, attribution, settings, infer, fields, number)
         "seed": digest(["C4", step, "8eadab8a975f3943d19851e52ebfc159"]),
         "size": 30,
     }
-    return review(
+    phash = prompt_hash(settings, [infer, model.ask])
+    review(
         root,
         step,
         plan,
         inputs,
         attribution,
-        prompt_hash(settings, [infer]),
+        phash,
         infer,
         number=number,
         fields=fields,
     )
+
+    if number is None:
+        return batches(root, step, inputs, infer, phash, fields, size=64)
+
+
+def examples(root, gold, answers, cfg):
+    from .extract import masked_evidence
+
+    path = Path("runs/pilot/stance-2.csv")
+    if sha256(path.read_bytes()).hexdigest() != gold["grades_sha256"]:
+        raise ValueError("Changed teacher grades")
+    with path.open() as f:
+        grades = {r["source_id"]: r for r in csv.DictReader(f)}
+    results = json.loads((root / "pilot/stance-2.json").read_text())
+    shots = []
+    for key in gold["examples"]:
+        row = grades[key]
+        result = results[key]
+        if digest(result) != row["output_hash"] or any(
+            row[k + "_ok"] != "yes" for k in FIELDS
+        ):
+            raise ValueError("Unverified example")
+        a = answers[key]
+        if a["text"][result["span_start"] : result["span_end"]] != result["quote"]:
+            raise ValueError("Example span mismatch")
+        shots.append(
+            {
+                "quote": masked_evidence(cfg, a, result)["quote"],
+                **{k: result[k] for k in ("target", "topic", "stance", "valid")},
+            }
+        )
+    return shots, set(grades)
 
 
 def extraction(root, cfg, rows, number=None):
@@ -243,9 +357,12 @@ def extraction(root, cfg, rows, number=None):
         }
     else:
         frame = {key: row["source"] for key, row in answers.items()}
-    phash = prompt_hash(
-        cfg, [e.chunks, e.extract, e.supported, e.masked_evidence, e.classify]
-    )
+    if "gold" in plan:
+        gold = plan["gold"]
+        shots, prior = examples(root, gold, answers, cfg)
+        cfg = {**cfg, "examples": shots}
+        plan = {**plan, "seed": gold["seed"]}
+        frame = {k: v for k, v in frame.items() if k not in prior}
 
     def infer(key):
         row = answers[key]
@@ -261,7 +378,23 @@ def extraction(root, cfg, rows, number=None):
                 return {**r, **labels}
         return None
 
-    return review(root, "stance", plan, answers, frame, phash, infer, number=number)
+    phash = prompt_hash(
+        [cfg, e.VALUE, e.TEXT],
+        [
+            e.chunks,
+            e.extract,
+            e.supported,
+            e.masked_evidence,
+            e.classify,
+            infer,
+            model.ask,
+        ],
+    )
+    step = "stance-gold"
+    result = review(root, step, plan, answers, frame, phash, infer, number=number)
+    if number is not None:
+        return result
+    return answers, infer, phash
 
 
 def human_audit(root, out, rows, manifest, records, number, seed):
@@ -271,7 +404,9 @@ def human_audit(root, out, rows, manifest, records, number, seed):
 
     turns = {(r["episode_id"], r["turn_id"]): r for r in rows}
     urls = {r["id"]: r["url"] for r in manifest}
-    design = draw([{**r, "sign": sign(r["stance"])} for r in records], 50, seed)
+    design = draw(
+        [{**r, "sign": sign(r["stance"])} for r in records], 50, seed, by_negative=True
+    )
     selected = {r["source_id"] for r in design if r["selected"]}
     sheet = []
     for r in records:
@@ -301,10 +436,15 @@ def human_audit(root, out, rows, manifest, records, number, seed):
                     "notes": "",
                 }
             )
-    path = root / f"audit-stance-r{number}.csv"
+    path = root / f"audit-stance-gold-r{number}.csv"
     save(
         out / "audit-design.json",
-        {"seed": seed, "records_hash": digest(records), "design": design},
+        {
+            "seed": seed,
+            "strata": ["episode_id", "machine_sign < 0"],
+            "records_hash": digest(records),
+            "design": design,
+        },
     )
     if path.exists():
         with path.open() as f:
@@ -327,7 +467,7 @@ def main():
     import yaml
 
     from ..ingest import frozen_ingest
-    from .extract import run_extraction
+    from .extract import scaled_records
     from .tables import embed, write_tracks
 
     parser = argparse.ArgumentParser()
@@ -345,11 +485,11 @@ def main():
     if args.scale is None:
         return extraction(root, cfg, rows, args.round)
     number = args.scale
-    if number != latest("stance"):
+    if number != latest("stance-gold"):
         raise ValueError("Scale only the latest pilot")
-    records, *_ = run_extraction(root, cfg, rows)
-    save(root / "pilot" / f"scaled-{number}.json", records)
-    dest = out / f"pilot-r{number}"
+    records = scaled_records(root, cfg, rows)
+    save(root / "pilot" / f"scaled-gold-{number}.json", records)
+    dest = out / f"pilot-gold-r{number}"
     write_tracks(
         dest,
         records,

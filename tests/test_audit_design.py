@@ -124,3 +124,14 @@ def test_sheet_is_blind_and_replay_preserves_reviews(tmp_path, monkeypatch):
     (out / "splits.json").write_text('{"train":[],"held_out":[]}')
     with pytest.raises(ValueError, match="split"):
         audit(subject)
+
+
+def test_negative_strata_keep_original_three_way_signs():
+    design = draw(data(), 3, "coarse", by_negative=True)
+    assert sum(r["selected"] for r in design) == 3
+    assert {r["source_id"]: r["machine_sign"] for r in design} == {
+        r["source_id"]: r["sign"] for r in data()
+    }
+    assert {
+        r["N_h"] for r in design if r["episode_id"] == "a" and r["machine_sign"] >= 0
+    } == {4}

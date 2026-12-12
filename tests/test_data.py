@@ -283,7 +283,10 @@ def test_topic_revision_is_blind_and_train_only(tmp_path, monkeypatch):
         assert list(fields) == ["topic"]
         return {"topic": "career"}
 
-    monkeypatch.setattr("decode_predict.transform.pilot.tag_review", lambda *a: None)
+    monkeypatch.setattr(
+        "decode_predict.transform.pilot.tag_review",
+        lambda *a: {k: a[5](k) for k in a[2]},
+    )
     monkeypatch.setattr(topics, "ask", blind)
     result = topics.compare(tmp_path, cfg, rows, turns, ids, {"e"})
     assert [r["source_id"] for r in result if r["sample"] == "audit"] == ids

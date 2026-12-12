@@ -296,3 +296,7 @@ pilots:
     seed: "8eadab8a975f3943d19851e52ebfc159"
     size: 30
     frame_sha256: e0b4b52da1c6536a7b78127c31ee8bb0a7783491a3baff2a4159e258692c600e
+    gold:
+      seed: "3385e0b0a7a49c23d2d4f31bfe0ba70c"
+      grades_sha256: 05106c7f84a05c244a0382e46151fa9fabf4a6e53acf5b357b420e3683105f31
+      examples: ["p90:27:0", "p10:28:253", "p10:11:0", "rose29640:27:0", "p90:18:0"]

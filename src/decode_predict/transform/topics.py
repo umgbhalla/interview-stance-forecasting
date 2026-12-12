@@ -2,7 +2,6 @@
 
 import csv
 import json
-from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
 
@@ -69,7 +68,7 @@ def compare(root, cfg, records, turns, audit_ids, train, pilot_round=None):
             else None,
         }
 
-    tag_review(
+    tags = tag_review(
         root,
         "topic",
         evidence,
@@ -81,8 +80,7 @@ def compare(root, cfg, records, turns, audit_ids, train, pilot_round=None):
     )
     if pilot_round is not None:
         return
-    with ThreadPoolExecutor(12) as pool:
-        return list(pool.map(label, by_id))
+    return list(tags.values())
 
 
 def run(subject, pilot_round=None):

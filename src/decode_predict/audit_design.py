@@ -34,15 +34,16 @@ def allocate(sizes, size):
     return counts
 
 
-def draw(records, size, seed):
+def draw(records, size, seed, *, by_negative=False):
     groups = defaultdict(list)
-    seen = set()
+    seen = {}
     for r in records:
         key = r["source_id"]
         if key in seen or r["sign"] != sign(r["stance"]):
             raise ValueError("Duplicate source or inconsistent sign")
-        seen.add(key)
-        groups[r["episode_id"], r["sign"]].append(key)
+        seen[key] = r["sign"]
+        label = r["sign"] < 0 if by_negative else r["sign"]
+        groups[r["episode_id"], label].append(key)
     counts = allocate({k: len(v) for k, v in groups.items()}, size)
     result = []
     for cell, ids in sorted(groups.items()):
@@ -55,7 +56,7 @@ def draw(records, size, seed):
                 {
                     "source_id": key,
                     "episode_id": cell[0],
-                    "machine_sign": cell[1],
+                    "machine_sign": seen[key],
                     "N_h": population,
                     "n_h": n,
                     "rank": rank,

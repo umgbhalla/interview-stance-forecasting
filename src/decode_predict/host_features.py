@@ -1,7 +1,6 @@
 """Train-only host features. Only masked interviewer text reaches the encoders."""
 
 import json
-from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
 
@@ -80,14 +79,14 @@ def extract_features(questions, root, pilot_round=None):
             or type(result["q_controversy"]) is not bool
         ):
             raise ValueError("Invalid question tags")
-        return result, request_key(BULK, prompt, FIELDS)
+        return result
 
     questions_by_id = dict(zip(questions.question_id, texts, strict=True))
 
     def infer(key):
-        return tag(questions_by_id[key])[0]
+        return tag(questions_by_id[key])
 
-    tag_review(
+    tags = tag_review(
         root,
         "question-tags",
         questions_by_id,
@@ -99,15 +98,11 @@ def extract_features(questions, root, pilot_round=None):
     )
     if pilot_round is not None:
         return
-    with ThreadPoolExecutor(8) as pool:
-        cache = dict(
-            zip(dict.fromkeys(texts), pool.map(tag, dict.fromkeys(texts)), strict=True)
-        )
-    frame = pd.DataFrame([cache[t][0] for t in texts])
+    frame = pd.DataFrame([tags[k] for k in questions.question_id])
     frame.insert(0, "question_id", questions.question_id.tolist())
     frame["q_length"] = [len(q.split()) for q in texts]
     frame["q_embedding"] = list(embed(texts))
-    return frame, [cache[t][1] for t in texts]
+    return frame, [request_key(BULK, PROMPT + json.dumps(t), FIELDS) for t in texts]
 
 
 def screened_inputs(cfg, root, out):

@@ -19,7 +19,10 @@ def test_only_host_words_reach_both_encoders(monkeypatch, tmp_path):
         assert texts == ["What did you make?"]
         return [[1.0, 0.0]]
 
-    monkeypatch.setattr("decode_predict.transform.pilot.tag_review", lambda *a: None)
+    monkeypatch.setattr(
+        "decode_predict.transform.pilot.tag_review",
+        lambda *a: {k: a[5](k) for k in a[2]},
+    )
     monkeypatch.setattr(hf, "ask", tag)
     monkeypatch.setattr(hf, "embed", encode)
     features, _ = hf.extract_features(frame, tmp_path)

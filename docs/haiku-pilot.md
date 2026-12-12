@@ -19,7 +19,7 @@ The sample was used to revise the prompt, so these figures are development
 diagnostics. They cannot establish accuracy on new data or recall across
 unextracted spans. Sonnet comparisons do not enter the gate.
 
-## Reproduce the loop
+## First pilot archive
 
 Use the subject's frozen TRAIN manifest, split and local raw cache. The
 retrospective frame is the original T1 in data/derived/ben-affleck or its
@@ -31,27 +31,55 @@ is n_h/N_h. Publisher counts for negative, mixed and positive were 7/81,
 2/12 and 15/201. Caption counts were 1/6, 1/1 and 4/50. For a new frame
 without a historical T1 hash, sample TRAIN chunks by attribution.
 
-Run from the lane root with the project environment loaded. A new round
+The original two rounds and pilot-r2 remain archived. A new round
 creates a blank sheet. Each retry requires a changed prompt hash. Use the
 next unused number on this checkout. The original classifier is in d7ed5fb.
+The two-round workflow is preserved at 3cfa7d9.
+
+## Teacher examples and batch gates
+
+Use the same cowtree with the original graded stance-2.csv and matching
+data/raw/ben-affleck/pilot/stance-2.json. The YAML selects five examples
+approved on all six fields. The loader checks the CSV and model output
+digests and matches each quote against the frozen TRAIN turn. It inserts
+masked quotes with their verified labels into the classifier at runtime.
+No transcript text is embedded in the repository. The new stance-gold
+draw excludes all 30 older pilot IDs. The remaining 321 records use the
+same stratification with a separate pinned seed. A retry keeps the draw.
+
+Run from the lane root with the project environment loaded. Use the next
+unused round number for a changed prompt. On a clean replay of the final
+prompt start at 1. Never overwrite or renumber existing rounds.
 
 ```sh
 subject=configs/ben-affleck.yaml
 python -m decode_predict.transform.pilot "$subject" --round 1
-# Grade the sheet against the source before verifying.
+# Complete the source review, then verify the current round.
 python -m decode_predict.transform.pilot "$subject"
-# After revising a failed prompt, repeat the review on the same IDs.
-python -m decode_predict.transform.pilot "$subject" --round 2
-python -m decode_predict.transform.pilot "$subject"
-python -m decode_predict.transform.pilot "$subject" --scale 2
+# Use the actual frozen round number in this workspace.
+python -m decode_predict.transform.pilot "$subject" --scale 6
 ```
+
+The verifier freezes the passing prompt, draw, output and grade hashes.
+Each scale invocation checks them and resumes the same chronological run.
+Stance batches contain 424 chunks. Host and standalone topic jobs use
+64 inputs. After each batch the command stops for source grading, including
+the final batch. Open runs/pilot/spot-<step>-<round>-b<batch>.csv and the
+corresponding unmodified JSON under data/raw/<subject>/pilot. The sample
+is a simple random draw of ceil(emitted/20) by SHA256(seed|source_id)
+using a recorded seed derived from the step, round, prompt hash and batch.
+Abstentions do not enter the precision denominator. Record all reasons,
+then repeat the same scale command. A failed batch stops the run. Preserve
+it, change the prompt and repeat the pilot before starting a new run.
+Do not edit a worker response. Count unique source IDs when reporting gold
+set growth. Repeated grades measure revisions on the same material.
 
 Keep each runs/pilot/<step>-<round>.csv and JSON receipt in the same
 workspace. Raw results stay in data/raw/<subject>/pilot. Use source_id to
 look up the original turn and offsets. Give each field yes or no and a
 specific reason. For a rejected record use absent and explain the rejection.
 Verification locks the graded sheet digest. Require at least 20 emitted
-rows, 90% speaker, verbatim quote and sign precision and 80% topic precision.
+pilot rows, 90% speaker, verbatim quote and sign precision and 80% topic precision.
 Report target and value separately. The gate checks the latest round only.
 
 Host turns come from deterministic speaker alignment. To pilot Haiku labels
@@ -68,7 +96,7 @@ python -m decode_predict.host_features "$subject" 1
 python -m decode_predict.transform.topics "$subject" 1
 ```
 
-## Receipts and scope
+## Original receipts and scope
 
 | Round | Prompt SHA256 | Graded CSV SHA256 |
 |---|---|---|
@@ -85,3 +113,43 @@ joining machine labels. This is an extraction audit across accepted T1,
 separate from the screened host-question prediction population. The original
 audit and train-host-v1 remain intact. Do not promote the revision or score
 held-out data before human approval.
+
+## Few-shot development history
+
+Fractions use emitted rows as the denominator. The agent reviewed rejected
+rows separately. Speaker and quote passed on every emitted pilot row.
+The same 30 inputs were used throughout. A good development score does
+not establish generalization.
+
+| Round | Emitted | Topic | Target | Sign | Value | Decision |
+|---|---:|---:|---:|---:|---:|---|
+| 1 | 17 | 10 | 15 | 14 | 10 | Stop |
+| 2 | 18 | 14 | 17 | 15 | 15 | Stop |
+| 3 | 21 | 19 | 19 | 19 | 17 | Start batches |
+| 4 | 18 | 17 | 17 | 16 | 13 | Stop |
+| 5 | 19 | 16 | 18 | 17 | 15 | Stop |
+| 6 | 21 | 20 | 20 | 19 | 17 | Restart batches |
+
+Round 3 first batch passed on 7 of 128 emitted rows. The second failed
+on 7 of 130 with 4 correct topics and 5 correct signs. A mixed experience
+and reported speech were treated as praise. This stopped publication.
+Round 6 asks the worker to state the basis for the direction and attribution
+before assigning a label. The grader checks the source independently.
+
+The passing round 6 hash is
+`7930b71b0f3b37d44a306b5acdc4505f8b20a032a1d99a2661f9df0f39536200`.
+Batch 1 emitted 146, with eight checks, seven correct topics and values
+and all other fields correct. Batch 2 emitted 153, with all fields correct
+on eight checks. Five of these sixteen checks repeated previously reviewed
+IDs. The gold archive has 84 unique IDs, including abstentions. It is a
+development resource. These small checks include repeated sources and
+must not be treated as independent validation or an estimate of recall.
+
+The revised TRAIN tables are in data/derived/ben-affleck/pilot-gold-r6.
+The primary publisher subset has 250 records and the combined set has
+299. Umang's separate data/raw/ben-affleck/audit-stance-gold-r6.csv
+hides model signs. The 53 episode by three-way sign cells exceed the
+50-row budget. Only this new extraction audit uses the 47 nonempty
+episode by negative versus nonnegative strata. The original signs,
+probabilities and seed remain in pilot-gold-r6/audit-design.json.
+Keep all earlier audits and screened host tables unchanged.

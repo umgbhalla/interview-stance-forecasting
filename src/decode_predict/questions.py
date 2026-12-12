@@ -206,7 +206,6 @@ def tag(root, cfg, question):
 
 
 def build(subject, pilot_round=None):
-    from concurrent.futures import ThreadPoolExecutor
 
     from .transform.pilot import prompt_hash, tag_review
 
@@ -230,7 +229,7 @@ def build(subject, pilot_round=None):
     def infer(key):
         return tag(root, cfg, questions[key])
 
-    tag_review(
+    tags = tag_review(
         root,
         "host-question",
         questions,
@@ -242,14 +241,6 @@ def build(subject, pilot_round=None):
     )
     if pilot_round is not None:
         return
-    with ThreadPoolExecutor(8) as pool:
-        tags = dict(
-            zip(
-                questions,
-                pool.map(lambda q: tag(root, cfg, q), questions.values()),
-                strict=True,
-            )
-        )
     records = [{**r, **tags[r["question_id"]]} for r in eligible]
     table = pa.Table.from_pylist(records)
     pq.write_table(table, root / "host_records.parquet")

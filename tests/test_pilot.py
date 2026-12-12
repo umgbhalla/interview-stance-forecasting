@@ -59,7 +59,7 @@ def test_pilot_rounds(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="revise"):
         run(2)
     run(2, "p2")
-    assert len(calls) == 40 and calls[:20] == calls[20:]
+    assert len(calls) == 40 and sorted(calls[:20]) == sorted(calls[20:])
     grade(2, {"topic": 4, "sign": 2})
     assert run(None, "p2")["passed"]
     with pytest.raises(ValueError, match="prompt"):
@@ -87,3 +87,114 @@ def test_no_pass_by_abstention():
     rows[0]["status"] = "accepted"
     with pytest.raises(ValueError, match="Grade every"):
         pilot.evaluate(rows, ("topic",))
+
+
+@pytest.mark.parametrize("fail", [True, False])
+def test_spot_check_stops_before_next_batch(monkeypatch, tmp_path, fail):
+    monkeypatch.chdir(tmp_path)
+    inputs = {str(k): "train" for k in range(60)}
+    calls = []
+
+    def infer(k):
+        calls.append(k)
+        return {"topic": k}
+
+    def grade(name, ok=True):
+        path = Path("runs/pilot") / (name + ".csv")
+        with path.open() as f:
+            rows = list(csv.DictReader(f))
+        for row in rows:
+            row.update(topic_ok="yes" if ok else "no", topic_reason="compared source")
+        with path.open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=rows[0])
+            w.writeheader()
+            w.writerows(rows)
+        return rows
+
+    params = (
+        tmp_path,
+        "tags",
+        {"size": 20, "seed": "seed"},
+        inputs,
+        inputs,
+        "hash",
+        infer,
+    )
+    pilot.review(*params, fields=("topic",), number=1)
+    grade("tags-1")
+    pilot.review(*params, fields=("topic",))
+    calls.clear()
+
+    def scale():
+        return pilot.batches(
+            tmp_path, "tags", inputs, infer, "hash", ("topic",), size=40
+        )
+
+    with pytest.raises(ValueError, match="Grade spot"):
+        scale()
+    assert len(calls) == 40
+    rows = grade("spot-tags-1-b1", not fail)
+    assert len(rows) == 2 and all(
+        float(r["probability"]) == 0.05 and r["seed"] for r in rows
+    )
+    if fail:
+        with pytest.raises(ValueError, match="re-pilot"):
+            scale()
+        assert len(calls) == 40
+        grade("spot-tags-1-b1")
+        with pytest.raises(ValueError, match="Preserve"):
+            scale()
+        return
+    with pytest.raises(ValueError, match="Grade spot"):
+        scale()
+    grade("spot-tags-1-b2")
+    assert list(scale()) == list(inputs)
+    assert len(calls) == 60
+    path = tmp_path / "pilot/spot-tags-1-b1.json"
+    path.write_text(path.read_text().replace('"topic"', '"tampered"'))
+    with pytest.raises(ValueError, match="Preserve"):
+        scale()
+
+
+def test_examples_require_approved_unchanged_source(tmp_path, monkeypatch):
+    from hashlib import sha256
+
+    monkeypatch.chdir(tmp_path)
+    path = Path("runs/pilot/stance-2.csv")
+    path.parent.mkdir(parents=True)
+    (tmp_path / "pilot").mkdir()
+    record = {
+        "quote": "I like Bob",
+        "target": "acting",
+        "topic": "performance",
+        "valid": True,
+        "stance": 1,
+        "span_start": 0,
+        "span_end": 10,
+    }
+    pilot.save(tmp_path / "pilot/stance-2.json", {"id": record})
+    cfg = {"mask_names": "Bob", "name": "Alice", "aliases": []}
+    answers = {"id": {"text": "I like Bob"}}
+    for verdict in ("yes", "no"):
+        row = {
+            "source_id": "id",
+            "output_hash": pilot.digest(record),
+            **{k + "_ok": "yes" for k in pilot.FIELDS},
+            "sign_ok": verdict,
+        }
+        with path.open("w") as f:
+            w = csv.DictWriter(f, fieldnames=row)
+            w.writeheader()
+            w.writerow(row)
+        plan = {
+            "examples": ["id"],
+            "grades_sha256": sha256(path.read_bytes()).hexdigest(),
+        }
+        if verdict == "yes":
+            shots, excluded = pilot.examples(tmp_path, plan, answers, cfg)
+            assert excluded == {"id"} and shots[0]["quote"] == "I like PERSON"
+            with pytest.raises(ValueError, match="span mismatch"):
+                pilot.examples(tmp_path, plan, {"id": {"text": "changed"}}, cfg)
+        else:
+            with pytest.raises(ValueError, match="Unverified"):
+                pilot.examples(tmp_path, plan, answers, cfg)
