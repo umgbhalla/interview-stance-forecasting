@@ -375,3 +375,4 @@ runs/2026-12-12-dp-content/supplement-5175/data/derived/ben-affleck/items.parque
 runs/2026-12-12-dp-content/supplement-5175/data/derived/ben-affleck/legacy-tags-r4.parquet,ce2906f246ba1da26355c1e82351b0064a3afb44303e9103664ce370de9f2aa6,429a87393297413478da3db0828b1d9fc0354f9c
 runs/2026-12-12-dp-content/supplement-5175/runs/gold-recall/matches.csv,6bbd5b9fd7c25a656667b3e2e89a80fbb734a3f1b9b1d21d721180038994bc2f,429a87393297413478da3db0828b1d9fc0354f9c
 runs/2026-12-12-dp-content/supplement-5175/runs/gold-recall/metrics.json,54c56e4db9cfefb7329e4d5700f4b8df6f893b6996e11e4ae69655c57f48e0d3,429a87393297413478da3db0828b1d9fc0354f9c
+runs/2026-12-12-dp-data/data/derived/ben-affleck/occasion-v1.parquet,500c8dfb077501e77c2b844b9cfceae2697a559a28b5b6d6fe3d988d72f4fefc,61919718362ae8bf02406f4b143f835221d38b69
