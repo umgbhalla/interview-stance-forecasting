@@ -1,2 +1,52 @@
-def main() -> None:
-    print("Hello from decode-predict!")
+import csv
+from pathlib import Path
+from typing import Annotated
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+import typer
+import yaml
+
+from .ingest import ingest
+from .split import freeze
+
+main = typer.Typer()
+
+
+@main.callback()
+def cli():
+    pass
+
+
+@main.command()
+def run(subject: Annotated[Path, typer.Option()], publish: bool = False):
+    cfg = yaml.safe_load(subject.read_text())
+    slug = cfg["subject"]
+    root = Path("data/raw") / slug
+    out = Path("data/derived") / slug
+    out.mkdir(exist_ok=True, parents=True)
+    manifest, rows = ingest(root, cfg)
+    split, digest = freeze(manifest, out / "splits.json")
+    if cfg.get("split_sha256", digest) != digest:
+        raise ValueError("Split checksum mismatch")
+    print(digest, len(split["train"]), len(split["held_out"]), len(rows))
+    pq.write_table(pa.Table.from_pylist(rows), root / "episodes.parquet")
+    with (out / "manifest.csv").open("w") as f:
+        w = csv.DictWriter(f, fieldnames=manifest[0])
+        w.writeheader()
+        w.writerows(manifest)
+    if publish:
+        from huggingface_hub import HfApi
+
+        api = HfApi()
+        if not api.dataset_info(cfg["dataset"]).private:
+            raise ValueError("Private dataset required")
+        print(
+            api.upload_folder(
+                folder_path=out,
+                path_in_repo=slug,
+                repo_id=cfg["dataset"],
+                repo_type="dataset",
+                allow_patterns=["manifest.csv", "splits.json"],
+            )
+        )

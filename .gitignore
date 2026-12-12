@@ -8,3 +8,6 @@ data/raw/
 data/audio/
 data/cache/
 runs/
+data/derived/*/
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,201 @@
+subject: ben-affleck
+name: Ben Affleck
+aliases:
+- Ben
+- Affleck
+dataset: umgbhalla/decode-predict-stage1
+sources:
+- id: p1
+  url: https://transcripts.cnn.com/show/ip/date/2003-10-17/segment/00
+  selector: .cnnBodyText
+- id: p2
+  url: https://transcripts.cnn.com/show/lkl/date/2004-03-16/segment/00
+  selector: .cnnBodyText
+- id: p3
+  url: https://transcripts.cnn.com/show/lkl/date/2004-07-27/segment/01
+  selector: .cnnBodyText
+- id: p4
+  url: https://transcripts.cnn.com/show/sbt/date/2013-01-30/segment/01
+  selector: .cnnBodyText
+- id: p10
+  url: https://transcripts.cnn.com/show/cf/date/2004-07-29/segment/00
+  selector: .cnnBodyText
+- id: p17
+  url: https://transcripts.cnn.com/show/cnr/date/2013-02-21/segment/14
+  selector: .cnnBodyText
+- id: p26
+  url: https://transcripts.cnn.com/show/sbt/date/2007-10-24/segment/01
+  selector: .cnnBodyText
+- id: p30
+  url: https://singjupost.com/transcript-ben-affleck-interview-at-bloomberg-screentime-2026/
+  selector: p
+- id: p41
+  url: https://singjupost.com/joe-rogan-podcast-2440-matt-damon-ben-affleck-transcript/
+  selector: p
+- id: p90
+  url: https://www.foxnews.com/story/ben-affleck-talks-politics
+  selector: p
+- id: p93
+  url: https://www.cbsnews.com/news/face-the-nation-transcripts-december-23-2012-keene-hutchison-warner-scott-affleck/
+  selector: p
+- id: nHoquA-kUhI
+  lines:
+  - 341
+  - 347
+- id: MRwiB2btywM
+  lines:
+  - 201
+  - 211
+- id: yKik2hAY9OU
+  lines:
+  - 118
+  - 132
+- id: Sv_ATDJUzP8
+  lines:
+  - 175
+  - 181
+- id: es1GwWJU_vM
+  lines:
+  - 218
+  - 229
+- id: vYMmzIcLzg8
+  lines:
+  - 25
+  - 28
+- id: d0xSnUHzS54
+  lines:
+  - 46
+  - 64
+- id: TMm6zjsO2kM
+  lines:
+  - 36
+  - 51
+- id: g2KKhmgelEw
+  lines:
+  - 333
+  - 344
+- id: GbwutLxlLW0
+  lines:
+  - 30
+  - 39
+- id: oSS6kGWNEeA
+  lines:
+  - 87
+  - 98
+- id: -gCdhW0_5SM
+  lines:
+  - 422
+  - 433
+- id: dXKm6WxYESg
+  lines:
+  - 900
+  - 905
+- id: oreyN7EMn-Y
+  lines:
+  - 118
+  - 129
+- id: QDEUhJiCCV4
+  lines:
+  - 102
+  - 108
+- id: 1AXidnUv7kU
+  lines:
+  - 18
+  - 223
+- id: 1-wFWdcirqU
+  lines:
+  - 0
+  - 32
+- id: Q4B8GZeW0uw
+  lines:
+  - 29
+  - 40
+- id: f5_CoUlMXGQ
+  lines:
+  - 100
+  - 122
+- id: elRKcZa-GN0
+  lines:
+  - 47
+  - 53
+- id: QyjtMwG3Pfo
+  lines:
+  - 502
+  - 506
+- id: RdAchztr5go
+  lines:
+  - 9
+  - 20
+- id: 4cNG4yOHSBQ
+  lines:
+  - 25
+  - 36
+- id: r1PtHMp71LE
+  lines:
+  - 34
+  - 66
+- id: TEZLryvPcrQ
+  lines:
+  - 45
+  - 66
+- id: Dyrh0SrNZ4A
+  lines:
+  - 115
+  - 124
+- id: 7NUR8-6rLew
+  lines:
+  - 46
+  - 56
+- id: hih-1VGqUw0
+  lines:
+  - 516
+  - 527
+- id: KSUnyqEmUD8
+  lines:
+  - 40
+  - 51
+- id: oyviMZlSx70
+  lines:
+  - 15
+  - 22
+- id: 5a7jG-ATTYs
+  lines:
+  - 320
+  - 331
+- id: gv8LLEmMu-M
+  lines:
+  - 505
+  - 515
+- id: IXponWjRXvk
+  lines:
+  - 59
+  - 68
+- id: CZpSl9JZJws
+  lines:
+  - 205
+  - 216
+- id: 73ZnAk7-nCo
+  lines:
+  - 194
+  - 204
+- id: DKDdCKeC3v4
+  lines:
+  - 37
+  - 48
+- id: aRpJmwnlfEU
+  lines:
+  - 62
+  - 95
+- id: G_LQRch4Tuo
+  lines:
+  - 638
+  - 649
+- id: KomfVCetoVw
+  lines:
+  - 78
+  - 90
+- id: 1aBjuuab1fY
+  lines:
+  - 65
+  - 81
+split_sha256: b5384c56569d5c80a5a5a7bd7a870078f981a1deb078a53b03b071f798e87e91

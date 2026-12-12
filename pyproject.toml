@@ -1,17 +1,36 @@
 [project]
 name = "decode-predict"
 version = "0.1.0"
-description = "Add your description here"
+description = "Frozen public interview pipeline"
 readme = "README.md"
 authors = [
     { name = "umgbhalla", email = "umg.bhalla88@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "anthropic>=2.20.0",
+    "httpx>=0.29.0",
+    "huggingface-hub>=2.7.0",
+    "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
+    "pyarrow>=26.0.1",
+    "python-dateutil>=4.0.0",
+    "pyyaml>=6.0.4",
+    "selectolax>=1.0.2",
+    "tokenizers>=0.23.3",
+    "typer>=0.29.3",
+    "yt-dlp>=2026.12.6",
+]
 
 [project.scripts]
-decode-predict = "decode_predict:main"
+dp = "decode_predict:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
