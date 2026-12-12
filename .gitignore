@@ -12,3 +12,5 @@ agents/
 data/derived/*/
 .pytest_cache/
 .ruff_cache/
+research/papers/
+research/codebooks/
