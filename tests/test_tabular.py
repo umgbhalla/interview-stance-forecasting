@@ -156,6 +156,13 @@ def test_hybrid_prefix_and_fold_boundaries(monkeypatch):
     assert matrices[-1] == [[0, 0, 1], [-3, 0, 1]]
     assert twin.quote_abstentions[-1]["topic"] == "music"
     assert twin.quote_abstentions[-1]["reason"].startswith("Quote twin")
+    twin.llm.diagnostics = [
+        {"abstention_reason": None},
+        {"abstention_reason": "parse_failure", "prompt_hash": "abc"},
+    ]
+    twin.predict(q.assign(topic=["books", "music"]))
+    assert twin.quote_abstentions[-1]["reason"] == "parse_failure"
+    assert twin.quote_abstentions[-1]["prompt_hash"] == "abc"
     with pytest.raises(ValueError, match="follow"):
         twin.predict(train)
     with pytest.raises(ValueError, match="train split"):

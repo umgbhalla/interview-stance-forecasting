@@ -112,3 +112,8 @@ different validation rows. Compare models within each track.
   `tabular-abstentions.csv` gives one reason per missing final prediction.
   `quote-abstentions.csv` records missing M5 features separately. Repeated
   prefixes across folds can log the same date and topic more than once.
+
+The #4530 comparison used the revised Sonnet prompt and provider diagnostics
+from `lane/dp-diagnose` at `c70ee75`. Integrate that lane before reproducing
+the M5 results. Where available, the missing-feature log retains the
+provider response category and prompt hash. An absent topic has no prompt.
