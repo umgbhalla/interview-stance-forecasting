@@ -3,9 +3,37 @@
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date
+from hashlib import sha256
+from pathlib import Path
 from typing import Literal
 
 from selectolax.lexbor import LexborHTMLParser
+
+
+def read_print_source(
+    root: Path,
+    row: Mapping[str, str],
+    *,
+    approved: set[str],
+    cutoff: date,
+) -> bytes:
+    """Open a verified manifest row only after the registry releases its TRAIN ID."""
+    key = row["id"]
+    if (
+        key not in approved
+        or not re.fullmatch(r"print-[a-z0-9-]+", key)
+        or date.fromisoformat(row["date"]) >= cutoff
+        or row["attribution_method"] != "publisher_label"
+        or row["format"] not in {"print_qa", "junket_transcript"}
+        or not row["sha256"]
+    ):
+        raise ValueError("Not an approved print TRAIN source")
+    suffix = ".pdf" if row["url"].lower().endswith(".pdf") else ".html"
+    data = (root / (key + suffix)).read_bytes()
+    if sha256(data).hexdigest() != row["sha256"]:
+        raise ValueError(f"Source bytes changed for {key}")
+    return data
 
 
 @dataclass(frozen=True)
