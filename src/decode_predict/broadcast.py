@@ -265,3 +265,23 @@ def pair(row, turns, hosts, *, excluded=(), followups=()):
             "attribution_method": row["attribution_method"],
         }
         number += 1
+
+
+# Candidate inventory only. The cross-lane split and appearance registry
+# are independent inputs from the data owner, required before pairing.
+INVENTORY_SHA256 = {
+    "manifest.csv": "8dbf13f04824e678a8ba8b6d8200100e5bc016ebf8bf5ac3151146c3cf7f3309",
+    "screen.csv": "1b226dbbb52868388f959323bf77e4e49e9206d85cd7b7a92bccb071e07a1852",
+    "supplement.csv": "b830eab8e93dc207933359b612bdf2221e7a88817cff0acb85c928004dd14b3f",
+}
+
+
+def verified_inventory(out=OUT):
+    """Read the three pinned metadata files from private revision 3a0d2595."""
+    result = {}
+    for name, digest in INVENTORY_SHA256.items():
+        blob = (out / name).read_bytes()
+        if sha256(blob).hexdigest() != digest:
+            raise ValueError(f"Changed broadcast inventory: {name}")
+        result[name] = list(csv.DictReader(blob.decode().splitlines(keepends=True)))
+    return result

@@ -89,3 +89,55 @@ def test_source_offsets():
         == "Why & how?"
     )
     assert lines[-1]["unit"] == 7
+
+
+def test_stage_drops_clip_and_duplicate_groups_segments(tmp_path):
+    import csv
+
+    from decode_predict.broadcast import stage, write_csv
+
+    research = tmp_path / "research"
+    research.mkdir()
+    cache = tmp_path / "data/raw/ben-affleck/mediasum"
+    cache.mkdir(parents=True)
+    local, out = tmp_path / "local", tmp_path / "out"
+    local.mkdir()
+    (local / f"{FRESH}.html").write_bytes(b"synthetic")
+    rows = []
+    for i, segment, data in [
+        (1, "01", b"a"),
+        (2, "02", b"a"),
+        (3, "01", b"b"),
+        (4, "03", None),
+    ]:
+        key = f"CNN-{i}"
+        rows.append(
+            {
+                "kind": "affleck_speaker",
+                "mediasum_id": key,
+                "date": "2000-01-01",
+                "url": f"http://transcripts.cnn.com/TRANSCRIPTS/0001/01/lkl.{segment}.html",
+                "have": "no",
+                "n_affleck_turns": int(bool(data)),
+                "program": "Test",
+                "hosts": "KING",
+                "title": "Test episode",
+            }
+        )
+        if data:
+            (cache / f"{key}.jsonl").write_bytes(data)
+    write_csv(research / "mediasum_affleck.csv", rows)
+    stage(tmp_path, raw=local, out=out)
+    with (out / "screen.csv").open() as f:
+        assert [r["status"] for r in csv.DictReader(f)] == [
+            "candidate",
+            "same_bytes",
+            "segment",
+            "clip_only",
+        ]
+    with (out / "manifest.csv").open() as f:
+        merged, fresh, sealed = csv.DictReader(f)
+    assert fresh["id"] == FRESH
+    assert not sealed["sha256"]
+    assert merged["source_ids"] == "CNN-1 CNN-3"
+    assert merged["sha256"] == sha256(b"ab").hexdigest()
