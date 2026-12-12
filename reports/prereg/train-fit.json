@@ -1,0 +1,75 @@
+{
+  "M0": {
+    "choices": {
+      "P1": "P1.10",
+      "P2": "P2.0.01",
+      "P3": "P3",
+      "P4": "P4"
+    },
+    "fit_end": "2024-11-13",
+    "fold": 1,
+    "selected": "P0.uniform",
+    "weights": {
+      "P1.10": 0.24820114954198141,
+      "P2.0.01": 0.2482889077709134,
+      "P3": 0.25298001234289297,
+      "P4": 0.2505299303442122
+    }
+  },
+  "M1": {
+    "model": "P3",
+    "state": {
+      "alpha": "66557ee9e94eaea96177c8aff543e0b90e96c32b7209930d25d935ea04b0f03b",
+      "cells": 84,
+      "kernel": "02a07d6a430645d7f4b7f738e76799f830fb6762f867e09103dd1de3906dc5a0",
+      "mass": "fc6674ae7a27e9584c1fb74d2e0d2c7e6db935f7e328fb91cf819cd5926cc9ff",
+      "outcomes": "3d58e73fe50054fda3fe58ee701ee4964a3cfe81f77029839989175a5569911d",
+      "system": "66b8aaa4746056af05a73afaf50b1cacf68a02e79ce240966bcefa27784e7e11"
+    }
+  },
+  "base_commit": "b8c9900d76cd8816e94499fc1e2004388f11bc7b",
+  "code_and_configs": {
+    "cv.py": "f662d9c8cc87eaa7bed55ff0dee7fd0991ffb54598ea14e9b783d50383127647",
+    "drift.py": "d16656036d4a04036f77a0d5d40c0a360096113232ba875b45774ed24da15f34",
+    "dynamic_paths.py": "bd27b3ac07121d64a0e38f235402196b594d9b1c4ebbcd5aa1ba04dfa5e6a219",
+    "ingest_registry.py": "fc6407cba7f47b77d659b39aee1a9edbc70ead6472b3f51b275ac1e35f976c8c",
+    "negativity.py": "0cf8629ba53e589951677013f19bc906a3e2ba7170d4dce0730913169e41ca01",
+    "origins.py": "67374317900955c662b7d115aca6e832fc9d661eaf50235abfa611a10a35cab5",
+    "p0.json": "33ef4eb15b3d983ad45e07bd289605b99ac7df8cdfd012951f62a4038ab1fe1e",
+    "p1.json": "ac96ed0122eb860ef68377c532c2e4ad65d9849a4daeab93a9840c2e4fc20c58",
+    "p2.json": "6b9f6591b6a57531cae4b768e7faedeee01106b875e0ddca9a2ea4cb3dae4283",
+    "p3.json": "6e4c37acc74a7f325f747dbff7385c5a3c8ba3f85c6f271736b91ff1234380ee",
+    "p4.json": "e1572f0096c4d45c3fbc172842e2d151df636b091b883580590a423d45b5414d",
+    "p5.json": "3d37bf6212fa36b63c24ca42b8dddb7a492034c18be1feaaac130e502bbf9048",
+    "p6.json": "a0c5caad1375b46d744e4ab25624ab17e663f17ffcc79154ced29471b2a09538",
+    "path_report.py": "5842ccc797a974244deb91b2c1139e7ea3aef9078559918de868f1754f05864f",
+    "paths.py": "8b9b20d092da3e7df18265ed58d36f846696688763f5e9f07c0bd7456ba7d373",
+    "refit.py": "2465af15e8485e760fa69b1a75b9b028a708cf84e34be8fb01c9d27bc93002ca",
+    "rolling.py": "c7ff99e83ecd42c7a5a7c442c978deeb6ad969c315fa8ecde102864f7441dc58",
+    "score.py": "242cdd0cf10f56d1604997bdc44694381e29a307998c78199bc6921e5a013743",
+    "stance_train.py": "dc392053b633f13208e41a9a295414fb890025b6b4c7048f777b87f4437f2f42",
+    "tables.py": "db7c8a51cd0049d6fe484eec5cc3166f0a1afa0d39ccfcd08da008cf4d2a89f9",
+    "topic_replay.py": "a0d1ad5e969d8af09a5ae94846445d7d52ca52b95964fcf4e1a05464a302a86c",
+    "uv.lock": "eb64e3845932d46e171bec2c4e8c9db788b84bfc8298f151b084a54583598a91",
+    "v1_run.py": "04712c3c33e12065bba6f2111d07547b11e08ef4052da3ffce04717af77ea0f3"
+  },
+  "inputs": {
+    "audit-eligible-train-host-v1.csv": "88bc70d4fb9a7ee17a8afb7cd8597680f10105b9c0f6caa3579cf940db1770e1",
+    "final.json": "c4de0193bc117bcafc5c2dd203ecc1c4dcbf3dba11cf46052e3a52b18f33f52b",
+    "host_inputs_v3.parquet": "aab7f430a2dfb46613ae64f02deaa694b4cf681928f027fa5ef7b9ae40f8a7ad",
+    "labels-v1.parquet": "399643bda8762812919a34250b2760d2646a0fc8a0dbe71921e9b2797e8a3147",
+    "manifest.json": "a142a36eedfd9ba64d6c6d10a398965a6e6bd25845020d71a58148e36105858a",
+    "occasion-v1-episodes.parquet": "de518a9f8a7b74345895935c3d8715ad379670157954db3c1e3eadfdeb8eefb8",
+    "occasion-v1.parquet": "500c8dfb077501e77c2b844b9cfceae2697a559a28b5b6d6fe3d988d72f4fefc",
+    "registry.json": "105edfe35010c1358cce264791dd41b9197c554ee588f4f3c64ef5f8055a5f03",
+    "topic_bank.csv": "b73dece7a8be92c50c26fc5272b4bdaa327cc2bee053e414cafbe606c6f3b3f7"
+  },
+  "sealed_rows_read": 0,
+  "train": {
+    "answers": 654,
+    "appearances": 41,
+    "embeddings": "4869b8082b3ab667da79e9faf24be1c1e8d6b4d0e5c8334ecadd17bebe6468b3",
+    "questions": 336,
+    "row_digest": "d01bd64626d41bd4ed82e3c92864bb8399068e32463d4c0be26643dfb54748a5"
+  }
+}
