@@ -155,3 +155,32 @@ hides model signs. The 53 episode by three-way sign cells exceed the
 episode by negative versus nonnegative strata. The original signs,
 probabilities and seed remain in pilot-gold-r6/audit-design.json.
 Keep all earlier audits and screened host tables unchanged.
+
+## Question cue teacher and batch checks
+
+The TRAIN five-tag worker is retired. The reference fields remain in use.
+For a separately authorized cue pilot, `transform.host_teacher.review_cues`
+prepares a Haiku prompt from four fully approved round-4 examples.
+Supply the original screened mapping of question IDs to masked host text
+and the corresponding attribution mapping. Only framing and controversy
+enter the prompt. The prompt hash covers the rendered examples, rubric,
+schema and inference code. No answer text enters this path.
+
+Pilot and spot CSVs in runs/pilot are teacher records. Keep them with
+their draw JSON, per-round grades and freeze receipt. Preserve raw model
+responses under data/raw. Check the historical digests in
+[the receipt manifest](../report/question-tag-receipts.json). The seven
+sheets cover 60 distinct questions. Counting the six tuning rounds as
+180 different questions would inflate the gold count. Keep teacher records
+separate from the independent blind evaluation sample.
+
+A new cue pilot excludes all prior pilot and spot IDs and matching texts.
+Grade each field and record reasons on the seeded 30-question draw.
+Recheck with the same round number to lock the grades. Each cue must
+reach 90%. A changed prompt requires another round on the same draw.
+Only a passing freeze permits the scaling path with number=None.
+The worker processes the remaining questions in batches of at most 64.
+Each batch draws 5% rounded up by seeded hash and records the inclusion
+probability. The previous 30-question legacy check stays intact.
+A missing or failed spot grade stops the next batch. Change the rubric,
+prompt or schema and re-pilot after failure. Never modify a worker response.

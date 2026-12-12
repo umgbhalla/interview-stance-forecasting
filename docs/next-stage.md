@@ -60,3 +60,44 @@ IDs to the original membership list and join the screened questions by
 question ID, episode ID, date and attribution. Recompute per-question
 weights across linked labels. Do not score held-out questions under
 this registration.
+
+## Ben Affleck R6 development replay
+
+**R6 failed the recall check.** In the independent proxy review (#4973),
+the extractor recovered 6 of 58 reference stances, including 2 of 30
+negatives. Thirteen spans lay outside the frozen answers. Restricting to
+fully contained negative evidence still yielded only 1 of 18. These are
+sample counts. Keep these outputs diagnostic.
+Do not publish a model ranking or treat missing extractions as neutral.
+No held-out rows enter this run.
+
+Run from the project root with the pinned local inputs and TabPFN v2 checkpoint.
+
+```sh
+HF_HUB_OFFLINE=1 TABPFN_DISABLE_TELEMETRY=1 uv run --offline --locked --all-extras python scripts/host-r6.py
+```
+
+The script checks the label and tour hashes before fitting. It reads only the
+inclusion flag, IDs, date, attribution, stance and sign from the R6 label
+table. The membership export fixes the source-to-question mapping. The v3
+host table supplies the question features. Answer topic and target changes
+never enter the fit. Each question contributes one unit split over the
+eligible records that remain.
+
+| TRAIN track | Records | Questions | Outer questions by fold | Outer episodes | Outer tours |
+|---|---:|---:|---|---:|---:|
+| Publisher | 135 | 83 | 10, 15, 14 | 6 | 5 |
+| Inclusive | 141 | 88 | 16, 13, 15 | 11 | 9 |
+
+Only drift, question kNN and logistic enter nested selection. The ladder
+also evaluates the training prior and uniform chance, persistence and
+long-run mean, rule models, forests, boosting, TabPFN, own-history ridge
+and the hierarchical diagnostic. The host policy flag replaces the legacy
+controversy feature for rules and ensembles. For B2, missing directed
+propositions and out-of-scope questions have separate abstention reasons.
+B2 stays outside the fully paired score table.
+
+Each track under `runs/2026-12-12-dp-tab-r6` includes outer forecasts,
+paired episode and tour intervals, risk curves, B4 paths, B2 coverage and
+abstention reasons. Small cluster counts limit interval precision. These
+outputs describe the extracted sample only.
