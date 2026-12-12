@@ -1,5 +1,7 @@
 """M6 question-level evaluation for ordered twin outputs."""
 
+import re
+
 import numpy as np
 import pandas as pd
 
@@ -20,13 +22,21 @@ def metrics(y, p):
 
 
 def check_candidates(predictions):
-    if any(
-        name.strip().casefold() in {"llm", "llm-prior", "llm ceiling", "leak probe"}
-        for name in predictions
-    ):
-        raise ValueError(
-            "Historical LLM references are outside the candidate scoreboard"
-        )
+    """Reject both legacy IDs and display labels, including k annotations."""
+    for name in predictions:
+        label = re.sub(r"[-_\s]+", " ", name.strip().casefold())
+        base = re.split(r" *\(?k *= *", label, maxsplit=1)[0].strip()
+        if base in {
+            "llm",
+            "llm prior",
+            "llm ceiling",
+            "leak probe",
+            "llmtwin",
+            "llm twin",
+        }:
+            raise ValueError(
+                "Historical LLM references are outside the candidate scoreboard"
+            )
 
 
 def scoreboard(questions: pd.DataFrame, predictions: dict, *, seed=0, draws=1000):

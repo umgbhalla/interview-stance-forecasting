@@ -482,6 +482,8 @@ def comparison(cfg, cards, output):
         "Publisher labels are the primary track. The second track adds caption excerpts.",
         "Each track uses its own dates and validation rows. The difference between tracks cannot isolate the effect of captions.",
         "The human audit is pending. No held-out text entered evaluation.",
+        "Candidates use extracted evidence and deterministic scoring. The hybrid uses the median of up to five earlier topic stances.",
+        "Historical references only — LLM ceiling (k=5) and leak probe (k=0) are documented separately in `docs/llm_twin.md`. Neither enters these scores.",
         "",
         "| Track | C8 forecast | Log loss | Brier | Brier skill | Δ log loss vs drift [episode bootstrap 95% CI] |",
         "| --- | --- | ---: | ---: | ---: | ---: |",

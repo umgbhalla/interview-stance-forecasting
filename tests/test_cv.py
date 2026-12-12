@@ -189,9 +189,23 @@ def test_abstention_log_distinguishes_balanced_from_missing():
         abstention_log(q, {"unlogged": [None, 0]})
 
 
-@pytest.mark.parametrize("name", ["llm", "llm-prior", "LLM ceiling", "leak probe"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "llm",
+        "llm-prior",
+        "LLM ceiling",
+        "leak probe",
+        "LLM ceiling (k=5)",
+        "Leak probe (k=0)",
+        "LLMTwin(k=5)",
+        "LLMTwin k=0",
+        "llm_ceiling",
+        "leak-probe",
+    ],
+)
 def test_historical_references_cannot_be_ranked(name):
-    from decode_predict.score import scoreboard
+    from decode_predict.score import negativity_scores, scoreboard
 
     q = pd.DataFrame(
         {
@@ -203,6 +217,8 @@ def test_historical_references_cannot_be_ranked(name):
     )
     with pytest.raises(ValueError, match="references"):
         scoreboard(q, {name: [1]})
+    with pytest.raises(ValueError, match="references"):
+        negativity_scores(q.assign(episode_id="e"), {"drift": [0.5], name: [0.5]})
 
 
 def test_fold_without_provider_or_cache(tmp_path, monkeypatch):
