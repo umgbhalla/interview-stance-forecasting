@@ -28,14 +28,18 @@ scores also use P(negative). Macro-F1 scores all three signs and counts
 abstentions as errors. The registered procedure selected DriftTwin in
 every fold. The expanded comparisons are exploratory, with provisional
 labels, few clusters, overlapping training windows and no multiplicity
-correction. B0 and B2 are handled separately. No held-out use.
+correction. B2 has zero coverage, so the full B1–B3 floor remains unmeasured. No held-out use.
 
 ### Publisher
 
 Rung | Model | Log loss | Δ [95% CI] | Brier | Sign F1 | Coverage | AURC
 ---|---|---:|---:|---:|---:|---:|---:
+B0 | Uniform sign | 0.550 | +0.013 [-0.034, +0.037] | 0.180 | 0.236 | 100.0% | 0.559
+B0 | Train prior | 0.518 | -0.019 [-0.046, +0.019] | 0.167 | 0.283 | 100.0% | 0.305
+B0 | Population (no eligible distribution) | — | — | — | — | — | —
 B1 | Persistence | 0.829 | +0.292 [+0.040, +0.656] | 0.200 | 0.385 | 100.0% | 0.219
 B1 | Long-run mean | 0.518 | -0.019 [-0.046, +0.019] | 0.167 | 0.283 | 100.0% | 0.305
+B2 | Democratic platform (0/45) | — | — | — | — | 0.0% | —
 B3 | Question kNN | 0.438 | -0.099 [-0.188, -0.051] | 0.139 | 0.393 | 100.0% | 0.125
 B4 | FFT | 0.535 | -0.002 [-0.074, +0.094] | 0.171 | 0.283 | 100.0% | 0.192
 B4 | CORELS | 0.539 | +0.002 [-0.017, +0.033] | 0.177 | 0.278 | 100.0% | 0.287
@@ -54,8 +58,12 @@ B6 | Selected policy | 0.537 | +0.000 [+0.000, +0.000] | 0.175 | 0.283 | 100.0% 
 
 Rung | Model | Log loss | Δ [95% CI] | Brier | Sign F1 | Coverage | AURC
 ---|---|---:|---:|---:|---:|---:|---:
+B0 | Uniform sign | 0.539 | +0.013 [-0.086, +0.075] | 0.175 | 0.249 | 100.0% | 0.627
+B0 | Train prior | 0.503 | -0.023 [-0.052, -0.004] | 0.160 | 0.284 | 100.0% | 0.302
+B0 | Population (no eligible distribution) | — | — | — | — | — | —
 B1 | Persistence | 0.756 | +0.231 [-0.011, +0.481] | 0.190 | 0.456 | 100.0% | 0.230
 B1 | Long-run mean | 0.503 | -0.023 [-0.052, -0.004] | 0.160 | 0.284 | 100.0% | 0.302
+B2 | Democratic platform (0/54) | — | — | — | — | 0.0% | —
 B3 | Question kNN | 0.472 | -0.054 [-0.179, +0.051] | 0.150 | 0.337 | 100.0% | 0.179
 B4 | FFT | 0.532 | +0.006 [-0.071, +0.091] | 0.167 | 0.284 | 100.0% | 0.286
 B4 | CORELS | 0.512 | -0.013 [-0.058, +0.022] | 0.165 | 0.280 | 100.0% | 0.221
@@ -69,6 +77,46 @@ B6 prototype | HierarchicalNegativity | 0.582 | +0.056 [-0.098, +0.153] | 0.198 
 Primary | L2 logistic | 0.505 | -0.021 [-0.067, +0.010] | 0.161 | 0.109 | 98.1% | 0.800
 Primary | Own-history ridge | 0.702 | +0.176 [+0.065, +0.368] | 0.185 | 0.280 | 100.0% | 0.249
 B6 | Selected policy | 0.526 | +0.000 [+0.000, +0.000] | 0.168 | 0.264 | 70.4% | 0.198
+
+## B0 and B2 on Ben Affleck's training episodes
+
+B0 chance assigns one third to each sign. SHA-256 of `B0:{question_id}`
+breaks ties reproducibly for hard calls, with equal odds for each
+nonzero magnitude. The training prior uses unsmoothed sign shares in
+each fit prefix. Each question contributes one vote divided among its
+labels. The modal sign and its most frequent magnitude give the hard call.
+Here the B1 probability floor never binds, so B0 train prior and B1
+long-run mean coincide. Count this as one result when interpreting the ladder.
+
+For the population hook, join verified host-only `item_id`, `anchor_match`
+and `polarity` by question. Pass `priors={item_id: [Population(...)]}` to
+`floor_cv` or `write_track`. Supply the survey (GSS, ANES or Pew), variable,
+ISO publication date, source and sign shares in negative, neutral,
+positive order. Use the most recent release available by the fit cutoff.
+Polarity −1 reverses the order and +1 preserves it. Only `same_item` qualifies.
+The four same-item seeds in the [pairing spec](../research/qa_pairing_spec.md)
+lack verified dated distributions. Six broader matches cannot supply B0.
+
+Ben Affleck [declared his Democratic affiliation to Larry King on March 16, 2004](https://transcripts.cnn.com/show/lkl/date/2004-03-16/segment/00).
+The [codebook](../src/decode_predict/floor.py) pairs each directed policy
+target with a sign and text locator under its dated platform. The first
+prefix uses the [2004 platform](https://www.presidency.ucsb.edu/documents/2004-democratic-party-platform).
+The two later prefixes use the [2012 platform](https://www.presidency.ucsb.edu/documents/2012-democratic-party-platform).
+Only these two editions are coded. Outside their terms B2 abstains.
+
+The host topic and target must match an explicit proposition after case
+and whitespace normalization. For example, the 2012 platform supports
+ending the Iraq war. A reference to Iraq alone does not establish this
+proposition. No validation question carried one of the six policy topic
+tags. Political leadership, a country or an unspecified request to Congress
+does not identify a platform action. No answer text supplies the missing action.
+
+Inspect `camp-line.csv` and, if enabled, `population.csv` by source ID.
+B2 represents the platform position as a point mass at −1 or +1. It has
+no calibrated uncertainty. Abstentions carry sign 3, a reason and blank
+probabilities and stance. External scores use covered questions only,
+with the same 1e-15 log-loss clip. They do not enter paired comparisons,
+selection or the risk rankings. Dashes indicate unavailable estimates.
 
 ## Estimators
 

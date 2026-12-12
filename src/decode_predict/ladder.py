@@ -2,6 +2,7 @@
 
 RUNGS = {
     "chance": "B0",
+    "train-prior": "B0",
     "population": "B0",
     "last-stance": "B1",
     "majority": "B1",

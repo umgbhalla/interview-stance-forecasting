@@ -278,7 +278,8 @@ def retrieval_cv(rows):
     return pd.concat(parts, ignore_index=True), pd.DataFrame(trace)
 
 
-def write_track(rows, output, *, checkpoint):
+def write_track(rows, output, *, checkpoint, subject="ben-affleck", priors=None):
+    from .floor import floor_cv
     from .hierarchical_cv import hierarchical_cv
     from .host_eval import evaluate_predictions
     from .host_ladder import ladder_cv
@@ -305,8 +306,12 @@ def write_track(rows, output, *, checkpoint):
         ignore_index=True,
     )
     predictions["fit_end"] = predictions.fit_end.fillna(predictions.fold.map(cutoffs))
+    floor = floor_cv(rows, subject=subject, priors=priors)
+    external = floor[floor.model.isin(["camp-line", "population"])].copy()
+    base = floor[floor.model.isin(["chance", "train-prior"])].copy()
+    base["pred_stance"] = base.pred_stance.astype(int)
     predictions = pd.concat(
-        [predictions, ladder_cv(rows, checkpoint)], ignore_index=True
+        [predictions, ladder_cv(rows, checkpoint), base], ignore_index=True
     )
     if set(links.question_id) != set(predictions.question_id):
         raise ValueError("Validation questions differ from neighbor trace")
@@ -332,7 +337,49 @@ def write_track(rows, output, *, checkpoint):
     ) & matched_rows.pred_sign.ne(3)
     matched_rows.loc[always, "pred_sign"] = ordered.loc[always, "pred_sign"]
     matched, _ = evaluate_predictions(matched_rows)
-    return write_results(rows, output, predictions, selection, links, matched)
+    report = write_results(rows, output, predictions, selection, links, matched)
+    return report + "\n\n" + external_summary(external, output)
+
+
+def external_summary(external, output):
+    """Keep unsupported forecasts out of paired comparisons and confidence ranks."""
+    lines = [
+        "### External floors · covered questions only",
+        "",
+        "| Model | Covered | Coverage | P(negative) log loss | Brier | Sign accuracy |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for name, group in external.groupby("model"):
+        rung = RUNGS[name]
+        group.assign(rung=rung).to_csv(output / f"{name}.csv", index=False)
+        covered = group[group.pred_sign != 3]
+        n, total = covered.question_id.nunique(), group.question_id.nunique()
+        metrics = "— | — | —"
+        if n:
+            y = covered.sign < 0
+            p = covered.p_neg
+            losses = [
+                -np.log(np.maximum(np.where(y, p, 1 - p), 1e-15)),
+                (p - y) ** 2,
+                covered.sign.eq(covered.pred_sign),
+            ]
+            metrics = " | ".join(
+                f"{np.average(v, weights=covered.weight):.3f}" for v in losses
+            )
+        lines.append(
+            f"| [{rung} · {name}]({output.name}/{name}.csv) | {n}/{total} | {n / total:.1%} | {metrics} |"
+        )
+    if "population" not in set(external.model):
+        lines.append(
+            "| B0 · population (no linked distributions) | — | — | — | — | — |"
+        )
+    lines.extend(
+        [
+            "",
+            "Missing positions are abstentions. Covered-only scores cannot establish the full B1–B3 comparison.",
+        ]
+    )
+    return "\n".join(lines)
 
 
 def write_results(rows, output, predictions, selection, links, matched):
@@ -421,8 +468,11 @@ def build_report(subject, output, *, checkpoint):
             ),
             output / "publisher",
             checkpoint=checkpoint,
+            subject=cfg["subject"],
         ),
-        write_track(rows, output / "inclusive", checkpoint=checkpoint),
+        write_track(
+            rows, output / "inclusive", checkpoint=checkpoint, subject=cfg["subject"]
+        ),
     ]
     write_overview(output, cfg, features, path, sections)
 
@@ -445,9 +495,9 @@ The tracks have different validation questions and dates. Their difference canno
 
 | Rung | Host-question coverage |
 |---|---|
-| B0 | Separate floor comparison pending |
+| B0 | Uniform sign and training-prefix sign prior. Population requires an exact survey link |
 | B1 | Last topic sign and long-run sign mean |
-| B2 | Independent camp or peer response unavailable |
+| B2 | Declared camp platform on explicitly matched policy propositions |
 | B3 | Nearest earlier host questions |
 | B4 | FFT, CORELS, GOSDT and RuleFit with decision paths |
 | B5 | Random forest, gradient boosting and TabPFN |
