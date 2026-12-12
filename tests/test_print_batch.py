@@ -92,3 +92,30 @@ def test_pdf_line_spans_and_repeated_panel_question(monkeypatch):
     assert next(p for p in parts if p["index"] == 119)["start"] == len(
         "\fBEN AFFLECK: "
     )
+
+
+def test_date_provenance_keeps_proxies_out_of_shared_schema():
+    from decode_predict.print_context import date_sources
+
+    rows = [
+        {
+            "id": key,
+            "date": day,
+            "url": "https://example.org",
+            "format": "print_qa",
+            "date_basis": basis,
+        }
+        for key, day, basis in [
+            ("print-c061", "1997-11-01", "approximate month"),
+            ("print-c081", "2016-11-06", "publication proxy"),
+            ("print-c128", "2013-02-10", "ceremony date"),
+        ]
+    ]
+    context = contexts(rows)
+    dates = date_sources(rows, context).to_pylist()
+    assert "date_basis" not in context.column_names
+    assert [r["date_is_proxy"] for r in dates] == [True, True, False]
+    assert [r["date_is_approximate"] for r in dates] == [True, False, False]
+    assert not any(r["release_date_missing"] for r in dates)
+    with pytest.raises(ValueError, match="provenance"):
+        date_sources(rows[:-1], context)

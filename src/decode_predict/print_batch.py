@@ -15,7 +15,7 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from .print_context import contexts
+from .print_context import contexts, date_sources
 from .print_qa import PrintTurn, _lines, print_pairs, read_print_source
 
 OUT = Path("data/derived/ben-affleck/ingest-v2/print")
@@ -246,7 +246,9 @@ def build(registry, raw=RAW, out=OUT):
     for table, name in ((pairs, "turns"), (spans, "provenance")):
         pq.write_table(pa.Table.from_pylist(table), raw / (name + ".parquet"))
     pq.write_table(pa.Table.from_pylist(summary), out / "pair_counts.parquet")
-    pq.write_table(contexts(accepted), out / "appearance_context.parquet")
+    context = contexts(accepted)
+    pq.write_table(context, out / "appearance_context.parquet")
+    pq.write_table(date_sources(accepted, context), out / "appearance_dates.parquet")
     return summary
 
 

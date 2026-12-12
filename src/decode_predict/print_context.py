@@ -91,3 +91,28 @@ def contexts(rows):
         ]
     )
     return pa.Table.from_pylist(records, schema=schema)
+
+
+def date_sources(rows, context):
+    """Preserve the freeze-01 date basis separately from the shared context schema."""
+    by_id = {r["appearance_id"]: r for r in context.to_pylist()}
+    records = []
+    for row in rows:
+        key = row["id"]
+        item = by_id.pop(key)
+        if row["date"] != item["date"] or not row["date_basis"].strip():
+            raise ValueError("Appearance date or provenance mismatch")
+        records.append(
+            {
+                "appearance_id": key,
+                "date": item["date"],
+                "date_basis": row["date_basis"],
+                "date_is_proxy": key
+                not in {"print-bafta-2013", "print-c128", "print-c129"},
+                "date_is_approximate": key == "print-c061",
+                "release_date_missing": item["release_date"] is None,
+            }
+        )
+    if by_id:
+        raise ValueError("Missing appearance date provenance")
+    return pa.Table.from_pylist(records)
