@@ -150,7 +150,11 @@ def test_next_stage_selects_only_in_prefix_and_resamples_tours():
     from decode_predict.host_eval import evaluate_predictions
     from decode_predict.next_stage import comparisons, next_cv
 
-    rows = fixture()
+    rows = (
+        fixture()
+        .assign(ref_topic_parent="E01", ref_is_policy=False)
+        .drop(columns=["q_relationship", "q_framing", "q_controversy"])
+    )
     tours = pd.DataFrame(
         {"episode_id": list("0123456789"), "tour_id": list("aabbccddee")}
     )

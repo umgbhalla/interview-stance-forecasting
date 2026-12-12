@@ -1,5 +1,7 @@
 """Opt-in TRAIN protocol #4838. Never change the #4756 selection in place."""
 
+from typing import ClassVar
+
 import numpy as np
 import pandas as pd
 
@@ -12,7 +14,6 @@ from .primary import (
     Prefix,
     _check_rows,
     _expand,
-    _questions,
     calibrate,
     decide,
 )
@@ -44,9 +45,22 @@ def b3(fit, queries, k):
     return (n * rates + 0.5) / (n + 1.5)
 
 
+class TypedPrefix(Prefix):
+    """The v3 replacement for machine question tags, registered in #4916."""
+
+    tags: ClassVar[list[str]] = [
+        "q_target_type",
+        "ref_topic_parent",
+        "topic",
+        "q_format",
+    ]
+    indicator = "ref_is_policy"
+    inputs: ClassVar[list[str]] = [*KNN_COLUMNS, *tags, "q_length", indicator]
+
+
 def _predict(fit, valid):
-    q = _questions(valid)
-    probabilities, rates = Prefix(fit).forecast(q)
+    q = valid[TypedPrefix.inputs].drop_duplicates("question_id").reset_index(drop=True)
+    probabilities, rates = TypedPrefix(fit).forecast(q)
     probabilities.update({name: b3(fit, q, k) for name, k in NEIGHBORS.items()})
     idx = _expand(valid, q)
     return {key: p[idx] for key, p in probabilities.items()}, rates[idx]

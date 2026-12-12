@@ -23,6 +23,8 @@ targets and displays DriftTwin as B6 under the later owner mapping.
 
 The [CSV checksums](derived-sha256.txt) use paths relative to the private
 dataset root. The historical CSVs are under
-[the tabular run directory](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/tree/main/runs/2026-12-12-dp-tab).
+[the tabular run directory](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/tree/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab).
 Run `shasum -a 256 -c derived-sha256.txt` from a checkout of the dataset
 with the checksum file available there. The report images are included here.
+
+Verified all 63 CSVs against private dataset revision `787b174fc4cba8243aa9d0b043fd2570c23a48a4`.
