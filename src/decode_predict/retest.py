@@ -195,6 +195,10 @@ def _agreement(pairs, draws, seed):
     return w, agree, kappa
 
 
+class NoRetestPairs(ValueError):
+    """No independent canonical repeats meet the time and tour criteria."""
+
+
 def retest(rows, calls=None, *, draws=1000, seed=0):
     """Own-mode retest. Optional forced canonical sign per model, item, episode."""
     x, conflicts = observations(rows)
@@ -204,7 +208,7 @@ def retest(rows, calls=None, *, draws=1000, seed=0):
         gap.between(1, 60) & pairs.appearance_id_early.ne(pairs.appearance_id_late)
     ].copy()
     if pairs.empty:
-        raise ValueError("No independent retest pairs within 60 days")
+        raise NoRetestPairs("No independent retest pairs within 60 days")
     results = []
 
     def add(name, group):

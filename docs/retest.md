@@ -53,3 +53,43 @@ media for interpretation.
 
 No empirical ceiling is claimed without reviewed item links and repeat
 appearances. A topic match alone cannot establish a repeated item.
+
+## Measurement checks before pooling
+
+Use `measurement.measurement_report(rows, forecasts, grades, output, contrasts=contrasts, calls=calls)`
+on each approved TRAIN track. Supply chronological rows, complete outer
+forecasts, post-prediction grades keyed by source, episode, item and tour,
+and optional canonical forced calls as above. Define contrasts before
+examining outcomes. For instance, compare caption excerpts to publisher
+labels and junkets to talk shows using the frozen medium labels.
+
+```python
+contrasts = [
+    ("attribution_method", "caption_excerpt", "publisher_label"),
+    ("medium", "junket", "talk"),
+]
+```
+
+The report writes five tables.
+
+- `grades.csv` counts evidence records in the input track.
+- `accuracy-ab.csv` restricts accuracy to grade A or B, sharing each
+  question's weight among its remaining labels. Abstentions count as misses.
+- `cold-start.csv` retains the complete validation frame, including
+  contested evidence. It reports prior coverage for both topic and item.
+- `retest.csv` includes verified contested evidence and reports missing
+  agreement when no independent repeats qualify.
+- `mode-contrasts.csv` compares verified canonical signs for the same
+  item and tour across distinct appearances one to 60 days apart.
+  Positive differences mean a larger share on the first side. Average
+  pairs within each item and tour, then average items within tour, then
+  average tours equally.
+
+The joint statistic is the maximum absolute difference across the three
+sign shares. The test assumes that the two sides are exchangeable within
+an independent tour under the null. Swap all differences within each tour
+together. Enumerate all swaps up to 16 tours. Above 16, use 9,999 random
+swaps with seed 0 and a plus-one correction. One tour or no matches gives
+no p-value. Tests are exploratory and unadjusted across contrasts.
+A large p-value cannot establish equivalence or authorize pooling.
+No R6 results are used for this check.
