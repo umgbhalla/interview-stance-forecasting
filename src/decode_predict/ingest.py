@@ -65,21 +65,62 @@ def captions(root, s):
     )
 
 
-def published(root, s, cfg):
-    path = root / (s["id"] + ".html")
+def fetch(path, url):
     if not path.exists():
         path.write_bytes(
-            httpx.get(s["url"], follow_redirects=True, timeout=30)
-            .raise_for_status()
-            .content
+            httpx.get(url, follow_redirects=True, timeout=30).raise_for_status().content
         )
-    page = LexborHTMLParser(path.read_bytes())
+    return LexborHTMLParser(path.read_bytes())
+
+
+def rose(root, s):
+    url = s["url"]
+    page = fetch(root / (s["id"] + ".meta"), url)
+    aired = next(
+        i.text() for i in page.css("i") if re.search(r"\d{2}/\d{2}/\d{4}", i.text())
+    )
+    page_url = page.css_first(".transcript").attributes["data-url"]
+    transcript = fetch(root / (s["id"] + ".html"), page_url)
+    turns = []
+    start, end = s["seconds"]
+    for d in transcript.css("dd"):
+        if not d.css_first(f'a[href="/guests/{s["guest"]}"]'):
+            continue
+        text = " ".join(
+            t.text()
+            for t in d.css("span[data-time]")
+            if start <= int(t.attributes["data-time"]) / 1000 < end
+        )
+        if text:
+            turns.append(text)
+    return (
+        url,
+        page.css_first("title").text().strip(),
+        parse(aired).date(),
+        None,
+        "publisher_label",
+        turns,
+    )
+
+
+def published(root, s, cfg):
+    if "guest" in s:
+        return rose(root, s)
+    path = root / (s["id"] + ".html")
+    page = fetch(path, s["url"])
     aired = page.css_first(".cnnBodyText")
     if aired:
         when = parse(aired.text().split(" - ")[0].removeprefix("Aired ")).date()
         title = " — ".join(
             page.css_first(c).text() for c in [".cnnTransStoryHead", ".cnnTransSubHead"]
         )
+    elif not page.css_first("time[datetime]"):
+        when = date.fromisoformat(
+            page.css_first('meta[property="article:published_time"]').attributes[
+                "content"
+            ][:10]
+        )
+        title = page.css_first("title").text().strip()
     else:
         when = date.fromisoformat(
             page.css_first("time[datetime]").attributes["datetime"][:10]
@@ -88,6 +129,13 @@ def published(root, s, cfg):
     labels = "|".join(map(re.escape, [cfg["name"], *cfg["aliases"]]))
     turns = []
     for p in page.css(s["selector"]):
+        if "label" in s:
+            line = " ".join(p.text().split())
+            if line.startswith(s["label"]):
+                text = line.removeprefix(s["label"]).strip()
+                if text and not text.startswith("(As "):
+                    turns.append(text)
+            continue
         for br in p.css("br"):
             br.replace_with("\n")
         for line in p.text().splitlines():
@@ -159,7 +207,7 @@ def frozen_ingest(root, out, cfg):
         )
     with path.open() as f:
         manifest = list(csv.DictReader(f))
-    split, digest = freeze(manifest, out / "splits.json")
+    split, digest = freeze(manifest, out / "splits.json", cfg.get("frozen_held_out"))
     if digest != cfg["split_sha256"]:
         raise ValueError("Split checksum mismatch")
     sources = [s for s in cfg["sources"] if s["id"] in split["train"]]
