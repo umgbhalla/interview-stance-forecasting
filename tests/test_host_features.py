@@ -287,7 +287,17 @@ def test_offline_host_report_without_answer_or_provider(tmp_path, monkeypatch):
     assert text.index("Sign macro-F1") < text.index("Secondary five-class")
     for track in ["publisher", "inclusive"]:
         scores = pd.read_csv(out / track / "scores.csv")
+        camp = pd.read_csv(out / track / "camp-line.csv")
+        assert camp.rung.eq("B2").all() and camp.pred_sign.eq(3).all()
+        assert camp.p_neg.isna().all() and camp.abstention_reason.notna().all()
+        assert (
+            scores.loc[scores.model.isin(["chance", "train-prior"]), "rung"]
+            .eq("B0")
+            .all()
+        )
         assert set(scores.model) == {
+            "chance",
+            "train-prior",
             "selected",
             "logistic",
             "content",
@@ -309,7 +319,13 @@ def test_offline_host_report_without_answer_or_provider(tmp_path, monkeypatch):
         assert paths.groupby("question_id").model.nunique().eq(4).all()
         predictions = pd.read_csv(out / track / "predictions.csv")
         assert predictions.groupby("source_id").fold.nunique().eq(1).all()
-        assert predictions.groupby("question_id").model.nunique().eq(15).all()
+        assert (
+            predictions.groupby("question_id")
+            .model.nunique()
+            .eq(scores.model.nunique())
+            .all()
+        )
+        assert set(camp.source_id) == set(predictions.source_id)
         assert predictions.date.gt(predictions.fit_end).all()
         assert scores.loc[scores.model == "drift", "rung"].eq("B6").all()
         assert scores.valid_draws.max() == 1000

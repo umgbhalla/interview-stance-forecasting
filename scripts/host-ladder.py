@@ -52,7 +52,7 @@ def main():
         raise ValueError("Feature scope changed")
     rows = rows.merge(features, on="question_id", validate="many_to_one")
     sections = [
-        "# C9 TRAIN outer estimates on #4756\n\nProvisional labels. The frozen selection is unchanged. B2 lacks an independent peer panel. Paired 95% intervals resample whole episodes 1,000 times. See docs/host-eval.md for methods."
+        "# C9 TRAIN outer estimates on #4756\n\nProvisional labels. The frozen selection is unchanged. B2 uses dated Democratic platforms for Ben Affleck and abstains outside matched policies. Paired 95% intervals resample whole episodes 1,000 times. See docs/host-eval.md for methods."
     ]
     for track, subset in [
         ("publisher", rows.loc[rows.attribution_method == "publisher_label"]),
