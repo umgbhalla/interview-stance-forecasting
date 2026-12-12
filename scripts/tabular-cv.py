@@ -17,7 +17,7 @@ from decode_predict.tabular import (
     build_t2,
     tabpfn_checkpoint,
 )
-from decode_predict.tabular_cv import write_comparison
+from decode_predict.tabular_cv import missing_counts, write_comparison
 
 
 def run_track(t1, t3, dates, cfg, out):
@@ -51,8 +51,25 @@ def run_track(t1, t3, dates, cfg, out):
     q = pd.concat(parts, ignore_index=True)
     write_comparison(q, answers, out)
     q.join(pd.DataFrame(answers)).to_csv(out / "tabular-predictions.csv", index=False)
+    counts = missing_counts(q, missing)
+    pd.DataFrame(counts).to_csv(out / "hybrid-missing.csv", index=False)
+    with (out / "tabular.md").open("a") as report:
+        report.write("\n## Missing M5 quote inputs by fold\n\n")
+        for row in counts:
+            report.write(
+                f"- Fold {row['fold']} {row['stage']} had {row['missing_llm']} missing inputs out of {row['inputs']}.\n"
+            )
     pd.DataFrame(
-        missing, columns=["fold", "stage", "topic", "date", "reason", "prompt_hash"]
+        missing,
+        columns=[
+            "fold",
+            "stage",
+            "topic",
+            "date",
+            "reason",
+            "prompt_hash",
+            "missing_inputs",
+        ],
     ).to_csv(out / "quote-abstentions.csv", index=False)
 
 

@@ -54,7 +54,7 @@ the same training history and outputs follow input order.
 Use the quote twin from the LLM lane. Supply chronological train T1 and
 train T3, plus the complete list of training episode dates from the
 frozen manifest. Reuse the cache in `runs/llm_cache` between folds.
-Uncached predictions call Sonnet and require a runtime API key.
+Use the completed response cache from @dp-dyn, who owns all LLM calls.
 
 ```python
 from decode_predict.cv import folds
@@ -74,8 +74,10 @@ The default hybrid uses the depth-3 tree. Pass `model=` for another
 learned backend. For each training date, the quote twin sees only earlier
 training dates, with just date, topic and quote. For each validation fold
 it sees only the fit block. It receives topic and date as the query.
-Missing quote features use -3, outside the stance range. Zero remains
-neutral. A topic with no earlier evidence never triggers a prompt.
+Missing quote stances use NaN with a boolean `missing_llm` column.
+The depth-3 tree handles NaN directly. Other backends impute the most
+frequent observed training value and omit an entirely missing column.
+Zero remains neutral. A topic with no earlier evidence never triggers a prompt.
 `hybrid.quote_abstentions` records one entry per missing date and topic
 in each fit or prediction call. It distinguishes absent evidence from a
 quote twin abstention. The tree still returns a stance.
@@ -92,7 +94,7 @@ Use the matching config and local directory containing the frozen
 `manifest.csv`, `splits.json`, `t1.parquet` and `t3.parquet`. For #4530
 the private dataset revision is `ab91ee16253523c977614d2509a56e9e771ab30f`.
 The runner verifies the split checksum, training IDs and dates before fitting.
-Use the runtime environment for any uncached calls.
+Run from the repository root with the completed cache and no provider key.
 
 ```sh
 TABPFN_DISABLE_TELEMETRY=1 uv run --locked --extra tabular scripts/tabular-cv.py \
@@ -112,6 +114,8 @@ different validation rows. Compare models within each track.
   `tabular-abstentions.csv` gives one reason per missing final prediction.
   `quote-abstentions.csv` records missing M5 features separately. Repeated
   prefixes across folds can log the same date and topic more than once.
+  `missing_inputs` gives the number of records affected by a missing
+  topic and date. `hybrid-missing.csv` counts fit and validation rows per fold.
 
 The #4530 comparison used the revised Sonnet prompt and provider diagnostics
 from `lane/dp-diagnose` at `c70ee75`. Integrate that lane before reproducing

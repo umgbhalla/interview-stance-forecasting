@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -67,7 +68,10 @@ def test_hybrid(records, questions):
         frame = frame[frame.topic.isin(["t0", "t4"])].copy()
         frame[list(FEATURES)] = 0
         return frame.assign(
-            quote_stance=frame.topic.map({"t4": 2}).fillna(-2), axis_1=0, axis_2=1
+            quote_stance=frame.topic.map({"t4": 2}).fillna(-2),
+            axis_1=0,
+            axis_2=1,
+            missing_llm=False,
         )
 
     model.fit(T2(augmented(table.examples), augmented(table.snapshots)))
@@ -96,7 +100,6 @@ def test_split_guard(records):
 
 
 def test_corels_default_only():
-    import numpy as np
     from corels import CorelsClassifier
 
     x = np.array([[0], [1]] * 10, dtype=np.uint8)
@@ -131,14 +134,18 @@ def test_hybrid_prefix_and_fold_boundaries(monkeypatch):
     matrix = twin._matrix
 
     def capture(frame):
-        matrices.append(frame[list(HYBRID)].to_numpy().tolist())
+        assert frame.missing_llm.dtype == bool
+        assert frame.missing_llm.equals(frame.quote_stance.isna())
+        matrices.append(frame[list(HYBRID)].to_numpy(dtype=float))
         return matrix(frame)
 
     monkeypatch.setattr(twin, "_matrix", capture)
     twin.fit(train)
-    assert matrices[0][:3] == [[-3, 0, 0], [-3, 1, 0], [-3, 0, 1]]
-    assert matrices[0][3:5] == [[2, 0, -2]] * 2
-    assert matrices[0][5] == [2, 0, 1]
+    np.testing.assert_equal(
+        matrices[0][:3], [[np.nan, 0, 0, 1], [np.nan, 1, 0, 1], [np.nan, 0, 1, 1]]
+    )
+    np.testing.assert_equal(matrices[0][3:5], [[2, 0, -2, 0]] * 2)
+    np.testing.assert_equal(matrices[0][5], [2, 0, 1, 0])
     q = pd.DataFrame(
         {
             "topic": ["new", "books"],
@@ -149,11 +156,11 @@ def test_hybrid_prefix_and_fold_boundaries(monkeypatch):
         index=[3, 3],
     )
     assert len(twin.predict(q)) == 2
-    assert matrices[-1] == [[-3, 0, 1], [2, 0, 1]]
+    np.testing.assert_equal(matrices[-1], [[np.nan, 0, 1, 1], [2, 0, 1, 0]])
     assert twin.quote_abstentions[-1]["reason"].startswith("No prior")
     monkeypatch.setattr(twin.llm, "predict", lambda inputs: [0, None])
     twin.predict(q.assign(topic=["books", "music"]))
-    assert matrices[-1] == [[0, 0, 1], [-3, 0, 1]]
+    np.testing.assert_equal(matrices[-1], [[0, 0, 1, 0], [np.nan, 0, 1, 1]])
     assert twin.quote_abstentions[-1]["topic"] == "music"
     assert twin.quote_abstentions[-1]["reason"].startswith("Quote twin")
     twin.llm.diagnostics = [
@@ -163,9 +170,33 @@ def test_hybrid_prefix_and_fold_boundaries(monkeypatch):
     twin.predict(q.assign(topic=["books", "music"]))
     assert twin.quote_abstentions[-1]["reason"] == "parse_failure"
     assert twin.quote_abstentions[-1]["prompt_hash"] == "abc"
+    twin.predict(q.assign(topic=["unseen", "unseen"]))
+    assert twin.quote_abstentions[-1]["missing_inputs"] == 2
     with pytest.raises(ValueError, match="follow"):
         twin.predict(train)
     with pytest.raises(ValueError, match="train split"):
         HybridTwin(Quotes(), t3.assign(split="held-out")).fit(train)
     with pytest.raises(ValueError, match="T3 axes"):
         HybridTwin(Quotes(), t3.iloc[1:]).fit(train)
+
+
+@pytest.mark.parametrize("model", ["tree", "random-forest"])
+def test_missing_quote_with_neutral_and_invalid_inputs(model, records):
+    t = build_t2(records)
+    for frame in (t.examples, t.snapshots):
+        frame["quote_stance"] = np.where(frame.topic.eq("t0"), np.nan, 1.0)
+        frame["missing_llm"] = frame.quote_stance.isna()
+        frame[["axis_1", "axis_2"]] = 0
+    twin = TabularTwin(model, hybrid=True)
+    twin.fit(t)
+    x = twin._matrix(t.examples)
+    column = twin.columns.index("quote_stance")
+    if model == "tree":
+        assert np.isnan(x[0, column])
+    else:
+        assert x[0, column] == 1
+    assert x[0, twin.columns.index("missing_llm")] == 1
+    with pytest.raises(ValueError, match="flag"):
+        twin._matrix(t.examples.assign(missing_llm=False))
+    with pytest.raises(ValueError, match="nonfinite"):
+        twin._matrix(t.examples.assign(axis_2=np.nan))

@@ -110,3 +110,19 @@ def _markdown(scores, topic):
         cells = [f"**{v:.1%}**" if v > r.majority else f"{v:.1%}" for v in r.iloc[1:]]
         lines.append(f"{name} | {int(r.n)} | " + " | ".join(cells))
     return "\n".join(lines) + "\n"
+
+
+def missing_counts(questions, events):
+    """Count records affected by each missing feature, including repeated topics."""
+    counts = []
+    for fold, rows in questions.groupby("fold"):
+        for stage, total in (("fit", int(rows.fit_n.iloc[0])), ("predict", len(rows))):
+            n = sum(
+                event["missing_inputs"]
+                for event in events
+                if event["stage"] == stage and event["fold"] == fold
+            )
+            counts.append(
+                {"fold": int(fold), "stage": stage, "inputs": total, "missing_llm": n}
+            )
+    return counts

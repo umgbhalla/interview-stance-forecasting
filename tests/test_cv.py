@@ -142,6 +142,9 @@ def test_cv_report(tmp_path, monkeypatch):
 
     def predict(fit, valid, *args):
         q = valid.rename(columns={"source_id": "question_id", "stance": "gold_stance"})
+        log, fold = args[-2:]
+        if fold == 1:
+            log.append({"fold": fold, "stage": "predict", "missing_inputs": len(valid)})
         return q.assign(covered=True), {"majority": [1] * len(valid)}
 
     monkeypatch.setattr(cv, "predict_fold", predict)
@@ -151,6 +154,10 @@ def test_cv_report(tmp_path, monkeypatch):
     card = json.loads((tmp_path / "publisher" / "scorecard.json").read_text())
     assert card["rows"][0]["accuracy"] == 1
     assert card["quality"]["either_hits"] == 6
+    assert card["quality"]["hybrid_missing"][1]["missing_llm"] == 2
+    assert (
+        "2 of 6 validation inputs" in (tmp_path / "publisher" / "README.md").read_text()
+    )
     assert (tmp_path / "publisher" / "predictions.csv").read_text().count("\n") == 7
     inclusive = json.loads((tmp_path / "inclusive" / "scorecard.json").read_text())
     assert inclusive["quality"]["records"] == 9
