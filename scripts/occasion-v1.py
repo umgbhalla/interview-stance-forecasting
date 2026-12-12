@@ -22,7 +22,9 @@ def main():
     if sha(args.labels) != LABELS or sha(context) != CONTEXT:
         raise ValueError("expected #5239 labels and hearing-deduplicated TRAIN context")
     # Keep all appearances so later eligibility filters cannot change the features.
-    rows = pd.read_parquet(args.labels, columns=KEYS + ["episode_id", "split"])
+    rows = pd.read_parquet(
+        args.labels, columns=KEYS + ["episode_id", "split", "model_eligible"]
+    )
     if not rows.split.eq("train").all() or rows.isna().any().any():
         raise ValueError("expected complete TRAIN identifiers")
     keys = rows[KEYS].drop_duplicates()
@@ -40,6 +42,15 @@ def main():
     print(rows.episode_id.nunique(), "episodes", len(result), "appearances")
     print(result.occasion.value_counts())
     print(out, sha(out))
+
+    # Two CNN episode IDs share one appearance. Keep appearance_id for grouping.
+    episodes = rows.loc[rows.model_eligible, ["episode_id", *KEYS]].drop_duplicates()
+    view = episodes.merge(result, on=KEYS, how="left", validate="many_to_one")
+    if len(view) != 44 or view.appearance_id.nunique() != 43:
+        raise ValueError("unexpected #5239 episode coverage")
+    crosswalk = args.tables / "occasion-v1-episodes.parquet"
+    view.sort_values("episode_id").to_parquet(crosswalk, index=False)
+    print(crosswalk, sha(crosswalk))
 
 
 if __name__ == "__main__":
