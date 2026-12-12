@@ -72,13 +72,17 @@ def extract(cfg, row, name, *, system=None):
     if system is not None:
         prompt = prompt.removeprefix(RULES)
     out = model.ask(ROOT, name, prompt, FIELDS, system=system)
+    restore_names(out, restore)
+    out["request_key"] = model.request_key(name, prompt, FIELDS, system=system)
+    return out
+
+
+def restore_names(out, restore):
     for s in out["stances"]:
         for key in ("target", "claim", "evidence_span", "comparison_roles"):
             s[key] = re.sub(
                 r"\b(?:PERSON_\d+|SPEAKER)\b", lambda m: restore.get(m[0], m[0]), s[key]
             )
-    out["request_key"] = model.request_key(name, prompt, FIELDS, system=system)
-    return out
 
 
 def main():
