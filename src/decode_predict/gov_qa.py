@@ -8,11 +8,12 @@ from dataclasses import dataclass
 GPO_LABEL = re.compile(
     r"^    (?P<label>The Chairman|The Chair|Chairman [A-Za-z'-]+|"
     r"(?:Mr\.|Mrs\.|Ms\.|Dr\.|Senator|Ambassador) [A-Za-z'-]+"
-    r"(?: of [A-Za-z ]+)?)[.](?=\s)",
+    r"(?: of [A-Za-z ]+)?)[.](?=\s|--)",
     re.MULTILINE,
 )
 PANEL_LABEL = re.compile(
-    r"^[ \t\f]*(?P<label>(?:MR|MS|DR|SEN|AMB)\. [A-Z'-]+|Q):(?=\s)", re.MULTILINE
+    r"^[ \t\f]*(?P<label>(?:MR|MS|DR|SEN|AMB)\. [A-Z'-]+|[A-Z][A-Z. ()-]+|Q):(?=[ \t])",
+    re.MULTILINE,
 )
 
 
@@ -46,7 +47,11 @@ def parse(source, pattern):
 def pairs(episode, date, turns, hosts, links):
     """Use explicit links by source line so other witnesses never supply a prompt."""
     by_line = {turn.line: turn for turn in turns}
-    answers = [turn for turn in turns if turn.label.casefold() == "mr. affleck"]
+    answers = [
+        turn
+        for turn in turns
+        if turn.label.casefold() in {"mr. affleck", "ben affleck"}
+    ]
     if not answers or {a.line for a in answers} != links.keys():
         raise ValueError("Review all and only labelled Affleck turns")
     for index, answer in enumerate(answers):
@@ -56,7 +61,7 @@ def pairs(episode, date, turns, hosts, links):
             not host
             or host.line >= answer.line
             or host.label not in hosts
-            or host.label.casefold() == "mr. affleck"
+            or host.label.casefold() in {"mr. affleck", "ben affleck"}
         ):
             raise ValueError(f"Invalid host for line {answer.line}")
         yield {

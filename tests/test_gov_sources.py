@@ -144,3 +144,117 @@ def test_occasion_uses_only_primary_metadata(tmp_path, monkeypatch):
             is row["trigger_event"]
             is None
         )
+
+
+def test_named_panel_and_interruptions():
+    from decode_predict.gov_qa import GPO_LABEL, PANEL_LABEL, pairs, parse
+
+    source = (
+        "JENNIFER COOKE: Why?\nBEN AFFLECK: Because.\n"
+        "SENATOR JOHN KERRY (D-MA): Another speaker.\nMR. AFFLECK: Bye."
+    )
+    turns = list(parse(source, PANEL_LABEL))
+    rows = list(
+        pairs("gov-test", "2010-01-01", turns, {"JENNIFER COOKE"}, {2: 1, 4: None})
+    )
+    assert [r["text"] for r in rows] == ["Because.", "Bye."]
+    assert [r["question"] for r in rows] == ["Why?", None]
+    assert [
+        t.text
+        for t in parse("    Dr. Guest. Wait----\n    Mr. Affleck.--yes.", GPO_LABEL)
+    ] == ["Wait----", "--yes."]
+
+
+def test_freeze_rejects_unapproved_sources(monkeypatch):
+    import json
+
+    from decode_predict import gov_batch
+
+    row = {"id": "gov-test", "date": "2010-01-01", "sha256": "abc"}
+    for sealed in (True, False):
+        blob = json.dumps(
+            {
+                "candidates": [{**row, "lane": "gov", "sealed": sealed}],
+                "train": ["gov-test"],
+                "held_out_v2": [],
+            }
+        ).encode()
+        monkeypatch.setattr(gov_batch, "FREEZE", sha256(blob).hexdigest())
+        with pytest.raises(ValueError, match="Changed freeze"):
+            gov_batch.approved_ids(blob + b" ", [row])
+        if sealed:
+            with pytest.raises(ValueError, match="Unapproved"):
+                gov_batch.approved_ids(blob, [row])
+        else:
+            assert gov_batch.approved_ids(blob, [row]) == {"gov-test"}
+            with pytest.raises(ValueError, match="Unapproved"):
+                gov_batch.approved_ids(blob, [{**row, "date": "2010-01-02"}])
+
+
+def test_local_hearing_replay(tmp_path, monkeypatch):
+    import re
+    from itertools import combinations
+
+    import pyarrow.parquet as pq
+
+    from decode_predict import gov_batch
+
+    if (
+        not (gov.MANIFEST.parent.parent / "freeze-01/registry.json").exists()
+        or not (gov.RAW / "csis.pdf").exists()
+    ):
+        pytest.skip("Local frozen ECI source files unavailable")
+    monkeypatch.setattr(gov_batch, "RAW", tmp_path)
+    # Keep the registry and inventory reads pinned. Redirect derived writes only.
+    write = pq.write_table
+    monkeypatch.setattr(
+        pq, "write_table", lambda table, path: write(table, tmp_path / path.name)
+    )
+    gov_batch.main()
+    answers = pq.read_table(tmp_path / "turns.parquet").to_pylist()
+    provenance = pq.read_table(tmp_path / "provenance.parquet").to_pylist()
+    lookup = {(r["episode_id"], r["line"]): r for r in provenance}
+    assert len(lookup) == len(provenance) == 117
+    sources = {
+        k: (tmp_path / (k + ".txt")).read_bytes().decode() for k in gov_batch.LINKS
+    }
+    for p in provenance:
+        source = sources[p["episode_id"]]
+        # Publisher line numbers count LF only, never embedded form feeds.
+        assert p["label"] in source.split("\n")[p["line"] - 1]
+        assert " ".join(source[p["start"] : p["end"]].split()) == p["text"]
+        assert not re.search(
+            r"GRAPHIC|Prepared Statement|<script|\[The statement|\(END\)|SENATOR JOHN KERRY",
+            p["text"],
+        )
+    for r in answers:
+        k = r["episode_id"]
+        a = lookup[k, r["answer_index"]]
+        assert (
+            a["label"].upper() in ("BEN AFFLECK", "MR. AFFLECK")
+            and a["text"] == r["text"]
+        )
+        if r["question_id"]:
+            h = lookup[k, r["host_index"]]
+            assert (
+                h["text"] == r["question"]
+                and h["end"] < a["start"]
+                and "AFFLECK" not in h["label"].upper()
+            )
+        else:
+            assert r["question"] is None and r["host_index"] is None
+    assert len(answers) == 76 and sum(bool(r["question"]) for r in answers) == 48
+    assert len({r["question_id"] for r in answers if r["question"]}) == 41
+    contexts = pq.read_table(tmp_path / "appearance_context.parquet").to_pylist()
+    assert len({r["appearance_id"] for r in contexts}) == 5
+    shingles = {}
+    for k in sources:
+        w = re.findall(
+            r"\w+",
+            " ".join(r["text"] for r in answers if r["episode_id"] == k).casefold(),
+        )
+        shingles[k] = {tuple(w[i : i + 5]) for i in range(len(w) - 4)}
+    assert (
+        max(len(a & b) / len(a | b) for a, b in combinations(shingles.values(), 2))
+        < 0.30
+    )

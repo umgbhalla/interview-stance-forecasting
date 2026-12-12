@@ -52,5 +52,31 @@ def candidates(directory=MANIFEST.parent):
     return pa.Table.from_pylist(rows, schema=SCHEMA)
 
 
+def appearance_context():
+    """Use the primary publisher ID per event for the lane handoff to C7."""
+    fields = "appearance_id date medium occasion occasion_secondary project_promoted initiated_by host_stance_prior trigger_event trigger_date trigger_source appearance_source release_date release_source"
+    schema = pa.schema(
+        [(key, pa.string()) for key in fields.split()]
+        + [
+            ("days_to_release", pa.int64()),
+            ("days_since_trigger", pa.int64()),
+            ("promotional", pa.bool_()),
+        ]
+    )
+    return pa.Table.from_pylist(
+        [
+            {
+                **row,
+                "appearance_id": row["episode_id"],
+                "date": row["date"].isoformat(),
+                "appearance_source": row["source_url"],
+                "promotional": False,
+            }
+            for row in candidates().to_pylist()
+        ],
+        schema=schema,
+    )
+
+
 if __name__ == "__main__":
     pq.write_table(candidates(), CANDIDATES)
