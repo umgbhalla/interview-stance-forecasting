@@ -38,9 +38,16 @@ def request_schema(fields):
     }
 
 
-def request_key(model, prompt, fields, *, system=None):
+def request_key(model, prompt, fields, *, system=None, extended=False):
     if system is not None:
         prompt = {"system": system, "user": prompt}
+    if extended:
+        prompt = {
+            "input": prompt,
+            "thinking": "adaptive",
+            "effort": "max",
+            "max_tokens": 32768,
+        }
     return sha256(
         json.dumps([model, prompt, request_schema(fields)]).encode()
     ).hexdigest()
@@ -52,9 +59,9 @@ def _store(path, result):
     Path(tmp.name).replace(path)
 
 
-def ask(root, model, prompt, fields, *, system=None):
+def ask(root, model, prompt, fields, *, system=None, extended=False):
     schema = request_schema(fields)
-    key = request_key(model, prompt, fields, system=system)
+    key = request_key(model, prompt, fields, system=system, extended=extended)
     # Keep evidence transforms separate from retired prediction receipts.
     shared = Path(os.environ.get("DP_LLM_CACHE", "runs/llm_cache")) / "transforms"
     cache = shared / "responses"
@@ -72,16 +79,22 @@ def ask(root, model, prompt, fields, *, system=None):
         options["system"] = [
             {"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}
         ]
-    msg = client().messages.create(
-        **options,
+    options.update(
         model=model,
-        max_tokens=1600,
+        max_tokens=32768 if extended else 1600,
         messages=[{"role": "user", "content": prompt}],
         output_config={
-            "effort": "low",
+            "effort": "max" if extended else "low",
             "format": {"type": "json_schema", "schema": schema},
         },
     )
+    if extended:
+        with client().messages.stream(
+            **options, thinking={"type": "adaptive"}, timeout=600
+        ) as stream:
+            msg = stream.get_final_message()
+    else:
+        msg = client().messages.create(**options)
     if hasattr(msg, "usage"):
         usage = shared / "usage"
         usage.mkdir(exist_ok=True)
@@ -89,6 +102,11 @@ def ask(root, model, prompt, fields, *, system=None):
             usage / path.name,
             {
                 "model": msg.model,
+                **(
+                    {"thinking_mode": "adaptive", "effort": "max", "max_tokens": 32768}
+                    if extended
+                    else {}
+                ),
                 "stop_reason": msg.stop_reason,
                 **msg.usage.model_dump(mode="json"),
             },
