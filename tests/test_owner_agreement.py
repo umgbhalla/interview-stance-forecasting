@@ -27,16 +27,14 @@ def fixture():
     return mapping, owner
 
 
-def test_owner_bounds():
+def test_owner_votes():
     mapping, owner = fixture()
     for i in range(6):
         summary, _ = compare(mapping, owner[::-1])
         assert summary["keep_drop"] == [21, 21]
         assert summary["sign_on_mutual_keeps"] == [18 - i, 18]
-        assert summary["joint_24_bounds"] == [21 - i, 24 - i]
-        assert summary["selection"] == (
-            "opus" if i <= 1 else "owner" if i >= 5 else "unresolved"
-        )
+        assert summary["joint"] == [21 - i, 21]
+        assert summary["overrides"] == 24
         owner[i]["owner_sign"] = "-1"
 
 
@@ -48,3 +46,12 @@ def test_missing_duplicate_and_blank_votes():
     owner[0]["owner_sign"] = ""
     with pytest.raises(ValueError):
         compare(mapping, owner)
+
+
+def test_partial_overrides():
+    mapping, owner = fixture()
+    owner[1].update(owner_real_stance="", owner_sign="")
+    owner[2]["owner_sign"] = "-1"
+    summary, overrides = compare(mapping, owner)
+    assert "1" not in overrides and overrides["2"] == -1
+    assert summary["joint"] == [19, 20]
