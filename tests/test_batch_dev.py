@@ -84,4 +84,4 @@ def test_streaming_budget_and_key(tmp_path, monkeypatch):
     assert len(calls) == 1
     assert calls[0]["thinking"] == {"type": "adaptive"}
     assert calls[0]["max_tokens"] == 32768
-    assert calls[0]["output_config"]["effort"] == "max"
+    assert calls[0]["output_config"]["effort"] == "high"

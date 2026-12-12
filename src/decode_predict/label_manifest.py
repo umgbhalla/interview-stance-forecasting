@@ -105,7 +105,18 @@ def templates():
             "batch_size": 50,
             "double_code_seed": SEED,
             "double_code_percent": 15,
+            "confirmed_engines": [],
+            "require_different_second_engine": True,
             "batches": [],
+        },
+        "batch.template.json": {
+            "role": None,
+            "engine": None,
+            "coder_id": None,
+            "blind_path": None,
+            "blind_sha256": None,
+            "source_ids": [],
+            "output_sha256": None,
         },
         "blind.example.json": {
             "synthetic:1:0": {
