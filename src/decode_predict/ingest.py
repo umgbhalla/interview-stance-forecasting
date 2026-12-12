@@ -139,3 +139,38 @@ def ingest(root, cfg):
                 }
             )
     return sorted(manifest, key=lambda m: (m["date"], m["id"])), rows
+
+
+def frozen_ingest(root, out, cfg):
+    """Use manifest metadata to reproduce the cut before opening any train text."""
+    import csv
+    from pathlib import Path
+
+    from .split import freeze
+
+    path = out / "manifest.csv"
+    if not path.exists():
+        from huggingface_hub import hf_hub_download
+
+        path = Path(
+            hf_hub_download(
+                cfg["dataset"], f"{cfg['subject']}/manifest.csv", repo_type="dataset"
+            )
+        )
+    with path.open() as f:
+        manifest = list(csv.DictReader(f))
+    split, digest = freeze(manifest, out / "splits.json")
+    if digest != cfg["split_sha256"]:
+        raise ValueError("Split checksum mismatch")
+    sources = [s for s in cfg["sources"] if s["id"] in split["train"]]
+    observed, rows = ingest(root, {**cfg, "sources": sources})
+    fields = ("id", "date", "source", "sha256")
+
+    def key(r):
+        return tuple(r[k] for k in fields)
+
+    if list(map(key, observed)) != [
+        key(r) for r in manifest if r["id"] in split["train"]
+    ]:
+        raise ValueError("Train manifest changed")
+    return manifest, rows, split, digest

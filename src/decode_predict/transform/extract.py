@@ -76,6 +76,8 @@ def sample(records, size=50):
 def run_extraction(root, cfg, rows):
     answers = {r["source_id"]: r for r in chunks(rows)}
 
+    failures = []
+
     def attempt(row):
         for model in [BULK, CHECK]:
             try:
@@ -83,6 +85,7 @@ def run_extraction(root, cfg, rows):
             except ValueError as e:
                 if str(e) != "invalid span":
                     raise
+                failures.append((row["source_id"], model))
                 print("rejected span", row["source_id"], model, flush=True)
         return None
 
@@ -92,6 +95,7 @@ def run_extraction(root, cfg, rows):
         except ValueError as e:
             if str(e) != "invalid span":
                 raise
+            failures.append((r["source_id"], CHECK))
             return None
 
     print("training chunks", len(answers), flush=True)
@@ -100,4 +104,4 @@ def run_extraction(root, cfg, rows):
         audit = sample(records)
         print("accepted", len(records), "audit", len(audit), flush=True)
         checks = list(pool.map(check, audit))
-    return records, audit, checks
+    return records, audit, checks, failures

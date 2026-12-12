@@ -8,7 +8,7 @@ import typer
 import yaml
 
 from .fixtures import fixtures
-from .ingest import ingest
+from .ingest import frozen_ingest, ingest
 from .split import freeze
 
 main = typer.Typer()
@@ -27,10 +27,11 @@ def run(subject: Annotated[Path, typer.Option()], publish: bool = False):
     root = Path("data/raw") / slug
     out = Path("data/derived") / slug
     out.mkdir(exist_ok=True, parents=True)
-    manifest, rows = ingest(root, cfg)
-    split, digest = freeze(manifest, out / "splits.json")
-    if cfg.get("split_sha256", digest) != digest:
-        raise ValueError("Split checksum mismatch")
+    if cfg.get("split_sha256"):
+        manifest, rows, split, digest = frozen_ingest(root, out, cfg)
+    else:
+        manifest, rows = ingest(root, cfg)
+        split, digest = freeze(manifest, out / "splits.json")
     print(digest, len(split["train"]), len(split["held_out"]), len(rows))
     pq.write_table(pa.Table.from_pylist(rows), root / "episodes.parquet")
     with (out / "manifest.csv").open("w") as f:

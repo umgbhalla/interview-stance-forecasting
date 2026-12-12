@@ -80,10 +80,11 @@ def transform(cfg, root, out, split, manifest, rows):
     if ids.intersection(split["held_out"]):
         raise ValueError("overlapping split")
     train = [r for r in rows if r["episode_id"] in ids]
-    records, audit, checks = run_extraction(root, cfg, train)
+    records, audit, checks, failures = run_extraction(root, cfg, train)
     write_tables(out, records, embed([r["question"] for r in records]))
     guesses = probe(root, [*cfg["topics"], "other"])
     pq.write_table(pa.Table.from_pylist(guesses), out / "probe.parquet")
     path = root / "audit.csv"
     audit_sheet(path, manifest, train, audit, checks)
-    print("STOP for hand check", path.resolve())
+    print("Hand check pending", path.resolve())
+    return failures
