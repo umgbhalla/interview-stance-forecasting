@@ -198,38 +198,80 @@ sources:
   lines:
   - 65
   - 81
-split_sha256: b5384c56569d5c80a5a5a7bd7a870078f981a1deb078a53b03b071f798e87e91
+- id: rose1223
+  url: https://charlierose.com/videos/1223
+  guest: 3112
+  seconds:
+  - 0
+  - 9999
+- id: rose5394
+  url: https://charlierose.com/videos/5394
+  guest: 3112
+  seconds:
+  - 170
+  - 2180
+- id: rose29640
+  url: https://charlierose.com/videos/29640
+  guest: 3112
+  seconds:
+  - 0
+  - 9999
+- id: ben-affleck
+  url: https://www.interviewmagazine.com/film/ben-affleck
+  selector: p
+- id: new-again-ben-affleck
+  url: https://www.interviewmagazine.com/film/new-again-ben-affleck
+  selector: p
+- id: fresh
+  url: https://freshairarchive.org/segments/ben-affleck-talks-hollywoodland
+  selector: .type-segment__transcript__inner p
+  label: 'Mr. AFFLECK:'
+frozen_held_out:
+- gv8LLEmMu-M
+- 73ZnAk7-nCo
+- es1GwWJU_vM
+- MRwiB2btywM
+- dXKm6WxYESg
+- p41
+- QyjtMwG3Pfo
+- nHoquA-kUhI
+- p30
+- CZpSl9JZJws
+previous_split_sha256: b5384c56569d5c80a5a5a7bd7a870078f981a1deb078a53b03b071f798e87e91
 mask_names: >
-  Arnold Schwarzenegger Brutus Bennifer Bruce Burton Bush Bob Bo Buchanan Buffett Bullock Carlin Castro Christ Clancy Clinton Davis Derek Edwards Elliott Emperor Fords Foster Gavin George Goldberg Gore Graham Gray Haydn Hillary Howard Hussein Jefferson Jen Jennifer John Jon Jordan Kabila Kerry Kevin Laden Larry Lenny Matt Maya Meryl Michael Mike Millar Mosaddeq Mubarak Nixon Novak Pat Ralph Raquel Reagan Reilly Ren Richard Riley Robin Ronald Saddam Sandra Scott Shah Smith Steinbrenner Stewart Streep Swan Thomas Tim Tom Tucker Usama Vince Waite Walton Whoopi Zarqawi Jimmy Casey Jamie Kylo George Adam Jack Donald Zach Chris Willie O'Reilly
-split_receipt: 4467
+  Arnold Schwarzenegger Brutus Bennifer Bruce Burton Bush Bob Bo Buchanan Buffett Bullock Carlin Castro Christ Clancy Clinton Davis Derek Edwards Elliott Emperor Fords Foster Gavin George Goldberg Gore Graham Gray Haydn Hillary Howard Hussein Jefferson Jen Jennifer John Jon Jordan Kabila Kerry Kevin Laden Larry Lenny Matt Maya Meryl Michael Mike Millar Mosaddeq Mubarak Nixon Novak Pat Ralph Raquel Reagan Reilly Ren Richard Riley Robin Ronald Saddam Sandra Scott Shah Smith Steinbrenner Stewart Streep Swan Thomas Tim Tom Tucker Usama Vince Waite Walton Whoopi Zarqawi Jimmy Casey Jamie Kylo George Adam Jack Donald Zach Chris Willie O'Reilly David Nick Harrison Morgan Ryan Clark Reeves Ford Richardson Charlie Sienna Tenet Pearl Casey Damon Fincher Amy Dunne Joe Elle Bob Langley Putin Redford Ciaran Hinds Oppenheimer
+context_mask_names: Gibson Spencer Tracy Rodriguez Mel Brad Jolie Angelina Soderbergh Clooney Spielberg Martin Scorsese
+split_sha256: 61cc1b5634c3cb9bad04babd3207efeefd567a39e7f2265603f4fd819c4d0e04
+split_receipt: 4530
+taxonomy_version: 2
 topics:
-- Difficult conversations build understanding
-- Judge people by successes not failures
-- Rising above personal demons is admirable
-- Athletes deserve fair compensation
-- Collaboration produces meaningful work
-- Sneaker culture reflects artistry and humanity
-- Brands should not replace human identity
-- Creative work can be deeply personal
-- Career setbacks can prompt reflection
-- Overexposure in media can be harmful
-- Independent thinking matters in politics
-- Focus on policy over personal hatred
-- Political debate should be vigorous and healthy
-- Political opponents should not be demonized
-- Education deserves public funding
-- Tax cuts should be fairly justified
-- Soldiers deserve adequate equipment
-- Gun rights deserve constitutional protection
-- People matter more than political parties
-- Bipartisan respect strengthens democracy
-- Humor should respect value systems
-- Civil discourse honors public office
-- Honest conversations improve society
-- Personal integrity earns respect
-- Good people keep growing
-- Family relationships deserve care
-- Loyalty to friends is valuable
-- Hard work earns recognition
-- Film can explore fraught histories
-- Artists should embrace new ground
+- Quality of a film or show overall
+- Talent or performance of an actor
+- Skill of directors and other filmmakers
+- Directing and production techniques
+- Writing and adapting stories
+- Value of historical accuracy and research
+- Appeal or complexity of fictional characters
+- Artistic merit of a genre or story theme
+- Creative collaboration and trust on set
+- Acting as a craft and career
+- Studio economics and commercial pressures
+- Fame and public attention
+- Quality and fairness of media coverage
+- Value of reviews and criticism
+- Career opportunities and creative ambition
+- Personal growth and coping with setbacks
+- Character and integrity of individuals
+- Friendship and mutual support
+- Marriage and romantic relationships
+- Parenting and family life
+- Sports and fan culture
+- Community and local development
+- Political leadership and candidates
+- Party loyalty and partisanship
+- Civility in political debate
+- Public spending and taxation
+- War and military intervention
+- National security and intelligence
+- International aid and human rights
+- Fair pay and economic opportunity

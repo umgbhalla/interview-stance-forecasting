@@ -88,3 +88,114 @@ def test_fixture_contracts(tmp_path, monkeypatch):
     rows = table("t4")[:2]
     rows[1]["date"] = rows[0]["date"]
     assert list(links(rows, np.eye(2)))[1]["nearest_source_id"] is None
+
+
+def test_train_extension(tmp_path):
+    from decode_predict.transform.cluster import training_texts
+
+    held = [{"id": "h", "date": "2024-10-01", "sha256": "h"}]
+    train = [
+        {"id": str(i), "date": f"2024-0{i}-01", "sha256": str(i)} for i in range(1, 9)
+    ]
+    old, _ = freeze(train[:4] + held, tmp_path / "old")
+    current, _ = freeze(train + held, tmp_path / "current", ["h"])
+    assert current["held_out"] == old["held_out"] == ["h"]
+    records = [{"episode_id": "1", "quote": "old"}]
+    turns = [
+        {"episode_id": "h", "text": "hidden" * 25},
+        {"episode_id": "7", "text": "new" * 40},
+    ]
+    assert training_texts(old, current, records, turns) == ["old", "new" * 40]
+    with pytest.raises(ValueError, match="prior training"):
+        training_texts(old, current, turns, turns)
+    train[-1]["date"] = held[0]["date"]
+    with pytest.raises(ValueError, match="cutoff"):
+        freeze(train + held, tmp_path / "bad", ["h"])
+
+
+def test_rose_excludes_clips_and_host(tmp_path):
+    from decode_predict.ingest import rose
+
+    (tmp_path / "x.meta").write_text(
+        '<title>Interview</title><i>Monday 10/06/2014</i><div class="transcript" data-url="example"></div>'
+    )
+    (tmp_path / "x.html").write_text(
+        '<dl><dd><a href="/guests/3">Guest</a><span data-time="1000">clip</span><span data-time="2000">answer</span></dd><dd><a href="/guests/4">Host</a><span data-time="3000">host</span></dd></dl>'
+    )
+    result = rose(tmp_path, {"id": "x", "guest": 3, "seconds": [2, 4], "url": "unused"})
+    assert result[-1] == ["answer"] and result[2].isoformat() == "2014-10-06"
+
+
+def test_chunk_offsets():
+    text = ("A clear sentence about directing. " * 30).strip()
+    rows = list(
+        extract.chunks(
+            [{"date": "2020-01-01", "episode_id": "a", "turn_id": 1, "text": text}]
+        )
+    )
+    assert len(rows) > 1
+    for r in rows:
+        assert text.startswith(r["chunk"], r["offset"])
+        assert len(r["chunk"]) <= 260
+
+
+def test_agreement_counts_abstentions():
+    row = {"model": pipeline.BULK, "topic": "a", "stance": 1}
+    checks = [row, {**row, "topic": "b"}, {**row, "stance": 0}, None]
+    assert pipeline.agreement([row] * 4, checks) == {
+        "sample": 4,
+        "usable": 3,
+        "topic": 2,
+        "stance": 2,
+        "both": 1,
+    }
+    with pytest.raises(ValueError, match="Haiku"):
+        pipeline.agreement([{**row, "model": pipeline.CHECK}], [row])
+
+
+def test_evidence_screen_is_blind(monkeypatch):
+    def check(root, model, prompt, fields):
+        assert "Alice" not in prompt and "Bob" not in prompt
+        assert "SPEAKER" in prompt and "PERSON" in prompt
+        assert "hidden label" not in prompt and "hidden review" not in prompt
+        return {"supported": False}
+
+    monkeypatch.setattr(extract, "ask", check)
+    cfg = {"name": "Alice", "aliases": [], "mask_names": "Bob"}
+    record = {
+        "quote": "I like Bob",
+        "topic": "hidden label",
+        "sonnet_topic": "hidden review",
+    }
+    assert not extract.supported(None, cfg, {"chunk": "Alice: I like Bob"}, record)
+
+
+def test_classifiers_receive_identical_blinded_input(monkeypatch):
+    calls = []
+
+    def check(root, model, prompt, fields):
+        calls.append((model, prompt, fields))
+        return {"topic": "test", "stance": 1}
+
+    monkeypatch.setattr(extract, "ask", check)
+    cfg = {
+        "name": "Alice",
+        "aliases": [],
+        "mask_names": "Bob",
+        "context_mask_names": "Craig",
+        "topics": ["test"],
+    }
+    row = {"text": "Alice on Craig. I like Bob."}
+    record = {
+        "quote": "I like Bob.",
+        "span_start": 16,
+        "span_end": 27,
+        "topic": "secret label",
+        "stance": 2,
+    }
+    for model in (pipeline.BULK, pipeline.CHECK):
+        extract.classify(None, cfg, row, record, model)
+    assert calls[0][0] != calls[1][0] and calls[0][1:] == calls[1][1:]
+    prompt = calls[0][1]
+    assert "I like PERSON." in prompt and "SPEAKER on PERSON" in prompt
+    assert all(word not in prompt for word in ("Alice", "Bob", "Craig", "secret label"))

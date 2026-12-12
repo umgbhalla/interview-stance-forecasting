@@ -53,3 +53,22 @@ def test_local_run(subject):
         audit = list(csv.DictReader(f))
     assert len({r["source_id"] for r in audit}) == len(audit) == 50
     assert all(records[r["source_id"]]["quote"] == r["quote"] for r in audit)
+    if cfg.get("taxonomy_version") == 2:
+        assert split["held_out"] == cfg["frozen_held_out"]
+        assert {
+            r["episode_id"]
+            for r in pq.read_table(root / "episodes.parquet").to_pylist()
+        } == train
+        assert {r["topic"] for r in audit} == {r["topic"] for r in records.values()}
+        for r in audit:
+            stored = records[r["source_id"]]
+            assert (
+                r["topic"] == stored["topic"] and int(r["stance"]) == stored["stance"]
+            )
+            assert r["sonnet_topic"] in [*cfg["topics"], "other"]
+            assert int(r["sonnet_stance"]) in range(-2, 3)
+            if r["reextracted_quote"]:
+                assert (
+                    r["reextracted_quote"]
+                    in turns[r["episode_id"], int(r["source_id"].split(":")[1])]
+                )
