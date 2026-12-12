@@ -1,0 +1,13 @@
+{
+  "inputs": {
+    "host_inputs_v3.parquet": "aab7f430a2dfb46613ae64f02deaa694b4cf681928f027fa5ef7b9ae40f8a7ad",
+    "host_features_v3.parquet": "6e5c44e880e76ee9ebf101c85a9e930d2af23614dbe4fcb367902d1b576852ef",
+    "audit-eligible-train-host-v1.csv": "88bc70d4fb9a7ee17a8afb7cd8597680f10105b9c0f6caa3579cf940db1770e1",
+    "splits.json": "61cc1b5634c3cb9bad04babd3207efeefd567a39e7f2265603f4fd819c4d0e04"
+  },
+  "candidates": "a829be635c72be3d43788a51f566cdd16cbaabf4f0ecea87db525cd4b3178d65",
+  "bank": "9a262c865f70d2088c82f86779ecb1949e306ab00817c49ffcd6308e7c2d08e7",
+  "items": "16ed34c56ae93c8d3559dd9018ea841f0272e6cae960ead3640ef1297a008062",
+  "questions": 103,
+  "verified": 0
+}

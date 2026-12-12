@@ -90,7 +90,7 @@ def test_dual_verification_and_schema(monkeypatch):
     assert il.verify(None, "More?", item, random.Random(3)) == ("INVALID", 0)
     tags, _ = il.transform(None, "More aid?", "P19.1901")
     assert tags["q_target_type"] == "P" and tags["q_parent"] == "P19"
-    assert all(tags["q_" + flag] is False for flag in il.FLAGS)
+    assert set(tags) == {"q_target_type", "q_topic", "q_parent"}
     for code in ("S06", "N02", "X01", "other"):
         with pytest.raises(ValueError):
             il.transform(None, "More aid?", code)
@@ -125,18 +125,11 @@ def test_stratified_draw():
             "question_id": [str(i) for i in range(80)],
             "episode_id": ["a"] * 40 + ["b"] * 40,
             "attribution_method": "publisher_label",
-            "topic_code": "A03",
-            "masked_resolved_question": "safe",
+            "ref_topic_leaf": "A03",
+            "masked_question": "safe",
         }
     )
-    for key in [
-        "date",
-        "chain_id",
-        "masked_question",
-        "target_text",
-        "target_type",
-        "dimension",
-    ]:
+    for key in ["date", "ref_topic_parent", "ref_target_type", "ref_is_policy"]:
         frame[key] = "unused"
     sample = list(il.pilot_sample(frame, ["a", "b"]))
     assert len(sample) == 60 and all(p == 0.75 for r, p in sample)
