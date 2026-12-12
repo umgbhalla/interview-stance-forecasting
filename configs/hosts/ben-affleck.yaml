@@ -1,0 +1,74 @@
+# Publisher host labels. Caller questions are marked separately.
+hosts:
+  p1: [WOODRUFF]
+  p2: [KING, LARRY KING, CALLER]
+  p3: [KING, LARRY KING, CALLER]
+  p4: [HAMMER]
+  p10: [NOVAK, CARLSON, CARVILLE, BEGALA]
+  p17: [WHITFIELD, TURNER]
+  p26: [HAMMER, ANDERSON]
+  p90: ["O'REILLY", "BILL O’REILLY"]
+  p93: [SCHIEFFER]
+  rose1223: [Charlie Rose]
+  rose5394: [Charlie Rose]
+  rose29640: [Charlie Rose]
+  ben-affleck: [VAN SANT, GUS VAN SANT]
+  new-again-ben-affleck: [SISCHY, INGRID SISCHY]
+  fresh: [GROSS, TERRY GROSS]
+# Reviewed zero-based source units for continuations, unlabelled paragraphs and indirect questions.
+# Answer turn_id -> host unit. Same host unit means the same question.
+reviewed:
+  p2: {7: 20, 9: 24, 11: 30, 30: 79, 90: 242, 103: 266, 104: 266, 109: 285, 110: 288, 134: 346}
+  p3: {0: 6, 15: 175}
+  p10: {7: 190}
+  p93: {2: 109, 8: 121}
+  rose1223: {30: 62, 39: 80, 47: 94}
+  rose5394: {33: 200, 35: 205, 36: 205}
+  rose29640: {22: 104}
+  new-again-ben-affleck: {7: 31, 8: 34, 10: 37, 13: 43, 17: 53}
+# Unlabelled continuation units with verified speaker and turn boundary.
+continuations:
+  p2: {79: KING, 288: KING}
+  p3: {6: KING}
+  p10: {190: NOVAK}
+# Caption questions use [first line, end exclusive, first character, end exclusive].
+# Ranges trim mixed-speaker edge lines. The frozen answer lines remain unchanged.
+captions:
+  yKik2hAY9OU: [116, 118, 3, 46]
+  d0xSnUHzS54: [43, 46, 37, 91]
+  TMm6zjsO2kM: [34, 36, 10, 52]
+  g2KKhmgelEw: [319, 323, 27, 136]
+  GbwutLxlLW0: [28, 30, 20, 79]
+  oSS6kGWNEeA: [71, 77, 21, 223]
+  -gCdhW0_5SM: [371, 391, 0, 711]
+  elRKcZa-GN0: [28, 30, 16, 78]
+  Dyrh0SrNZ4A: [112, 115, 0, 107]
+  hih-1VGqUw0: [504, 509, 0, 137]
+  KSUnyqEmUD8: [31, 32, 3, 28]
+  oyviMZlSx70: [3, 5, 27, 62]
+  5a7jG-ATTYs: [311, 314, 0, 86]
+  G_LQRch4Tuo: [632, 637, 0, 155]
+  KomfVCetoVw: [72, 78, 0, 225]
+  1aBjuuab1fY: [2, 5, 22, 114]
+  oreyN7EMn-Y: [112, 114, 10, 53]
+  DKDdCKeC3v4: [35, 36, 0, 35]
+  7NUR8-6rLew: [34, 42, 0, 290]
+no_question:
+  Sv_ATDJUzP8: unclear speaker transition
+  vYMmzIcLzg8: fragment without a complete question
+  QDEUhJiCCV4: narrated excerpt
+  1AXidnUv7kU: opening statement
+  1-wFWdcirqU: speech
+  Q4B8GZeW0uw: testimony
+  f5_CoUlMXGQ: edited answers without intervening questions
+  RdAchztr5go: monologue
+  4cNG4yOHSBQ: edited interview without audible question in captions
+  r1PtHMp71LE: acceptance speech
+  TEZLryvPcrQ: speech
+  IXponWjRXvk: incomplete interviewer fragment
+  aRpJmwnlfEU: edited answers without intervening questions
+# These are preceding remarks or fragments, retained for inspection only.
+prompt_only: [7NUR8-6rLew, DKDdCKeC3v4, oreyN7EMn-Y]
+sha256: 928d5ed39ae6682ab14ad8b5200a450623e12bfacd66fd9a5fba4d873e505c43
+receipt: 4679
+mask_names: Lopez Dennis Lehane Fields Gwyneth Paltrow Alex Alec Baldwin William Cabot Freeman Messina Fanning Cooper Miller Phil Knight
