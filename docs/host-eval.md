@@ -178,3 +178,5 @@ The selected publisher procedure called all 45 questions positive under
 its fitted policy. Its matched risk was 0.278 at 36/45 and AURC was 0.277.
 This provides no evidence of negative recall. Inclusive sensitivity yielded
 risk 0.203 at 43/54 and AURC 0.198.
+
+See [the C9 ladder](host-ladder.md) for the full comparison and B4 traces.

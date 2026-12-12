@@ -83,12 +83,10 @@ def display(score):
 def host_rungs(predictions):
     # Selection is a policy. Report its actual underlying model in each fold.
     choices = predictions.loc[predictions.model == "selected", "choice"].astype(str)
-    selected = {"B1" if c == "drift" else "off-ladder" for c in choices}
+    selected = {RUNGS["drift"] if c == "drift" else "Primary" for c in choices}
     return {
-        "drift": RUNGS["drift"],
-        "content": RUNGS["content"],
+        **RUNGS,
         "hierarchical": "B6 prototype",
-        "logistic": "off-ladder",
         "selected": "/".join(sorted(selected)),
     }
 
@@ -177,7 +175,7 @@ def summary(track, predictions, scores, loo):
     for model, g in loo[loo.metric == "log_loss"].groupby("model"):
         if model != "drift":
             lines.append(
-                f"- {rungs[model]} · {model} minus B1 drift ranged from {g.delta.min():+.3f} to {g.delta.max():+.3f} after omitting one validation episode at a time."
+                f"- {rungs[model]} · {model} minus B6 drift ranged from {g.delta.min():+.3f} to {g.delta.max():+.3f} after omitting one validation episode at a time."
             )
     lines.extend(
         [
@@ -280,14 +278,14 @@ def retrieval_cv(rows):
     return pd.concat(parts, ignore_index=True), pd.DataFrame(trace)
 
 
-def write_track(rows, output):
+def write_track(rows, output, *, checkpoint):
     from .hierarchical_cv import hierarchical_cv
     from .host_eval import evaluate_predictions
+    from .host_ladder import ladder_cv
     from .primary import coverage_matched, nested_cv
 
     predictions, selection = nested_cv(rows)
 
-    matched, _ = evaluate_predictions(coverage_matched(predictions))
     content, links = retrieval_cv(rows)
     hierarchy = hierarchical_cv(rows)
 
@@ -307,6 +305,9 @@ def write_track(rows, output):
         ignore_index=True,
     )
     predictions["fit_end"] = predictions.fit_end.fillna(predictions.fold.map(cutoffs))
+    predictions = pd.concat(
+        [predictions, ladder_cv(rows, checkpoint)], ignore_index=True
+    )
     if set(links.question_id) != set(predictions.question_id):
         raise ValueError("Validation questions differ from neighbor trace")
     if (
@@ -323,6 +324,14 @@ def write_track(rows, output):
         predictions.abstention_reason.fillna("").ne("")
     ):
         raise ValueError("Missing or inconsistent abstention reason")
+    ordered = predictions.sort_values("model", kind="stable").reset_index(drop=True)
+    matched_rows = coverage_matched(ordered)
+    # B3 and hierarchical sign and ordinal modes can differ.
+    always = matched_rows.model.isin(
+        ["content", "hierarchical"]
+    ) & matched_rows.pred_sign.ne(3)
+    matched_rows.loc[always, "pred_sign"] = ordered.loc[always, "pred_sign"]
+    matched, _ = evaluate_predictions(matched_rows)
     return write_results(rows, output, predictions, selection, links, matched)
 
 
@@ -338,11 +347,27 @@ def write_results(rows, output, predictions, selection, links, matched):
         frame["rung"] = frame.model.map(rungs)
     predictions.loc[predictions.model == "selected", "rung"] = predictions.loc[
         predictions.model == "selected", "choice"
-    ].map(lambda c: "B1" if c == "drift" else "off-ladder")
+    ].map(lambda c: RUNGS["drift"] if c == "drift" else "Primary")
     selection["rung"] = selection.candidate.map(
-        lambda c: "B1" if c == "drift" else "off-ladder"
+        lambda c: RUNGS["drift"] if c == "drift" else "Primary"
     )
     output.mkdir(parents=True, exist_ok=True)
+    selection = selection[["fold", "fit_end", "candidate", "selected", "rung"]]
+    paths = predictions.loc[
+        predictions.rung == "B4", ["model", "fold", "question_id", "rule_path"]
+    ].drop_duplicates()
+    if (
+        paths.rule_path.isna().any()
+        or len(paths) != 4 * predictions.question_id.nunique()
+    ):
+        raise ValueError("Incomplete B4 paths")
+    paths.to_csv(output / "rule-paths.csv", index=False)
+    (output / "rule-paths.txt").write_text(
+        "".join(
+            f"{r.model} fold {r.fold} {r.question_id}  {r.rule_path}\n"
+            for r in paths.itertuples()
+        )
+    )
     for name, frame in [
         ("predictions", predictions),
         ("selection", selection),
@@ -363,6 +388,8 @@ def write_results(rows, output, predictions, selection, links, matched):
         + risk
         + f"""
 
+[B4 rule paths for each prediction]({output.name}/rule-paths.txt)
+
 ### C11 · B3 evidence checks
 
 All {len(evidence)} cited questions matched earlier training records and reproduced the stored probabilities.
@@ -372,7 +399,7 @@ This measures reliance on the retrieved records. It cannot establish the truth o
     )
 
 
-def build_report(subject, output):
+def build_report(subject, output, *, checkpoint):
     from .host_eval import load_train
 
     cfg = check_host_file(subject)
@@ -393,8 +420,9 @@ def build_report(subject, output):
                 drop=True
             ),
             output / "publisher",
+            checkpoint=checkpoint,
         ),
-        write_track(rows, output / "inclusive"),
+        write_track(rows, output / "inclusive", checkpoint=checkpoint),
     ]
     write_overview(output, cfg, features, path, sections)
 
@@ -417,15 +445,15 @@ The tracks have different validation questions and dates. Their difference canno
 
 | Rung | Host-question coverage |
 |---|---|
-| B0 | Chance or population baseline unavailable in this run |
-| B1 | Episode-weighted drift, a decayed persistence baseline |
+| B0 | Separate floor comparison pending |
+| B1 | Last topic sign and long-run sign mean |
 | B2 | Independent camp or peer response unavailable |
 | B3 | Nearest earlier host questions |
-| B4 | Rule models have no scores on these host windows |
-| B5 | Forest, boosting and TabPFN have no scores on these host windows |
-| B6 | Single-person hierarchical prototype, without a comparable panel |
+| B4 | FFT, CORELS, GOSDT and RuleFit with decision paths |
+| B5 | Random forest, gradient boosting and TabPFN |
+| B6 | DriftTwin and the single-person hierarchical prototype |
 
-The B1–B3 floor is unverified without B2. Logistic regression is an additional comparator outside the named ladder.
+The B1–B3 floor is unverified without B2. Primary comparisons are L2 logistic regression and ridge on own history.
 Selected rows identify the underlying rung chosen by the nested procedure.
 ## C7 · Evaluation scope
 
@@ -438,8 +466,8 @@ Source reliability and time-indexed corroboration have not been estimated. Predi
 
 Lower log loss for P(negative) is better. Positive Brier skill means lower squared error than drift.
 Sign macro-F1 uses negative, balanced and positive. Abstentions count as errors.
-The selected policy compares logistic models to B1 drift in earlier episodes, preferring drift within one cluster standard error. The sign decision aims for 80% coverage on inner folds. Code 3 in pred_sign marks abstention. B3 content and the single-person B6 hierarchical prototype are separate diagnostics.
-B3 and B6 always predict. B3 adds half a vote per sign to five nearest-question votes and splits that prior equally across the two nonzero magnitudes on each side.
+The selected policy compares logistic models to B6 drift in earlier episodes, preferring drift within one cluster standard error. The sign decision aims for 80% coverage on inner folds. Code 3 in pred_sign marks abstention. B3 content and the single-person B6 hierarchical prototype are separate diagnostics.
+B3 and the hierarchical model always predict. B3 adds half a vote per sign to five nearest-question votes and splits that prior equally across the two nonzero magnitudes on each side.
 These scores estimate the procedure across outer training prefixes. Each paired interval uses 1,000 resamples of whole validation episodes with seed 0. Overlapping fit windows can still narrow intervals. The delete-one check keeps fitted predictions fixed.
 
 {sections[0]}

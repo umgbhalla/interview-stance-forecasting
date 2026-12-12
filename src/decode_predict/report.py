@@ -470,7 +470,7 @@ def comparison(cfg, cards, output):
         "Candidates use extracted evidence and deterministic scoring. The hybrid uses the median of up to five earlier topic stances.",
         "Historical references only — LLM ceiling (k=5) and leak probe (k=0) are documented separately in `docs/llm_twin.md`. Neither enters these scores.",
         "This partial C9 ladder lacks B0 population or chance and B2 camp-line estimates. The B1–B3 floor remains unverified.",
-        "B1 drift is the time-weighted persistence reference. B6 is a single-person random-walk prototype without a comparable panel.",
+        "B6 drift is the time-weighted reference. The hierarchical model is a single-person random-walk prototype without a comparable panel.",
         "",
         "| Track | C8 forecast | Log loss | Brier | Brier skill | Δ log loss vs drift [episode bootstrap 95% CI] |",
         "| --- | --- | ---: | ---: | ---: | ---: |",
