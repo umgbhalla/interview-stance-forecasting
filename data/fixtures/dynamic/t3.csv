@@ -1,0 +1,15 @@
+episode_id,date,axis,position,quote,span_start,span_end
+s0,2010-01-01,1,-2,Synthetic observation 0-1.,0,26
+s0,2010-01-01,2,1,Synthetic observation 0-2.,0,26
+s1,2011-01-01,1,-1.5,Synthetic observation 1-1.,0,26
+s1,2011-01-01,2,1.5,Synthetic observation 1-2.,0,26
+s2,2012-01-01,1,-1,Synthetic observation 2-1.,0,26
+s2,2012-01-01,2,1,Synthetic observation 2-2.,0,26
+s3,2013-01-01,1,0,Synthetic observation 3-1.,0,26
+s3,2013-01-01,2,0.5,Synthetic observation 3-2.,0,26
+s4,2014-01-01,1,1,Synthetic observation 4-1.,0,26
+s4,2014-01-01,2,0,Synthetic observation 4-2.,0,26
+s5,2015-01-01,1,1.75,Synthetic observation 5-1.,0,26
+s5,2015-01-01,2,-1,Synthetic observation 5-2.,0,26
+s6,2016-01-01,1,2,Synthetic observation 6-1.,0,26
+s6,2016-01-01,2,-1.25,Synthetic observation 6-2.,0,26
