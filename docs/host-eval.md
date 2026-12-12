@@ -127,7 +127,7 @@ is `cc8dbf23d92c45c2800c1ed737809ca9384ede4583e2a8d33b9cf69703d4f4d7`.
 No model refit, new labels, provider access or held-out data are needed.
 
 The headline is the outer TRAIN publisher estimate for the selection
-procedure. B1 drift was selected in every fold. With provisional labels
+procedure. B6 drift was selected in every fold. With provisional labels
 on 45 questions in six validation episodes, P(negative) log loss was
 0.5370 [0.4532, 0.6886] and Brier was 0.1748 [0.1360, 0.2448].
 Use paired percentile intervals with 1,000 whole-episode draws, seed 0.
@@ -139,7 +139,7 @@ and overlapping training windows limit precision.
 
 Keep held-out descriptive if power is below 50% at a five-point skill
 gain. This planning effect rounds the outer logistic challenger's gain
-over B1. Skill is one minus the ratio of population Brier losses.
+over B6 drift. Skill is one minus the ratio of population Brier losses.
 Ten episodes at 5% negatives are assumed. Question counts are hypothetical.
 
 Questions per episode | No negatives | Power at +5 points | MDE at 50% | MDE at 80%

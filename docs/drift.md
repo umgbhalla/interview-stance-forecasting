@@ -22,7 +22,7 @@ these tags from answer text or the old answer-derived T4 questions.
 Sign columns are negative, neutral and positive. For the secondary five-class
 comparison, predict_stance_proba returns columns −2 through +2.
 
-## Baseline
+## B6 drift baseline
 
 Each episode has unit mass divided equally among its questions and then among the labels of each question. Without question IDs the mass is divided equally among records. Its weight
 halves every five years, measured at the query date. Every row excludes
@@ -37,7 +37,7 @@ The joint cell shrinks toward the mean of both margins. One available
 margin works alone. Absent or unseen tags fall back to the pooled rate.
 The half-life and pooling strength are fixed pilot assumptions.
 
-## Hierarchical challenger
+## B6 hierarchical challenger
 
 HierarchicalNegativity uses a Gaussian random walk on annual log odds,
 random intercepts for domain, format and episode, and standardized slopes
@@ -82,20 +82,21 @@ Cold starts use 1/3 with a separate indicator. Each training question
 contributes one Bernoulli observation with its fraction of negative
 labels. Each validation question gets one forecast. Its labels share unit
 weight. The secondary five-class distribution preserves drift's conditional
-proportions inside the negative and nonnegative outcomes. Sign predictions
-use the largest probability with full coverage.
+proportions inside the negative and nonnegative outcomes. The diagnostic uses the largest sign probability at full coverage.
+For the primary comparison, retain the registered drift decisions and
+abstention thresholds. The hierarchical model stays outside selection.
 
 Frozen train-host-v1 inclusion IDs and masked features from the 105
 eligible questions give three expanding folds after at least five dates.
 No prompts or answer-derived T4 features enter this check. Scores are
 provisional pending source eligibility and human review.
 
-| Track | Validation questions / episodes | B1 drift log loss | B6 prototype log loss | B1 Brier | B6 Brier |
+| Track | Validation questions / episodes | B6 drift log loss | B6 prototype log loss | B6 drift Brier | B6 prototype Brier |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Publisher | 45 / 6 | 0.5370 | 0.5902 | 0.1748 | 0.2034 |
 | With captions | 54 / 15 | 0.5257 | 0.5822 | 0.1680 | 0.1983 |
 
-The 95% episode-bootstrap intervals for B6 minus B1 log loss were
+The 95% episode-bootstrap intervals for hierarchical minus drift log loss were
 −0.0638 to +0.1557 and −0.0983 to +0.1531. The fitted annual standard
 deviations were 0.5, 0, 0 and 0.5, 0.25, 0 respectively. Keep drift.
 These scores describe a single-person prototype. They do not verify
@@ -107,7 +108,7 @@ On frozen split 4530 the original tables lack host tags. This check
 therefore exercises pooled drift and the hierarchical time, episode and
 drift terms. Domain, format and question effects have fixture coverage.
 
-| Track | Rows | B1 drift log loss | B6 prototype log loss | B1 drift Brier | B6 prototype Brier |
+| Track | Rows | B6 drift log loss | B6 prototype log loss | B6 drift Brier | B6 prototype Brier |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Publisher | 156 | 0.6085 | 0.6087 | 0.2077 | 0.2091 |
 | With captions | 138 | 0.5476 | 0.5689 | 0.1816 | 0.1904 |
@@ -118,25 +119,22 @@ No held-out labels were used.
 
 ## C9 ladder mapping for revision 24
 
-B1 includes the last stance, the person's historical mode and the decayed
-rate. These use the person's own history. A population estimate needs an
-external population, so the personal majority cannot stand in for B0.
-The hierarchical annual random walk is a B6 prototype. It has one subject
-and cannot establish a comparable person vector across a panel or a
-change of belief. The archived two-axis model remains outside selection.
+The owner assigns both C8 time models to B6. The stable model keys distinguish
+their roles in the registered Ben Affleck experiment.
 
-| Rung | Current implementation |
-| --- | --- |
-| B0 | No chance or population result in the current train report |
-| B1 | Last stance, personal majority and drift |
-| B2 | No independent camp or peer baseline yet |
-| B3 | Content retrieval |
-| B4 | Tree, extracted-feature hybrid tree, FFT, CORELS, GOSDT and RuleFit |
-| B5 | Random forest and TabPFN |
-| B6 | Hierarchical negativity prototype on the probability scorecard |
+| Rung | Model key | Role |
+| --- | --- | --- |
+| B6 | `drift` | Five-year episode-weighted baseline, selected on every publisher fold |
+| B6 | `hierarchical` | Exploratory annual random-walk prototype, outside nested selection |
 
-Drift is the development comparison. Establishing the C9 floor also requires
-the best B1, B2 and B3 results on the same items. The current training runs
-cannot supply that floor. Keep C7 families F1 through F4 separate once the
-audit and preregistration gates open. Historical C10 outputs cannot enter
-C9 features. C11 prediction scores do not establish evidence quality.
+The label change leaves the frozen training IDs, fitted models, thresholds,
+and forecasts unchanged. B1 covers persistence such as the person's last
+stance or long-run average. The archived two-axis model stays outside
+selection. One subject cannot establish a comparable person vector across
+a panel or demonstrate a change of belief.
+
+The C9 floor requires the best B1, B2 and B3 results on the same items.
+An independent B2 peer panel is still missing. Keep C7 families F1 through
+F4 separate once the audit and preregistration gates open. Historical C10
+outputs cannot enter C9 features. C11 prediction scores do not establish
+evidence quality.
