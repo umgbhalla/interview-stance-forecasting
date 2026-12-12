@@ -186,9 +186,120 @@ class TabularTwin:
             ]
         if not self.models or topics.empty:
             return [self.majority] * len(topics)
-        x = self._matrix(self.final.reindex(topics, fill_value=0))
+        return self._predict_frame(self.final.reindex(topics, fill_value=0))
+
+    def _predict_frame(self, frame):
+        if not self.models:
+            return [self.majority] * len(frame)
+        x = self._matrix(frame)
         # Binary estimators vote on each successive observed stance threshold.
         ranks = sum(
             np.asarray(m.predict(x), dtype=int).reshape(-1) for m in self.models
         )
         return self.classes[ranks].tolist()
+
+
+def tabpfn_checkpoint() -> Path:
+    """Cache the verified public v2 classifier, or use the caller's local file."""
+    import hashlib
+    import os
+    from tempfile import NamedTemporaryFile
+    from urllib.request import urlopen
+
+    if override := os.getenv("DP_TABPFN_CHECKPOINT"):
+        return Path(override)
+    file = Path("runs/tabpfn-v2-classifier-finetuned-zk73skhh.ckpt")
+    checksum = "cf8c519c01eaf1613ee91239006d57b1c806ff5f23ac1aeb1315ba1015210e49"
+    if not file.exists():
+        file.parent.mkdir(exist_ok=True)
+        url = (
+            f"https://huggingface.co/Prior-Labs/TabPFN-v2-clf/resolve/main/{file.name}"
+        )
+        with urlopen(url, timeout=120) as response:
+            data = response.read()
+        if hashlib.sha256(data).hexdigest() != checksum:
+            raise ValueError("unexpected TabPFN checkpoint")
+        with NamedTemporaryFile(dir=file.parent, delete=False) as tmp:
+            tmp.write(data)
+        Path(tmp.name).replace(file)
+    if hashlib.sha256(file.read_bytes()).hexdigest() != checksum:
+        raise ValueError("unexpected cached TabPFN checkpoint")
+    return file
+
+
+class HybridTwin(TabularTwin):
+    """M5 with a quote twin and latest prior daily T3 axis means."""
+
+    def __init__(self, llm, t3, model="tree", *, checkpoint=None):
+        super().__init__(model, hybrid=True, checkpoint=checkpoint)
+        self.llm = llm
+        self.t3 = t3
+
+    def fit(self, records: pd.DataFrame) -> None:
+        self.ready = False
+        _check_training(self.t3)
+        records = records.reset_index(drop=True)
+        table = build_t2(records)
+        keys = ["source_id", "episode_id", "date"]
+        placements = self.t3.merge(records[keys], on=keys, validate="many_to_one")
+        if (
+            len(placements) != 2 * len(records)
+            or placements.duplicated(["source_id", "axis"]).any()
+            or not placements.axis.isin([1, 2]).all()
+            or not placements.position.between(-2, 2).all()
+        ):
+            raise ValueError("expected two T3 axes per training source")
+        daily = placements.groupby(["date", "axis"]).position.mean().unstack()
+        examples = table.examples
+        examples[list(HYBRID)] = 0.0
+        previous = None
+        for day, group in records.groupby("date", sort=False):
+            if previous is not None:
+                # Fit only on the prefix even if the supplied LLM lacks a date guard.
+                self._fit_quotes(records.iloc[: group.index[0]])
+                inputs = group[["topic", "date"]].drop_duplicates()
+                guesses = self._quotes(inputs)
+                examples.loc[group.index, "quote_stance"] = group.topic.map(
+                    guesses
+                ).fillna(0)
+                examples.loc[group.index, ["axis_1", "axis_2"]] = daily.loc[
+                    previous
+                ].values
+            previous = day
+        self._fit_quotes(records)
+        self.last_day = pd.Timestamp(previous)
+        table.snapshots["quote_stance"] = 0.0
+        for axis in (1, 2):
+            table.snapshots[f"axis_{axis}"] = daily.at[previous, axis]
+        super().fit(table)
+
+    def _fit_quotes(self, records):
+        self.known = set(records.topic)
+        self.llm.fit(records[["date", "topic", "quote"]])
+
+    def _quotes(self, inputs):
+        # Without evidence a no-quote prior would contaminate the M5 feature.
+        inputs = inputs.loc[inputs.topic.isin(self.known)]
+        if inputs.empty:
+            return {}
+        values = self.llm.predict(inputs)
+        if any(v is not None and v not in range(-2, 3) for v in values):
+            raise ValueError("invalid quote stance")
+        return {
+            t: 0 if v is None else v for t, v in zip(inputs.topic, values, strict=True)
+        }
+
+    def predict(self, questions):
+        if not self.ready:
+            raise RuntimeError("fit first")
+        if questions.empty:
+            return []
+        inputs = questions[["topic", "date"]].reset_index(drop=True)
+        if not (pd.to_datetime(inputs.date) > self.last_day).all():
+            raise ValueError("predictions must follow the training dates")
+        frame = self.final.reindex(inputs.topic, fill_value=0).reset_index(drop=True)
+        frame[["axis_1", "axis_2"]] = self.final.iloc[0][["axis_1", "axis_2"]].values
+        for _, group in inputs.groupby("date"):
+            guesses = self._quotes(group.drop_duplicates())
+            frame.loc[group.index, "quote_stance"] = group.topic.map(guesses).fillna(0)
+        return self._predict_frame(frame)

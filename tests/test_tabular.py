@@ -1,10 +1,16 @@
-import os
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
-from decode_predict.tabular import FEATURES, MODELS, T2, TabularTwin, build_t2
+from decode_predict.tabular import (
+    FEATURES,
+    MODELS,
+    T2,
+    TabularTwin,
+    build_t2,
+    tabpfn_checkpoint,
+)
 
 
 @pytest.fixture
@@ -34,9 +40,7 @@ def test_prior_only(records):
 
 @pytest.mark.parametrize("model", MODELS)
 def test_predictions(model, records, questions):
-    checkpoint = os.getenv("DP_TABPFN_CHECKPOINT")
-    if model in {"corels", "gosdt", "fft", "rulefit", "tabpfn"} and not checkpoint:
-        pytest.skip("run scripts/test-tabular.sh for the full optional backend suite")
+    checkpoint = tabpfn_checkpoint() if model == "tabpfn" else None
     twin = TabularTwin(model, checkpoint=checkpoint)
     twin.fit(records)
     out = twin.predict(questions)
@@ -89,3 +93,66 @@ def test_split_guard(records):
     table = build_t2(records)
     with pytest.raises(ValueError, match="train split"):
         twin.fit(T2(table.examples, table.snapshots.assign(split="held-out")))
+
+
+def test_corels_default_only():
+    import numpy as np
+    from corels import CorelsClassifier
+
+    x = np.array([[0], [1]] * 10, dtype=np.uint8)
+    model = CorelsClassifier(max_card=1, verbosity=[])
+    model.fit(x, np.array([0, 0] + [1] * 18))
+    assert len(model.rl_.rules) == 1
+    assert model.rl_.rules[0]["prediction"]
+    assert model.predict(x).all()
+
+
+def test_hybrid_prefix_and_fold_boundaries(monkeypatch):
+    from decode_predict.tabular import HYBRID, HybridTwin
+
+    class Quotes:
+        def fit(self, rows):
+            assert list(rows) == ["date", "topic", "quote"]
+            self.rows = rows
+
+        def predict(self, questions):
+            assert list(questions) == ["topic", "date"]
+            assert self.rows.date.max() < questions.date.min()
+            assert set(questions.topic) <= set(self.rows.topic)
+            return [2] * len(questions)
+
+    t1 = pd.read_parquet("data/fixtures/t1.parquet")
+    t3 = pd.read_parquet("data/fixtures/t3.parquet")
+    t1.loc[4, "date"] = t1.date[3]
+    t3.loc[t3.source_id == t1.source_id[4], "date"] = t1.date[3]
+    train = t1.iloc[:6]
+    twin = HybridTwin(Quotes(), t3)
+    matrices = []
+    matrix = twin._matrix
+
+    def capture(frame):
+        matrices.append(frame[list(HYBRID)].to_numpy().tolist())
+        return matrix(frame)
+
+    monkeypatch.setattr(twin, "_matrix", capture)
+    twin.fit(train)
+    assert matrices[0][:3] == [[0, 0, 0], [0, 1, 0], [0, 0, 1]]
+    assert matrices[0][3:5] == [[2, 0, -2]] * 2
+    assert matrices[0][5] == [2, 0, 1]
+    q = pd.DataFrame(
+        {
+            "topic": ["new", "books"],
+            "date": ["2024-01-01"] * 2,
+            "quote": ["ignored"] * 2,
+            "stance": [2, 2],
+        },
+        index=[3, 3],
+    )
+    assert len(twin.predict(q)) == 2
+    assert matrices[-1] == [[0, 0, 1], [2, 0, 1]]
+    with pytest.raises(ValueError, match="follow"):
+        twin.predict(train)
+    with pytest.raises(ValueError, match="train split"):
+        HybridTwin(Quotes(), t3.assign(split="held-out")).fit(train)
+    with pytest.raises(ValueError, match="T3 axes"):
+        HybridTwin(Quotes(), t3.iloc[1:]).fit(train)

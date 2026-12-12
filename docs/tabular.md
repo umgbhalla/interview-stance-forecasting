@@ -1,13 +1,19 @@
 # Tabular twins
 
-Run `uv run --extra tabular pytest -q tests/test_tabular.py` for the baselines,
-tree, forest, feature and hybrid tests. Run `scripts/test-tabular.sh` for all
-nine CPU backends on synthetic data. The full run uses uv, Python 3.13, a C++
-compiler, CMake and shasum. It installs a separate environment under
-`runs/tabular-env` and downloads a checksum-verified TabPFN v2 checkpoint
-to `runs/`. It updates the pandas API calls and sklearn mixin order in
-fasttrees 1.3.1 and regenerates CORELS 1.1.29 bindings with Cython.
-No model files go into git. Tests need no keys or real records.
+Run `scripts/test-tabular.sh` or
+`uv run --locked --extra tabular pytest -q tests/test_tabular.py`.
+Both run every backend on synthetic data. Use Python 3.13 with a C++
+compiler and CMake. On first use the tests download a checksum-verified
+TabPFN v2 checkpoint to `runs/`. Set `DP_TABPFN_CHECKPOINT` to supply a
+trusted local file instead. Tests need no keys or real records.
+
+The tabular extra uses two local wheel builders under `compat/`. They
+fetch SHA-256 pinned upstream source archives from PyPI on first build.
+fasttrees 1.3.1 needs modern pandas calls, sklearn mixin order and updated
+dependency bounds. CORELS 1.1.29 needs regenerated Cython bindings and
+a fix for default-only rule lists. The original predictor reads an
+uninitialized flag when the list contains no antecedents, so it can
+ignore a true default. Both builds run in temporary directories.
 
 ```python
 import pandas as pd
@@ -43,9 +49,36 @@ the same training history and outputs follow input order.
   rank, even when votes disagree. Single-class training always yields
   that class for learned models.
 
-For M5, attach numeric `quote_stance`, `axis_1`, `axis_2` columns to **both**
-frames and use `TabularTwin("tree", hybrid=True)` or another learned model.
-The producer must use only earlier training quotes and T3 positions for
-each example, then all training history for snapshots. Zero-fill missing
-history upstream. The hook makes no LLM calls and cannot verify the
-provenance of externally supplied features. Unseen topics get zeros.
+## M5 hybrid
+
+Use the quote twin from the LLM lane. Supply chronological train T1 and
+train T3, plus the complete list of training episode dates from the
+frozen manifest. Reuse the cache in `runs/llm_cache` between folds.
+Uncached predictions call Sonnet and require a runtime API key.
+
+```python
+from decode_predict.cv import folds
+from decode_predict.llm_twin import LLMTwin
+from decode_predict.tabular import HybridTwin, MODELS, tabpfn_checkpoint
+
+checkpoint = tabpfn_checkpoint()
+for train, valid in folds(t1, dates):
+    models = [TabularTwin(name, checkpoint=checkpoint) for name in MODELS]
+    models.append(HybridTwin(LLMTwin(k=5), t3))
+    for twin in models:
+        twin.fit(train)
+        predictions = twin.predict(valid[["topic", "date"]])
+```
+
+The default hybrid uses the depth-3 tree. Pass `model=` for another
+learned backend. For each training date, the quote twin sees only earlier
+training dates, with just date, topic and quote. For each validation fold
+it sees only the fit block. It receives topic and date as the query.
+Unknown topics and abstentions give zero quote stance. A topic with no
+evidence never triggers a no-quote prompt.
+
+Join T3 to the fit block by episode, source and date. Require one placement
+on each axis per source. The two extra positions are means across all
+sources on the latest preceding training date. They describe the speaker
+and apply to unseen topics too. The first date has zero prior positions.
+T2 retains its usual source order within each date.

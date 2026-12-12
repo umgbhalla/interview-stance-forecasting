@@ -50,3 +50,44 @@ after each validation block. Training and validation row counts were
 | llm-prior | 7/27 | 0.1749 | 16 | 5/6 | 2/21 |
 
 These small folds use provisional labels. No held-out answers were scored.
+
+## Abstention audit and revised prompt
+
+On replay of the original 27 targets, 13 of 14 quote abstentions were
+explicit Sonnet abstentions on the catch-all topic other despite available
+quotes. The remaining target lacked same-topic quotes. All 16 prior
+abstentions were model choices, including the same 13 other rows. There
+were no parse failures or fully masked inputs. These categories describe
+observable evidence and responses, not the model's internal reasoning.
+
+The revised prompt requests a forecast under uncertainty, uses the T1
+intensity rubric and permits a prior estimate when evidence is weak.
+Abstention is still valid. A zero requires mixed sentiment. Repeating the
+original folds gave 20/27 correct with no quote abstentions and 9/27 with
+13 prior abstentions. The quote twin predicted +1 on 26 rows, so accuracy
+alone overstates the range of judgments it learned.
+
+After predict, twin.diagnostics contains one row per input in order.
+CV includes each model's prompt_hash, quote_count and abstention_reason.
+Parse failure takes precedence, followed by fully masked content, no
+eligible quotes for the quote variant, and explicit model abstention.
+An empty quote list is intentional for the prior. A quote forecast with
+no evidence reuses its prior. Usage receipts for new requests are in
+runs/llm_cache/usage/<sha256>.json. Count unique hashes once across tracks.
+
+Split #4530 used private dataset ab91ee16253523c977614d2509a56e9e771ab30f
+and the matching subject configuration from 0fbb7e3. Use cv.folds on the
+selected training episode dates and T1 rows for each track.
+
+| Track | Model | Macro-F1 | Correct | Abstained |
+| --- | --- | ---: | ---: | ---: |
+| All | Quote | .1927 | 74/138 | 0 |
+| All | Prior | .2288 | 74/138 | 25 |
+| Publisher | Quote | .2179 | 93/156 | 0 |
+| Publisher | Prior | .2210 | 81/156 | 28 |
+
+All remaining abstentions were model choices. Eleven publisher quote
+predictions had no eligible quotes and used the prior. Across both tracks
+94 unique Sonnet responses used 50,823 input and 1,055 output tokens.
+The prior led on macro-F1 in both tracks. The comparison cannot establish
+that the model recognized the person.

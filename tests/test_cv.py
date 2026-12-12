@@ -39,3 +39,112 @@ def test_expanding_folds_keep_whole_dates():
     assert pd.concat([v for _, v in windows]).date.tolist() == list("ccdefgh")
     with pytest.raises(ValueError):
         list(folds(t, list("abcdefg")))
+
+
+def test_train_evaluation(monkeypatch):
+    from decode_predict import cv
+    from decode_predict.transform.model import BULK, CHECK
+
+    manifest = [{"id": k, "date": k} for k in "abcdefgh"]
+    split = {"train": list("abcdefgh"), "held_out": ["future"]}
+    t = pd.DataFrame(
+        {
+            "episode_id": split["train"],
+            "date": split["train"],
+            "topic": "test",
+            "stance": [-1, 0, 1, 0, 1, 2, -1, 0],
+        }
+    )
+    probe = pd.DataFrame(
+        {"topic": ["test", "test"], "model": [BULK, CHECK], "guess": [1, 2]}
+    )
+
+    def predict(fit, valid, *args):
+        assert fit.date.max() < valid.date.min()
+        return valid.rename(columns={"stance": "gold_stance"}), {
+            "test": [None] * len(valid)
+        }
+
+    monkeypatch.setattr(cv, "predict_fold", predict)
+    q, p = cv.evaluate(manifest, split, t, t, t, probe, {})
+    assert p["test"] == [None] * 6
+    assert q.leaked.tolist() == [True, False, True, True, False, False]
+    assert q.fold.tolist() == [1, 1, 2, 2, 3, 3]
+    with pytest.raises(ValueError, match="Outside"):
+        cv.evaluate(manifest, split, t, t, t.assign(episode_id="future"), probe, {})
+
+
+def test_axis_map_excludes_future_signals():
+    from decode_predict.cv import axis_map
+
+    fit = pd.DataFrame({"source_id": ["a", "b"], "topic": ["x", "y"]})
+    t3 = pd.DataFrame(
+        {
+            "source_id": list("aabbcc"),
+            "axis": [1, 2] * 3,
+            "position": [0, -1, 1, -1, 2, 0],
+        }
+    )
+    assert axis_map(fit, t3).to_dict("records") == [{"topic": "x", "axis": 2}]
+
+
+def test_quality_excludes_sonnet_retries_from_agreement():
+    from decode_predict.report import quality
+    from decode_predict.transform.model import BULK, CHECK
+
+    train = [{"source": "publisher_label"}, {"source": "caption_excerpt"}]
+    t1 = pd.DataFrame({"episode_id": ["a", "a", "b"], "topic": ["other", "other", "x"]})
+    audit = t1.assign(
+        model=[BULK, CHECK, BULK],
+        stance=1,
+        sonnet_topic=t1.topic,
+        sonnet_stance=[0, 1, None],
+    )
+    q = pd.DataFrame({"haiku_hit": [True], "sonnet_hit": [True], "leaked": [True]})
+    result = quality({"topics": ["x", "y"]}, train, t1, audit, [("a", BULK)], q)
+    assert result["paired"] == result["topic_agreement"] == result["span_failures"] == 1
+    assert result["joint_agreement"] == result["stance_agreement"] == 0
+    assert result["other_share"] == 2 / 3
+    assert result["topics"]["y"] == 0
+    assert result["either_hits"] == 1
+
+
+def test_cv_report(tmp_path, monkeypatch):
+    import json
+
+    from decode_predict import cv
+    from decode_predict.report import train_report
+    from decode_predict.transform.model import BULK, CHECK
+
+    manifest = [{"id": k, "date": k, "source": "publisher_label"} for k in "abcdefgh"]
+    t = pd.DataFrame(
+        {
+            "episode_id": list("abcdefgh"),
+            "date": list("abcdefgh"),
+            "source_id": list("abcdefgh"),
+            "topic": "other",
+            "stance": 1,
+        }
+    )
+    for name in ["t1", "t3", "t4"]:
+        t.to_parquet(tmp_path / f"{name}.parquet")
+    pd.DataFrame(
+        {"model": [BULK, CHECK], "topic": "other", "guess": [1, -1]}
+    ).to_parquet(tmp_path / "probe.parquet")
+    t.assign(model=BULK, sonnet_topic="other", sonnet_stance=1).to_csv(
+        tmp_path / "audit.csv", index=False
+    )
+
+    def predict(fit, valid, *args):
+        q = valid.rename(columns={"source_id": "question_id", "stance": "gold_stance"})
+        return q.assign(covered=True), {"baseline": [1] * len(valid)}
+
+    monkeypatch.setattr(cv, "predict_fold", predict)
+    cfg = {"name": "Fixture", "subject": "fixture", "split_sha256": "abc", "topics": []}
+    split = {"train": list("abcdefgh"), "held_out": ["future"]}
+    train_report(cfg, tmp_path, tmp_path, split, manifest, [], tmp_path)
+    card = json.loads((tmp_path / "scorecard.json").read_text())
+    assert card["rows"][0]["accuracy"] == 1
+    assert card["quality"]["either_hits"] == 6
+    assert (tmp_path / "predictions.csv").read_text().count("\n") == 7
+    assert "Data quality" in (tmp_path / "README.md").read_text()

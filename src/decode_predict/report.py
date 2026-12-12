@@ -1,4 +1,4 @@
-"""Local M6 artifacts. The CLI accepts only the repository's synthetic fixtures."""
+"""Synthetic M6 demo and real train-only CV reports."""
 
 import json
 from pathlib import Path
@@ -19,7 +19,7 @@ def charts(rows, calibration, output):
         ("twins", ["all", "all"], METRICS),
         ("coverage", ["covered", "uncovered"], ["accuracy"] * 2),
     ]:
-        fig = Figure(figsize=(10, 4), layout="constrained")
+        fig = Figure(figsize=(10, max(4, len(names) * 0.38)), layout="constrained")
         for ax, group, key in zip(fig.subplots(1, 2), groups, keys, strict=True):
             data = table.loc[group]
             ax.set_title(
@@ -37,6 +37,8 @@ def charts(rows, calibration, output):
             else:
                 ax.text(0.5, 0.5, "No questions", ha="center")
         fig.savefig(output / f"{file}.png", dpi=150)
+    if calibration is None:
+        return
     topics = [g for g in table.index.unique(0) if g.startswith("topic/")]
     fig = Figure(figsize=(11, max(4, len(topics) * 0.4)), layout="constrained")
     for ax, key in zip(fig.subplots(1, 2), METRICS, strict=True):
@@ -139,22 +141,8 @@ def demo(output: Path):
         + "\n"
     )
 
-    def display(r, k):
-        if not r["n"]:
-            return "—"
-        lo, hi = r[k + "_ci"]
-        return f"{r[k]:.2f} [{lo:.2f}, {hi:.2f}]"
-
-    lines = [
-        "| Group | Twin | N | Abstained | Accuracy [95% CI] | Macro-F1 [95% CI] |",
-        "|---|---|---:|---:|---:|---:|",
-    ]
-    for r in rows:
-        lines.append(
-            f"| {r['group']} | {r['twin']} | {r['n']} | {r['abstentions']} | {display(r, 'accuracy')} | {display(r, 'macro_f1')} |"
-        )
     (output / "scorecard.md").write_text(
-        "# Synthetic scorecard\n\n" + "\n".join(lines) + "\n"
+        "# Synthetic scorecard\n\n" + markdown(rows) + "\n"
     )
     (output / "README.md").write_text(f"""# Synthetic stance prediction · M6
 
@@ -211,3 +199,137 @@ The diagonal represents perfect calibration.
 
 [Full scorecard including leaked and clean groups](scorecard.md) · [JSON](scorecard.json)
 """)
+
+
+def markdown(rows):
+    def display(r, k):
+        if not r["n"]:
+            return "—"
+        lo, hi = r[k + "_ci"]
+        return f"{r[k]:.2f} [{lo:.2f}, {hi:.2f}]"
+
+    lines = [
+        "| Group | Twin | N | Abstained | Accuracy [95% CI] | Macro-F1 [95% CI] |",
+        "|---|---|---:|---:|---:|---:|",
+    ]
+    for r in rows:
+        lines.append(
+            f"| {r['group']} | {r['twin']} | {r['n']} | {r['abstentions']} | {display(r, 'accuracy')} | {display(r, 'macro_f1')} |"
+        )
+    return "\n".join(lines)
+
+
+def quality(cfg, train, t1, audit, failures, q):
+    from collections import Counter
+
+    from .transform.model import BULK
+
+    paired = audit[(audit.model == BULK) & audit.sonnet_stance.notna()]
+    same_topic = paired.topic == paired.sonnet_topic
+    same_stance = paired.stance == paired.sonnet_stance
+    topics = t1.topic.value_counts().reindex([*cfg["topics"], "other"], fill_value=0)
+    return {
+        "episodes": len(train),
+        "episodes_with_records": t1.episode_id.nunique(),
+        "records": len(t1),
+        "attribution_episodes": dict(Counter(r["source"] for r in train)),
+        "topics": topics.to_dict(),
+        "other_share": float(topics["other"] / len(t1)),
+        "audit": len(audit),
+        "paired": len(paired),
+        "topic_agreement": int(same_topic.sum()),
+        "stance_agreement": int(same_stance.sum()),
+        "joint_agreement": int((same_topic & same_stance).sum()),
+        "span_failures": len(failures),
+        "failures_by_model": dict(Counter(model for _, model in failures)),
+        "haiku_hits": int(q.haiku_hit.sum()),
+        "sonnet_hits": int(q.sonnet_hit.sum()),
+        "either_hits": int(q.leaked.sum()),
+    }
+
+
+def train_report(cfg, root, out, split, manifest, failures, output):
+    from .cv import evaluate
+
+    def read(table):
+        return pd.read_parquet(out / f"{table}.parquet")
+
+    t1 = read("t1")
+    q, answers = evaluate(
+        manifest, split, t1, read("t3"), read("t4"), read("probe"), cfg
+    )
+    rows = scoreboard(q, answers)
+    train = [r for r in manifest if r["id"] in split["train"]]
+    d = quality(cfg, train, t1, pd.read_csv(root / "audit.csv"), failures, q)
+    output.mkdir(parents=True, exist_ok=True)
+    charts(rows, None, output)
+    q.join(pd.DataFrame(answers)).to_csv(output / "predictions.csv", index=False)
+    card = {
+        "subject": cfg["subject"],
+        "split_sha256": cfg["split_sha256"],
+        "evaluation": "train_cv",
+        "seed": 0,
+        "draws": 1000,
+        "quality": d,
+        "rows": rows,
+    }
+    (output / "scorecard.json").write_text(
+        json.dumps(card, indent=2, allow_nan=False) + "\n"
+    )
+    (output / "scorecard.md").write_text(
+        "# Train CV scorecard\n\n" + markdown(rows) + "\n"
+    )
+    topics = "\n".join(
+        f"| {t} | {count} | {count / len(t1):.1%} |" for t, count in d["topics"].items()
+    )
+    mix = ", ".join(
+        f"{n} {method.replace('_', ' ')}"
+        for method, n in d["attribution_episodes"].items()
+    )
+    windows = "\n".join(
+        f"| {i} | {g.fit_end.iloc[0]} | {g.fit_n.iloc[0]} | {g.date.min()} | {g.date.max()} | {len(g)} |"
+        for i, g in q.groupby("fold")
+    )
+    (output / "README.md").write_text(f"""# {cfg["name"]} · train-only cross-validation
+
+**Provisional.** The 50-record hand check is pending. No held-out answers were used.
+The targets are extracted opinions. These scores measure agreement with machine labels.
+
+{markdown([r for r in rows if r["group"] == "all"])}
+
+![Train CV](twins.png)
+
+[Coverage chart](coverage.png) · [Full breakdown](scorecard.md) · [JSON](scorecard.json) · [Fold predictions](predictions.csv)
+
+## Data quality
+
+- Attribution across {len(train)} train episodes included {mix}. Caption attribution has no independent speaker check.
+- {d["episodes_with_records"]} episodes yielded {len(t1)} records. The other bucket contains {d["topics"]["other"]} ({d["other_share"]:.1%}). Its records can refer to different issues.
+- Haiku and Sonnet both supplied usable labels on {d["paired"]} of {d["audit"]} topic-stratified audit rows. They agreed on topic for {d["topic_agreement"]}, stance for {d["stance_agreement"]} and both for {d["joint_agreement"]} of those pairs.
+- Exact span failures totaled {d["span_failures"]} across initial, retry and audit calls.
+- No-transcript leak probes matched {d["haiku_hits"]} (Haiku) and {d["sonnet_hits"]} (Sonnet) of {len(q)} validation labels. Either match flags a row as leaked ({d["either_hits"]} total). A match can occur by chance.
+
+## Expanding windows
+
+| Fold | Fit through | Fit N | First validation record | Last validation record | Validation N |
+|---|---|---:|---|---|---:|
+{windows}
+
+Four consecutive blocks of distinct train episode dates keep ties together.
+Each fit uses all blocks before the validation block. Each validation T1 row supplies one target.
+Twins receive topic and date only. Content queries use a neutral topic template.
+Each fold rebuilds T2 histories, T3 axis assignments and the BGE cosine cutoff.
+Dynamic rounds an axis position directly. Axis polarity can differ from agreement with a topic proposition.
+The topic vocabulary was fixed across train. Coverage means the topic occurred in the fit window.
+Abstentions count as errors. Macro-F1 averages active stance labels.
+Intervals use 1,000 paired question bootstrap draws with seed 0. Repeated topics and episodes can make these intervals too narrow.
+
+Frozen split SHA-256 `{cfg["split_sha256"]}`
+
+## Topic distribution
+
+| Train topic | Records | Share |
+|---|---:|---:|
+{topics}
+""")
+    print("Train CV report", (output / "README.md").resolve())
