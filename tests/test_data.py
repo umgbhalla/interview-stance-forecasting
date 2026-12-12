@@ -6,7 +6,7 @@ from decode_predict.fixtures import fixtures
 from decode_predict.ingest import caption_lines
 from decode_predict.split import freeze
 from decode_predict.transform import extract, pipeline
-from decode_predict.transform.model import masked
+from decode_predict.transform.model import CHECK, masked
 from decode_predict.transform.tables import links, write_tables
 
 
@@ -150,7 +150,7 @@ def test_agreement_counts_abstentions():
         "both": 1,
     }
     with pytest.raises(ValueError, match="Haiku"):
-        pipeline.agreement([{**row, "model": pipeline.CHECK}], [row])
+        pipeline.agreement([{**row, "model": CHECK}], [row])
 
 
 def test_evidence_screen_is_blind(monkeypatch):
@@ -193,7 +193,7 @@ def test_classifiers_receive_identical_blinded_input(monkeypatch):
         "topic": "secret label",
         "stance": 2,
     }
-    for model in (pipeline.BULK, pipeline.CHECK):
+    for model in (pipeline.BULK, CHECK):
         extract.classify(None, cfg, row, record, model)
     assert calls[0][0] != calls[1][0] and calls[0][1:] == calls[1][1:]
     prompt = calls[0][1]

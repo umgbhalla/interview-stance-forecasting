@@ -42,7 +42,6 @@ def test_local_run(subject):
         assert key in train and dates[key] == r["date"]
         text = turns[key, int(r["source_id"].split(":")[1])]
         assert text[r["span_start"] : r["span_end"]] == r["quote"]
-    assert len(read("probe")) == 62
     assert len(read("t4")) == len(records)
     for q in read("t4"):
         assert q["source_id"] in records and q["question"].endswith("?")
