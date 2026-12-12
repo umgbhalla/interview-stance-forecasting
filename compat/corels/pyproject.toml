@@ -1,0 +1,12 @@
+[project]
+name = "corels"
+version = "1.1.29"
+dependencies = ["numpy>=2"]
+
+[build-system]
+requires = ["setuptools==84.2.1", "wheel==0.48.0", "cython==3.0.12", "numpy==2.5.5"]
+build-backend = "backend"
+backend-path = ["."]
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "backend.py" }]

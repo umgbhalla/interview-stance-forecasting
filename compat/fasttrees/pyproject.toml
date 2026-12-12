@@ -1,0 +1,12 @@
+[project]
+name = "fasttrees"
+version = "1.3.1"
+dependencies = ["pandas>=2.2,<3", "scikit-learn>=1.6,<1.8", "six"]
+
+[build-system]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
+build-backend = "backend"
+backend-path = ["."]
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "backend.py" }]
