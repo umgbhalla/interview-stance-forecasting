@@ -32,7 +32,7 @@ Reference d is 0.5. Solve challenger d for the desired population skill against 
 For each of 10,000 trials (seed 20261212), swap paired losses within whole episodes.
 Require a positive sum of reference minus challenger losses, both outcomes and a two-sided exact swap p ≤ 0.05.
 The test assumes exchangeability under the null. Power depends on the assumed forecast pair and episode mix.
-[Simulation grid](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-power/power.csv)
+[Simulation grid](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-power/power.csv)
 
 Target 80% coverage by batch for selective reporting. The original fitted abstention threshold stays frozen.
 The curve uses forced sign decisions before abstention. It does not tune thresholds on labels.
@@ -49,7 +49,7 @@ selected | 0.537 [0.453, 0.689] | 0.175 [0.136, 0.245] | 0.277 | 80.0% | 0.278
 
 ![Sign risk by coverage](publisher/risk-coverage.png)
 
-[Curve](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-power/publisher/risk-coverage.csv) · [Episode bootstrap intervals](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-power/publisher/aurc.csv)
+[Curve](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-power/publisher/risk-coverage.csv) · [Episode bootstrap intervals](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-power/publisher/aurc.csv)
 
 AURC averages sign error among accepted questions over all attainable positive coverage levels. Lower is better. Rank by maximum sign probability with question ID breaking ties. Target 80% of distinct questions, rounded to the nearest question. Proper losses use every question.
 ## inclusive
@@ -64,6 +64,6 @@ selected | 0.526 [0.401, 0.716] | 0.168 [0.115, 0.248] | 0.198 | 79.6% | 0.203
 
 ![Sign risk by coverage](inclusive/risk-coverage.png)
 
-[Curve](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-power/inclusive/risk-coverage.csv) · [Episode bootstrap intervals](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-power/inclusive/aurc.csv)
+[Curve](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-power/inclusive/risk-coverage.csv) · [Episode bootstrap intervals](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-power/inclusive/aurc.csv)
 
 AURC averages sign error among accepted questions over all attainable positive coverage levels. Lower is better. Rank by maximum sign probability with question ID breaking ties. Target 80% of distinct questions, rounded to the nearest question. Proper losses use every question.

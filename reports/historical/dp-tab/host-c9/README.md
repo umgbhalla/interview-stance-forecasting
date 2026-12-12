@@ -49,7 +49,7 @@ Inner selection chose fold 1 drift, fold 2 drift, fold 3 drift.
 | B6 · selected | 0 | 0 | 45 | 0 |
 | B5 · tabpfn | 0 | 0 | 45 | 0 |
 
-[Matched 80% coverage](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/publisher/matched-coverage.csv) is descriptive only. Outer confidence ranks do not determine fitted cutoffs.
+[Matched 80% coverage](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/publisher/matched-coverage.csv) is descriptive only. Outer confidence ranks do not determine fitted cutoffs.
 
 ### Episode sensitivity
 
@@ -88,7 +88,7 @@ Inner selection chose fold 1 drift, fold 2 drift, fold 3 drift.
 | B6 · selected | 0.154 | 0.000 | 0.582 |
 | B5 · tabpfn | 0.154 | 0.000 | 0.582 |
 
-[All metrics and paired intervals](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/publisher/scores.csv) · [Omitted episodes](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/publisher/loo.csv) · [Fold selection](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/publisher/selection.csv) · [Predictions](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/publisher/predictions.csv) · [Earlier neighbours](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/publisher/neighbors.csv)
+[All metrics and paired intervals](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/publisher/scores.csv) · [Omitted episodes](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/publisher/loo.csv) · [Fold selection](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/publisher/selection.csv) · [Predictions](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/publisher/predictions.csv) · [Earlier neighbours](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/publisher/neighbors.csv)
 
 ### Outer procedure estimates by episode
 
@@ -112,18 +112,18 @@ B5 · tabpfn | 0.526 [0.423, 0.698] | 0.170 [0.123, 0.247] | 0.342 | 80.0% | 0.2
 
 ![Sign risk by coverage](publisher/risk-coverage.png)
 
-[Curve](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/publisher/risk-coverage.csv) · [Episode bootstrap intervals](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/publisher/aurc.csv)
+[Curve](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/publisher/risk-coverage.csv) · [Episode bootstrap intervals](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/publisher/aurc.csv)
 
 AURC averages sign error among accepted questions over all attainable positive coverage levels. Lower is better. Rank by maximum sign probability with question ID breaking ties. Target 80% of distinct questions, rounded to the nearest question. Proper losses use every question.
 
-[B4 rule paths for each prediction](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/publisher/rule-paths.csv)
+[B4 rule paths for each prediction](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/publisher/rule-paths.csv)
 
 ### C11 · B3 evidence checks
 
 All 225 cited questions matched earlier training records and reproduced the stored probabilities.
 Removing one cited question and retrieving the next available neighbour changed P(negative) in 114 of 225 checks.
 This measures reliance on the retrieved records. It cannot establish the truth of a statement or independent corroboration.
-[Inspect source IDs and removal results](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/publisher/evidence.csv)
+[Inspect source IDs and removal results](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/publisher/evidence.csv)
 
 ## With caption excerpts · sensitivity
 
@@ -170,7 +170,7 @@ Inner selection chose fold 1 drift, fold 2 drift, fold 3 drift.
 | B6 · selected | 0 | 0 | 38 | 16 |
 | B5 · tabpfn | 0 | 0 | 54 | 0 |
 
-[Matched 80% coverage](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/inclusive/matched-coverage.csv) is descriptive only. Outer confidence ranks do not determine fitted cutoffs.
+[Matched 80% coverage](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/inclusive/matched-coverage.csv) is descriptive only. Outer confidence ranks do not determine fitted cutoffs.
 
 ### Episode sensitivity
 
@@ -209,7 +209,7 @@ Inner selection chose fold 1 drift, fold 2 drift, fold 3 drift.
 | B6 · selected | 0.158 | 0.000 | 0.541 |
 | B5 · tabpfn | 0.158 | 0.000 | 0.541 |
 
-[All metrics and paired intervals](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/inclusive/scores.csv) · [Omitted episodes](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/inclusive/loo.csv) · [Fold selection](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/inclusive/selection.csv) · [Predictions](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/inclusive/predictions.csv) · [Earlier neighbours](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/inclusive/neighbors.csv)
+[All metrics and paired intervals](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/inclusive/scores.csv) · [Omitted episodes](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/inclusive/loo.csv) · [Fold selection](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/inclusive/selection.csv) · [Predictions](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/inclusive/predictions.csv) · [Earlier neighbours](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/inclusive/neighbors.csv)
 
 ### Outer procedure estimates by episode
 
@@ -233,15 +233,15 @@ B5 · tabpfn | 0.516 [0.411, 0.671] | 0.165 [0.117, 0.235] | 0.354 | 79.6% | 0.3
 
 ![Sign risk by coverage](inclusive/risk-coverage.png)
 
-[Curve](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/inclusive/risk-coverage.csv) · [Episode bootstrap intervals](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/inclusive/aurc.csv)
+[Curve](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/inclusive/risk-coverage.csv) · [Episode bootstrap intervals](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/inclusive/aurc.csv)
 
 AURC averages sign error among accepted questions over all attainable positive coverage levels. Lower is better. Rank by maximum sign probability with question ID breaking ties. Target 80% of distinct questions, rounded to the nearest question. Proper losses use every question.
 
-[B4 rule paths for each prediction](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/inclusive/rule-paths.csv)
+[B4 rule paths for each prediction](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/inclusive/rule-paths.csv)
 
 ### C11 · B3 evidence checks
 
 All 270 cited questions matched earlier training records and reproduced the stored probabilities.
 Removing one cited question and retrieving the next available neighbour changed P(negative) in 138 of 270 checks.
 This measures reliance on the retrieved records. It cannot establish the truth of a statement or independent corroboration.
-[Inspect source IDs and removal results](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/main/runs/2026-12-12-dp-tab/host-c9/inclusive/evidence.csv)
+[Inspect source IDs and removal results](https://huggingface.co/datasets/umgbhalla/decode-predict-stage1/blob/787b174fc4cba8243aa9d0b043fd2570c23a48a4/runs/2026-12-12-dp-tab/host-c9/inclusive/evidence.csv)

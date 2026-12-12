@@ -48,22 +48,26 @@ def _expand(rows, questions):
 class Prefix:
     """Fit every encoder and label-dependent feature inside one training prefix."""
 
+    inputs = INPUTS
+    tags = TAGS
+    indicator = "q_controversy"
+
     def __init__(self, train):
         if (
             "split" in train and not train.split.eq("train").all()
         ) or not train.sign.eq(np.sign(train.stance)).all():
             raise ValueError("expected training stance signs")
-        self.history = train[INPUTS + ["sign"]].copy()
+        self.history = train[self.inputs + ["sign"]].copy()
         self.end = train.date.max()
         self.drift = DriftTwin()
         self.drift.fit(
             train[["episode_id", "question_id", "date", "stance", "q_format"]]
         )
-        q = _questions(train)
+        q = train[self.inputs].drop_duplicates("question_id").reset_index(drop=True)
         numeric = self.numeric(q)
         self.scaler = StandardScaler().fit(numeric)
         self.encoder = OneHotEncoder(handle_unknown="ignore", sparse_output=False).fit(
-            q[TAGS]
+            q[self.tags]
         )
         x = self.matrix(q, numeric)[_expand(train, q)]
         # Half an observation per sign at the feature origin keeps rare or
@@ -116,17 +120,17 @@ class Prefix:
                 shrink("q_target_type"),
                 np.where(np.isnan(neighbors), base, neighbors),
                 np.log1p(q.q_length),
-                q.q_controversy.astype(float),
+                q[self.indicator].astype(float),
             )
         )
 
     def matrix(self, q, numeric):
         return np.column_stack(
-            (self.scaler.transform(numeric), self.encoder.transform(q[TAGS]))
+            (self.scaler.transform(numeric), self.encoder.transform(q[self.tags]))
         )
 
     def forecast(self, questions):
-        q = questions[INPUTS]
+        q = questions[self.inputs]
         if (
             not q.question_id.is_unique
             or not q.date.gt(self.end).all()
