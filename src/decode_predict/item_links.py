@@ -108,9 +108,17 @@ def link(root, row, bank, cfg, hosts):
     candidates = []
     for item, score in retrieve(prop["proposition"], bank):
         match, polarity = verify(root, question, item, rng)
-        candidates.append(
-            Candidate(item["item_id"], score, match, polarity, item["anchor_match"])
-        )
+        # The CSV relation describes the seed example only. The new question
+        # must independently match both framings of the survey item.
+        if item["anchor_match"] == "bank":
+            relation = "bank"
+        elif match == "SAME_ITEM" and polarity in (-1, 1):
+            relation = "same_item"
+        elif match == "SAME_CONSTRUCT":
+            relation = "same_construct"
+        else:
+            relation = "unverified"
+        candidates.append(Candidate(item["item_id"], score, match, polarity, relation))
     return tags, prop, candidates
 
 
