@@ -10,6 +10,7 @@ T1 = (
     "span_start",
     "span_end",
     "source_id",
+    "attribution_method",
 )
 T2 = ("topic", "last", "mean", "slope", "count", "recency", "hedge_share")
 T3 = (
@@ -22,6 +23,15 @@ T3 = (
     "span_end",
     "source_id",
     "reason",
+    "attribution_method",
 )
-T4 = ("source_id", "episode_id", "date", "question", "nearest_source_id", "cosine")
+T4 = (
+    "source_id",
+    "episode_id",
+    "date",
+    "question",
+    "nearest_source_id",
+    "cosine",
+    "attribution_method",
+)
 QUESTIONS = ("question_id", "topic", "date", "covered", "gold_stance")

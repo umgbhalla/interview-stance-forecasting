@@ -24,6 +24,7 @@ def fixtures(seed: int = 0):
                 "stance": stance,
                 "hedge": i % 2 == 0,
                 "quote": quote,
+                "attribution_method": "synthetic",
                 "span_start": 0,
                 "span_end": len(quote),
                 "source_id": f"e{i}:0:0",
