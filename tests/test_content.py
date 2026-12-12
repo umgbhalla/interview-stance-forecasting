@@ -103,3 +103,24 @@ def test_paired_differences_preserve_abstentions():
     assert a["accuracy_delta_ci"] == [0, 0]
     assert a["macro_f1_delta"] == pytest.approx(0.5 - 1 / 3)
     assert a["abstentions"] == 2
+
+
+def test_paired_scores_without_probe_preserve_topic_and_coverage_groups():
+    q = pd.DataFrame(
+        {
+            "question_id": ["a", "b", "c"],
+            "topic": ["books", "books", "music"],
+            "gold_stance": [1, -1, 0],
+            "covered": [True, True, False],
+        }
+    )
+    rows = scoreboard(q, {"majority": [1, 1, 1], "content": [1, -1, None]})
+    content = {r["group"]: r for r in rows if r["twin"] == "content"}
+    assert set(content) == {"all", "covered", "uncovered", "topic/books", "topic/music"}
+    assert content["topic/books"]["accuracy_delta"] == 0.5
+    assert (
+        content["covered"]["macro_f1_delta_ci"]
+        == content["topic/books"]["macro_f1_delta_ci"]
+    )
+    assert content["uncovered"]["abstentions"] == 1
+    assert content["topic/music"]["accuracy_delta_ci"] == [0, 0]
