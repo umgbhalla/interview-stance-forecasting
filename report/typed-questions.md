@@ -38,3 +38,29 @@ framings of each of ten survey anchors. It writes five distinct candidates
 for each of 103 eligible questions to runs/typed-questions/candidates.csv.
 These 515 proposals have no verified dimension, scale or polarity match.
 None is accepted for B0. The script makes no provider calls.
+
+## Canonical item handoff
+
+For Ben Affleck, the #4901 TRAIN question file supersedes the proposed
+chain schema. The reader uses the typed host wording and v3 topic code.
+The retired machine relationship and format tags do not enter item
+extraction. Only masked questions can go to the verifier. The current
+pilot hold remains in effect.
+
+Run `python -m decode_predict.item_export` after the offline retrieval
+pass. It validates the pinned cohort and reads only the five ranked
+candidates per question. The output is
+`data/derived/ben-affleck/items.parquet`. Join by question_id. It
+contains 103 unresolved questions and zero accepted items. Missing item
+IDs and polarities are intentional. Do not count them as a shared item,
+an exact prior, or evidence of zero prior exposure.
+
+For future verified decisions, `item_table` requires all five candidate
+decisions per question and independent grades on the 60-question draw.
+It checks the candidate IDs and cosine values against the retrieval
+snapshot. Calibration requires 95% precision, a 90% Wilson lower bound,
+90% recall and at most 20% review. The full frame must also stay within
+the review limit. The audit uses seed 4845 and a uniform draw without
+replacement of 10% of acceptances rounded up. Audit fields are for
+review only. Only SAME_ITEM with polarity +1 or −1 is usable for retest.
+B0 additionally requires an exact survey match and a dated distribution.
