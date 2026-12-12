@@ -46,3 +46,30 @@ Outer forecasts never tune their own model. P5 requires 30 verified shared
 items. See the parent README for metric definitions. The script regenerates
 predictions, cold-start and risk-coverage curves alongside the scoreboard.
 The earlier three-window receipt remains reproducible at 9c9d1af.
+
+## Verified stance sensitivity (#5193)
+
+Add `--v1` to the synthetic replay to generate two cohorts per fold and
+pooled. The primary estimand is the probability of a negative sign given an
+accepted on-target stance. It does not estimate whether Ben Affleck takes a
+stance. Missed stances and verifier selection can change the mix of signs.
+
+`decode_predict.rolling.evaluate_v1` takes the existing TRAIN frame with one
+unique source_id per retained stance and an additional confidence column.
+The upstream merge owns vote validation, adjudication and the original
+turn-to-stance mapping. Retain a majority sign and classify unanimous
+presence as strong and two affirmative votes as weak. Exclude rejected,
+off-target and unresolved labels before assigning one total weight per
+question. Never replace absent signs with zero.
+
+Both cohorts share one fit and one selection per prefix. The weak-only
+diagnostic keeps the original forecasts and divides each question's unit
+weight among its weak labels. It cannot enter selection. Empty subsets
+have a reason and no score. Fresh validation may run in parallel. Supply
+its sign agreement as a proportion once measured. Values below 0.90 stop
+the run. Pending validation is explicitly marked. Presence kappa, sign
+alpha and per-class precision and recall remain separate label diagnostics.
+
+The six-window fixture gives 56 primary and 28 weak answers per active path.
+Changing every confidence tag to strong leaves forecasts and decisions
+unchanged. These are synthetic controls only.
