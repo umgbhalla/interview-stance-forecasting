@@ -225,6 +225,13 @@ def grade_sheet(prefix, sample, results, seed, phash, fields, verify, *, spot=Fa
 def batches(root, step, inputs, infer, phash, fields=FIELDS, *, size=424):
     """Resume from immutable outputs. No next batch until its predecessor passes."""
 
+    if root.name == "ben-affleck" and step in {
+        "stance-gold",
+        "topic",
+        "host-question",
+        "question-tags",
+    }:
+        raise ValueError("Legacy bulk frozen pending independent gold review (#4852)")
     folder = Path("runs/pilot")
     prefix = f"{step}-{latest(step)}"
     frozen = json.loads((folder / f"freeze-{prefix}.json").read_text())
