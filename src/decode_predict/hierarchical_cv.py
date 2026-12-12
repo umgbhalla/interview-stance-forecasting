@@ -10,7 +10,7 @@ from .negativity import HierarchicalNegativity
 TAGS = ["q_length", "q_controversy", "q_target_type", "q_framing", "q_relationship"]
 
 
-def hierarchical_cv(rows):
+def hierarchical_cv(rows, *, tags=TAGS):
     """Supply one screened track from load_train joined to masked host tags."""
     if "split" in rows and not rows.split.isin(["train"]).all():
         raise ValueError("host CV requires training rows only")
@@ -18,7 +18,7 @@ def hierarchical_cv(rows):
         not rows.source_id.is_unique
         or rows.question_id.isna().any()
         or (
-            rows.groupby("question_id")[["episode_id", "date", *TAGS, "q_format"]]
+            rows.groupby("question_id")[["episode_id", "date", *tags, "q_format"]]
             .nunique(dropna=False)
             .gt(1)
             .any()
@@ -30,7 +30,7 @@ def hierarchical_cv(rows):
     for fold, (fit, valid) in enumerate(folds(rows, rows.date, min_train_dates=5), 1):
         # Score each question once. Attach its labels only after forecasting.
         inputs = (
-            valid[[*KNN_COLUMNS, *TAGS, "q_format"]]
+            valid[[*KNN_COLUMNS, *tags, "q_format"]]
             .drop_duplicates("question_id")
             .copy()
         )
@@ -41,7 +41,7 @@ def hierarchical_cv(rows):
             rates = knn_negativity(history, frame[KNN_COLUMNS])
             frame["q_cold"] = np.isnan(rates)
             frame["q_knn"] = np.where(np.isnan(rates), 1 / 3, rates)
-        model = HierarchicalNegativity([*TAGS, "q_knn", "q_cold"])
+        model = HierarchicalNegativity([*tags, "q_knn", "q_cold"])
         model.fit(fit)
         baseline = model.drift.predict_stance_proba(inputs)
         p = model.predict_neg(inputs)

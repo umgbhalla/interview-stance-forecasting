@@ -11,7 +11,12 @@ from .primary import KEYS, _check_rows
 from .rule_paths import RULES, rule_forecast
 from .tabular import _estimator
 
-COLUMNS = ["question_id", "episode_id", "date", "topic", "q_length", "q_controversy"]
+
+def _columns(rows):
+    flag = "ref_is_policy" if "ref_is_policy" in rows else "q_controversy"
+    return ["question_id", "episode_id", "date", "topic", "q_length", flag]
+
+
 HISTORY = [
     "last_neg",
     "last_zero",
@@ -25,6 +30,7 @@ HISTORY = [
 
 
 def _history(bank, questions):
+    flag = _columns(questions)[-1]
     rows = []
     for q in questions.itertuples():
         prior = bank[(bank.date < q.date) & (bank.episode_id != q.episode_id)]
@@ -46,10 +52,12 @@ def _history(bank, questions):
                 len(topic),
                 age,
                 q.q_length,
-                float(q.q_controversy),
+                float(getattr(q, flag)),
             ]
         )
-    return pd.DataFrame(rows, columns=[*HISTORY, "length", "controversy"], dtype=float)
+    return pd.DataFrame(
+        rows, columns=[*HISTORY, "length", flag.removeprefix("q_")], dtype=float
+    )
 
 
 def _normalize(p):
@@ -58,7 +66,7 @@ def _normalize(p):
 
 
 def forecasts(fit, questions, checkpoint):
-    train = fit[COLUMNS].drop_duplicates("question_id").reset_index(drop=True)
+    train = fit[_columns(fit)].drop_duplicates("question_id").reset_index(drop=True)
     labels = (
         pd.crosstab(fit.question_id, fit.sign, normalize="index")
         .reindex(index=train.question_id, columns=[-1, 0, 1], fill_value=0)
@@ -97,14 +105,15 @@ def forecasts(fit, questions, checkpoint):
 
 def ladder_cv(rows, checkpoint):
     _check_rows(rows)
+    columns = _columns(rows)
     if (
-        rows[COLUMNS].isna().any().any()
-        or rows.groupby("question_id")[COLUMNS[1:]].nunique().gt(1).any().any()
+        rows[columns].isna().any().any()
+        or rows.groupby("question_id")[columns[1:]].nunique().gt(1).any().any()
     ):
         raise ValueError("inconsistent question inputs")
     results = []
     for fold, (fit, valid) in enumerate(folds(rows, rows.date, min_train_dates=5), 1):
-        q = valid[COLUMNS].drop_duplicates("question_id").reset_index(drop=True)
+        q = valid[columns].drop_duplicates("question_id").reset_index(drop=True)
         rates = fit.groupby("stance").weight.sum().reindex(range(-2, 3), fill_value=0)
         levels = np.array(
             [-2 if rates[-2] > rates[-1] else -1, 0, 2 if rates[2] > rates[1] else 1]
