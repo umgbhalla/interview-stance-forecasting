@@ -1,0 +1,347 @@
+{
+  "c": {
+    "in_turn": {
+      "matrix": [
+        [
+          17,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          15,
+          1
+        ],
+        [
+          0,
+          2,
+          1,
+          0
+        ]
+      ],
+      "signs": {
+        "-1": {
+          "precision": 0.9444444444444444,
+          "recall": 0.85,
+          "pass": true
+        },
+        "0": {
+          "precision": 0.25,
+          "recall": 1.0,
+          "pass": false
+        },
+        "1": {
+          "precision": 0.8823529411764706,
+          "recall": 0.8823529411764706,
+          "pass": false
+        }
+      }
+    },
+    "full": {
+      "matrix": [
+        [
+          17,
+          1,
+          1,
+          2
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          15,
+          3
+        ],
+        [
+          0,
+          2,
+          1,
+          0
+        ]
+      ],
+      "signs": {
+        "-1": {
+          "precision": 0.9444444444444444,
+          "recall": 0.8095238095238095,
+          "pass": true
+        },
+        "0": {
+          "precision": 0.25,
+          "recall": 1.0,
+          "pass": false
+        },
+        "1": {
+          "precision": 0.8823529411764706,
+          "recall": 0.7894736842105263,
+          "pass": false
+        }
+      }
+    },
+    "disjoint": []
+  },
+  "d": {
+    "in_turn": {
+      "matrix": [
+        [
+          6,
+          1,
+          0,
+          13
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          11
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "signs": {
+        "-1": {
+          "precision": 1.0,
+          "recall": 0.3,
+          "pass": false
+        },
+        "0": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "pass": false
+        },
+        "1": {
+          "precision": 1.0,
+          "recall": 0.35294117647058826,
+          "pass": false
+        }
+      }
+    },
+    "full": {
+      "matrix": [
+        [
+          6,
+          1,
+          0,
+          14
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          13
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "signs": {
+        "-1": {
+          "precision": 1.0,
+          "recall": 0.2857142857142857,
+          "pass": false
+        },
+        "0": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "pass": false
+        },
+        "1": {
+          "precision": 1.0,
+          "recall": 0.3157894736842105,
+          "pass": false
+        }
+      }
+    },
+    "disjoint": [],
+    "decisions": {
+      "drop": 3,
+      "keep": 13,
+      "correct": 1,
+      "contested": 1
+    },
+    "price": {
+      "stages": {
+        "extract_opus": {
+          "calls": 50,
+          "input": 144781,
+          "output": 3020,
+          "usd": 0.639524
+        },
+        "verify": {
+          "calls": 18,
+          "input": 14940,
+          "output": 2078,
+          "usd": 0.05066
+        },
+        "recheck": {
+          "calls": 5,
+          "input": 5177,
+          "output": 473,
+          "usd": 0.030168
+        }
+      },
+      "usd_100": 1.440704,
+      "usd_2400": 34.576896
+    }
+  },
+  "e": {
+    "in_turn": {
+      "matrix": [
+        [
+          8,
+          1,
+          0,
+          11
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          10
+        ],
+        [
+          3,
+          0,
+          3,
+          0
+        ]
+      ],
+      "signs": {
+        "-1": {
+          "precision": 0.7272727272727273,
+          "recall": 0.4,
+          "pass": false
+        },
+        "0": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "pass": false
+        },
+        "1": {
+          "precision": 0.7,
+          "recall": 0.4117647058823529,
+          "pass": false
+        }
+      }
+    },
+    "full": {
+      "matrix": [
+        [
+          8,
+          1,
+          0,
+          12
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          12
+        ],
+        [
+          3,
+          0,
+          3,
+          0
+        ]
+      ],
+      "signs": {
+        "-1": {
+          "precision": 0.7272727272727273,
+          "recall": 0.38095238095238093,
+          "pass": false
+        },
+        "0": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "pass": false
+        },
+        "1": {
+          "precision": 0.7,
+          "recall": 0.3684210526315789,
+          "pass": false
+        }
+      }
+    },
+    "disjoint": [],
+    "decisions": {
+      "drop": 3,
+      "keep": 22,
+      "correct": 1,
+      "contested": 1
+    },
+    "price": {
+      "stages": {
+        "extract_opus": {
+          "calls": 50,
+          "input": 144781,
+          "output": 3020,
+          "usd": 0.639524
+        },
+        "extract_sonnet": {
+          "calls": 50,
+          "input": 144781,
+          "output": 2899,
+          "usd": 0.318552
+        },
+        "verify": {
+          "calls": 27,
+          "input": 21801,
+          "output": 3109,
+          "usd": 0.074692
+        },
+        "recheck": {
+          "calls": 5,
+          "input": 5177,
+          "output": 473,
+          "usd": 0.030168
+        }
+      },
+      "usd_100": 2.125872,
+      "usd_2400": 51.020928
+    }
+  }
+}
