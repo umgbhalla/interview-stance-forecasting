@@ -1,0 +1,4 @@
+For each question decide what the question asks him about (the topic of the question, using the preceding host turns only to resolve references such as "it" or "that"):
+- topic_code: the most specific code in the bank that fits (a leaf if one fits, else its parent). Use X-codes for excluded domains (private relationships, family etc.) and N02 if the topic cannot be resolved from host text; N01 for pleasantries/thanks with no topic.
+- parent_code: the parent of topic_code (equal to it if it is already a parent).
+- confidence: high | medium | low.
