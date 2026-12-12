@@ -24,7 +24,7 @@ comparison, predict_stance_proba returns columns −2 through +2.
 
 ## Baseline
 
-Each episode has unit mass divided equally among its records. Its weight
+Each episode has unit mass divided equally among its questions and then among the labels of each question. Without question IDs the mass is divided equally among records. Its weight
 halves every five years, measured at the query date. Every row excludes
 its own episode, its entire UTC date and all later dates. This rule also
 applies to feature construction on the training frame. A held-out prefix
@@ -41,10 +41,9 @@ The half-life and pooling strength are fixed pilot assumptions.
 
 HierarchicalNegativity uses a Gaussian random walk on annual log odds,
 random intercepts for domain, format and episode, and standardized slopes
-for drift and explicitly supplied numeric host features. The CV adapter
-accepts q_controversy, q_length and q_framing when numeric. The Gaussian
+for drift and explicitly supplied numeric host features. The host adapter learns the vocabulary for each categorical slope in the fit window. Unknown formats use pooled history. The Gaussian
 prior standard deviations in log odds are 1.5 for the initial intercept,
-0.25 per year, 0.75 for domain and episode effects, and 0.5 for format
+0.75 for domain and episode effects, and 0.5 for format
 and slopes. Laplace inference and 24-point Gaussian quadrature integrate
 forecast uncertainty, including unseen episode effects. Prediction
 requires new episodes strictly after the fit period.
@@ -53,7 +52,56 @@ The train report compares log loss and Brier skill against drift. It uses
 1,000 paired whole-episode bootstrap draws for log-loss deltas. The
 secondary five-class report uses hard labels and record resampling.
 
-## Training-only check
+The model selects the annual innovation standard deviation from 0, 0.0625,
+0.125, 0.25, 0.5 and 1 log odds per square root of a year. Each training
+prefix maximizes its own Laplace log marginal likelihood. Ties favor
+the smaller value. Zero gives a stable intercept. The fit records
+`annual_sd` and the grid's `log_evidence`. No validation labels enter this
+choice. The random effects are model assumptions, not evidence of belief
+change.
+
+## Screened host-question check
+
+Use `host_eval.load_train` with the frozen audit design, then join the
+question-only feature table on question_id with many-to-one validation.
+Filter to the track before calling the model.
+
+```python
+from decode_predict.hierarchical_cv import hierarchical_cv
+from decode_predict.host_eval import evaluate_predictions
+
+publisher = rows.loc[rows.attribution_method == "publisher_label"]
+predictions = hierarchical_cv(publisher)
+scores, leave_one_episode_out = evaluate_predictions(predictions)
+```
+
+Both forecasts use earlier episodes and available question format tags.
+The challenger adds standardized question length, controversy, target type,
+relationship, framing, and prior-question cosine-neighbor negativity.
+Cold starts use 1/3 with a separate indicator. Each training question
+contributes one Bernoulli observation with its fraction of negative
+labels. Each validation question gets one forecast. Its labels share unit
+weight. The secondary five-class distribution preserves drift's conditional
+proportions inside the negative and nonnegative outcomes. Sign predictions
+use the largest probability with full coverage.
+
+Frozen train-host-v1 inclusion IDs and masked features from the 105
+eligible questions give three expanding folds after at least five dates.
+No prompts or answer-derived T4 features enter this check. Scores are
+provisional pending source eligibility and human review.
+
+| Track | Validation questions / episodes | B1 drift log loss | B6 prototype log loss | B1 Brier | B6 Brier |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Publisher | 45 / 6 | 0.5370 | 0.5902 | 0.1748 | 0.2034 |
+| With captions | 54 / 15 | 0.5257 | 0.5822 | 0.1680 | 0.1983 |
+
+The 95% episode-bootstrap intervals for B6 minus B1 log loss were
+−0.0638 to +0.1557 and −0.0983 to +0.1531. The fitted annual standard
+deviations were 0.5, 0, 0 and 0.5, 0.25, 0 respectively. Keep drift.
+These scores describe a single-person prototype. They do not verify
+the full C9 floor or justify using held-out answers.
+
+## Historical training-only check with fixed annual SD 0.25
 
 On frozen split 4530 the original tables lack host tags. This check
 therefore exercises pooled drift and the hierarchical time, episode and

@@ -190,3 +190,125 @@ def test_c9_rungs_cover_candidates_and_keep_c10_separate():
     assert scores["hierarchical"]["rung"] == "B6"
     assert "prototype" in label("hierarchical")
     assert not {"llm", "llm-prior"}.intersection(RUNGS)
+
+
+def test_annual_variance_uses_fit_only_and_includes_stable_model(rows):
+    from decode_predict.negativity import HierarchicalNegativity
+
+    model = HierarchicalNegativity()
+    model.fit(rows)
+    # No within-year innovation can be identified. All grid points tie.
+    assert model.annual_sd == 0
+    assert len(set(model.log_evidence.values())) == 1
+    shifted = pd.DataFrame(
+        {
+            "episode_id": [str(i) for i in range(20)],
+            "date": ["2000-01-01"] * 10 + ["2010-01-01"] * 10,
+            "stance": [1] * 10 + [-1] * 10,
+        }
+    )
+    model.fit(shifted)
+    assert model.annual_sd > 0
+    assert model.annual_sd == max(model.log_evidence, key=model.log_evidence.get)
+    before = model.log_evidence.copy()
+    model.predict_neg(pd.DataFrame({"episode_id": ["future"], "date": ["2020-01-01"]}))
+    assert model.log_evidence == before
+
+
+def test_logistic_covariance_components(rows):
+    from decode_predict.negativity import HierarchicalNegativity
+
+    model = HierarchicalNegativity(["q_length"])
+    rows = rows.assign(q_length=[3, 1, 4, 2, 5])
+    model.fit(rows)
+    k, diag = model._kernel(model.training, 0.25)
+    np.testing.assert_allclose(np.diag(k), diag)
+    x = model.training[1]
+    # a's two rows share episode, domain and format.
+    assert k[0, 1] == pytest.approx(
+        1.5**2 + 0.5**2 * (x[0] @ x[1]) + 0.75**2 + 0.5**2 + 0.75**2
+    )
+    q = rows.iloc[:1].assign(episode_id="later", date="2024-01-01")
+    design = model._design(q, model._features(q))
+    _, future = model._kernel(design, 0.25)
+    _, flat = model._kernel(design, 0)
+    np.testing.assert_allclose(future - flat, 4 * 0.25**2)
+
+
+def test_laplace_null_kernel():
+    from decode_predict.negativity import HierarchicalNegativity
+
+    evidence, _, _ = HierarchicalNegativity._laplace(
+        np.zeros((3, 3)), np.array([0, 1, 1])
+    )
+    assert evidence == pytest.approx(-3 * np.log(2))
+
+
+def test_host_question_weight_and_unseen_format(rows):
+    from decode_predict.negativity import HierarchicalNegativity
+
+    train = rows.rename(columns={"format": "q_format"}).assign(
+        question_id=["a1", "a2", "b1", "c1", "d1"],
+        q_framing=["neutral", "hard", "neutral", "neutral", "hard"],
+    )
+    train.loc[1, "stance"] = 1
+    repeated = pd.concat([train, train.iloc[[1, 1, 1]]], ignore_index=True)
+    test = train.iloc[:1].assign(
+        date="2022-01-01", episode_id="next", q_framing="unseen", q_format="unknown"
+    )
+    a, b = [HierarchicalNegativity(["q_framing"]) for _ in range(2)]
+    a.fit(train)
+    b.fit(repeated)
+    np.testing.assert_allclose(a.drift.mass[:2], [0.5, 0.5])
+    np.testing.assert_allclose(b.drift.mass[:2], [0.5, 0.125])
+    np.testing.assert_array_equal(a.drift.format, train.q_format)
+    np.testing.assert_allclose(a.predict_neg(test), b.predict_neg(test))
+    np.testing.assert_allclose(
+        a.predict_neg(test), a.predict_neg(test.drop(columns="q_format"))
+    )
+    assert a.categories["q_framing"] == ["hard", "neutral"]
+    with pytest.raises(ValueError, match="inconsistent"):
+        b.fit(repeated.assign(q_framing=range(len(repeated))))
+
+
+def test_host_forecast_reuses_one_prediction_per_question():
+    from decode_predict.hierarchical_cv import hierarchical_cv
+    from decode_predict.host_eval import evaluate_predictions
+
+    t = pd.DataFrame(
+        {
+            "episode_id": list("abcdefghh"),
+            "date": pd.date_range("2000-01-01", periods=8).tolist()
+            + [pd.Timestamp("2000-01-08")],
+            "source_id": range(9),
+            "question_id": list("abcdefghh"),
+            "stance": [1, -1, 1, -1, 1, 0, -1, 1, -1],
+            "weight": [1.0] * 7 + [0.5, 0.5],
+            "q_format": "long-form",
+            "q_target_type": "own work",
+            "q_relationship": "self",
+            "q_framing": "neutral",
+            "q_controversy": False,
+            "q_length": [1, 3, 2, 4, 5, 6, 5, 8, 8],
+            "q_embedding": [[1.0, 0.0]] * 9,
+        }
+    )
+    t["sign"] = np.sign(t.stance)
+    with pytest.raises(ValueError, match="training rows"):
+        hierarchical_cv(t.assign(split=np.where(t.episode_id == "h", "test", "train")))
+    with pytest.raises(ValueError, match="consistent question"):
+        hierarchical_cv(t.assign(q_length=range(len(t))))
+    a = hierarchical_cv(t)
+    assert set(a.model) == {"hierarchical", "drift"}
+    assert a.groupby(["model", "question_id"]).p_neg.nunique().eq(1).all()
+    np.testing.assert_allclose(a[["p_neg", "p_zero", "p_pos"]].sum(axis=1), 1)
+    b = hierarchical_cv(
+        t.assign(
+            stance=t.stance.where(t.episode_id != "h", 2),
+            sign=t.sign.where(t.episode_id != "h", 1),
+        )
+    )
+    np.testing.assert_array_equal(a.p_neg, b.p_neg)
+    scores, loo = evaluate_predictions(a)
+    assert scores.query("metric=='log_loss'").score.notna().all()
+    assert loo.omitted_episode.nunique() == 3

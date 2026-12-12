@@ -69,14 +69,31 @@ def predict_fold(fit, valid, t3, t4, feature_log, fold):
     drift = DriftTwin()
     drift.fit(fit)
     drift_inputs = valid[
-        [col for col in ("episode_id", "date", "domain", "format") if col in valid]
+        [
+            col
+            for col in (
+                "episode_id",
+                "date",
+                "domain",
+                "format",
+                "q_domain",
+                "q_format",
+            )
+            if col in valid
+        ]
     ]
     probabilities = drift.predict_stance_proba(drift_inputs)
     # Only explicitly named, pre-answer question tags can enter the challenger.
     features = [
         c
-        for c in ("q_controversy", "q_length", "q_framing")
-        if c in fit and c in valid and pd.api.types.is_numeric_dtype(fit[c])
+        for c in (
+            "q_controversy",
+            "q_length",
+            "q_framing",
+            "q_target_type",
+            "q_relationship",
+        )
+        if c in fit and c in valid
     ]
     challenger = HierarchicalNegativity(features)
     challenger.fit(fit)

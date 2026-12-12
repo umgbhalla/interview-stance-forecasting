@@ -5,6 +5,8 @@ import pandas as pd
 
 
 def _tags(frame, column):
+    if column not in frame and f"q_{column}" in frame:
+        column = f"q_{column}"
     if column not in frame:
         return np.full(len(frame), "", dtype=object)
     return (
@@ -13,6 +15,7 @@ def _tags(frame, column):
         .fillna("")
         .str.strip()
         .str.casefold()
+        .replace("unknown", "")
         .to_numpy(dtype=object)
     )
 
@@ -50,14 +53,21 @@ class DriftTwin:
         if pd.Series(self.days).groupby(episodes.to_numpy()).nunique().gt(1).any():
             raise ValueError("each episode must have a single date")
         self.ids = episodes.to_numpy(copy=True)
-        mass = (
-            1.0 / records.groupby("question_id").stance.transform("size")
-            if "question_id" in records
-            else pd.Series(1.0, index=records.index)
-        )
-        self.mass = (mass / mass.groupby(episodes).transform("sum")).to_numpy(
-            dtype=float
-        )
+        if "question_id" in records:
+            questions = records.question_id
+            if (
+                questions.isna().any()
+                or episodes.groupby(questions).nunique().gt(1).any()
+            ):
+                raise ValueError("each question must belong to one episode")
+            # Split the episode equally among questions, then among their labels.
+            n_questions = questions.groupby(episodes).transform("nunique")
+            n_labels = questions.map(questions.value_counts())
+            self.mass = 1.0 / (n_questions * n_labels).to_numpy(dtype=float)
+        else:
+            self.mass = 1.0 / episodes.map(episodes.value_counts()).to_numpy(
+                dtype=float
+            )
         self.domain = _tags(records, "domain")
         self.format = _tags(records, "format")
         self.labels = np.eye(5)[records.stance.to_numpy(dtype=int) + 2]
