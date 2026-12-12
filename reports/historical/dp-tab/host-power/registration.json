@@ -1,0 +1,66 @@
+{
+  "anchor": "feb6d83493b5148e69dcf81fd347033e7f77b11ef842b9992c64b96b146494e3",
+  "code": {
+    "host-power.py": "7729cdbe405d716e63fd0319fd0171ca1eec4d6162d8eaf6913a589caa1e2fe2",
+    "power.py": "e9a9a43ff9a5f2a5da7e02b1315f6a1680b6652bced038ae25b392ab350f3968",
+    "risk.py": "0e20635133c9b20552e9028263aad939fe014c5eb7ee82e9047cd6bf926a760d"
+  },
+  "coverage": 0.8,
+  "descriptive_only": true,
+  "effect": 0.05,
+  "gate": 0.5,
+  "outputs": {
+    "README.md": "e766236fd87e2161730c2b4f7ec12558e0845569e182d64b1365a00d7a3a0ed6",
+    "inclusive/aurc.csv": "d84fe97bd0010c8d91ea439228389112d07dc18beb4823b8636678c4bc2cda9d",
+    "inclusive/risk-coverage.csv": "ecbbedbc558edd1d3c7b70712c75caf08bb4584211941b35d61f00411f58f576",
+    "inclusive/risk-coverage.png": "2e42171a86344dc544c0b102c75d01bd7814108e4897f550bea3eb5b06330c89",
+    "power.csv": "a1403083a58fddd943b43f43601153bf99267ddbbf5a5f7f32f4343a903a2c1e",
+    "publisher/aurc.csv": "5966309027acedf2ef878edf54760196324f55248b001b9b5f1492bcc559a0ac",
+    "publisher/risk-coverage.csv": "1c5a78d744581bdb9c818e076774fdaf9734dc9ea4c72898ac59b8c35bb7d81f",
+    "publisher/risk-coverage.png": "b2ef7c0bd229be33c066886d736bf5d39a0e7abbf54c9bdb84fa2954ec6e4616"
+  },
+  "predictions": {
+    "inclusive": "2ecba4286c78534111b8f594c994ee77f8a82864dd420d748dfea1b6ea58de1a",
+    "publisher": "b93b8bf5eabea7069d8f269ddbfbeb9b8dca1baae796180d2144b6c0dbb7c72d"
+  },
+  "scenarios": {
+    "caption-heavy": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      8,
+      8
+    ],
+    "dense": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "sparse": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "seed": 20261212,
+  "trials": 10000
+}
