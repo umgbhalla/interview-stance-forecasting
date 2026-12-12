@@ -1,0 +1,4 @@
+window,registered_sources,paired_sources,unpaired_sources,no_affleck_answers,unreadable,ambiguous_host_prompt,unverified_speaker_clusters,editorial_headings_only,unlabelled_multiguest_captions,no_verified_subject_label,robots_restricted,http_402,http_403,publisher_restricted,restricted_index,listing_only,robots_unavailable,paywall,publisher_label_sources,publisher_label_questions,caption_excerpt_sources,caption_excerpt_questions,linked_turns,paired_questions,no_proposal_questions,only_ineligible_questions,scored_questions,contributing_appearances,proposed_stances,excluded_stances,eligible_stances
+W_A,8,3,5,2,3,1,0,1,0,0,0,0,1,1,1,0,0,0,1,3,2,2,5,5,1,0,4,2,14,3,11
+W_B,23,7,16,6,10,2,2,0,1,1,4,2,1,0,0,1,1,1,4,165,3,3,168,168,61,21,86,6,154,35,119
+pooled,31,10,21,8,13,3,2,1,1,1,4,2,2,1,1,1,1,1,5,168,5,5,173,173,62,21,90,8,168,38,130
