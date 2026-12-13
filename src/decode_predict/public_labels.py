@@ -104,7 +104,7 @@ def stage(out, state_path=Path("reports/terminal/p3-state.json")):
     out.mkdir(parents=True, exist_ok=False)
     (out / "p3-state.json").write_bytes(raw)
     rows.to_csv(out / "labels-train.csv", index=False, lineterminator="\n")
-    (out / "README.md").write_bytes(Path("docs/model-card.md").read_bytes())
+    (out / "README.md").write_bytes(Path("docs/model-card-v1.md").read_bytes())
     refs = {
         "repository": "https://github.com/umgbhalla/decode-predict",
         "registration": REGISTRATION,
