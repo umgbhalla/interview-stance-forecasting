@@ -107,3 +107,16 @@ After the audit gate, the integration contract for any subject is as follows.
 - Pass aligned ordered outputs from any set of twins to
   `decode_predict.score.scoreboard(questions, {twin.name: predictions})`.
   Include question_id, topic, gold_stance and a boolean covered column.
+
+## Related work
+
+| Project | How it differs |
+|---|---|
+| [Stance Point](https://huggingface.co/datasets/stancepoint/stancepoint-positions) | It maps dated statements by 25 named people to propositions retrospectively. We found no forecast evaluation in the release. |
+| [Supreme Court Database](https://scdb.la.psu.edu/data/2025-release-01/), [Katz et al. (2017)](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0174698) and the [Supreme Court Forecasting Project](https://wusct.wustl.edu/forecast.php.html) | These studies forecast individual justices' votes from case features and past decisions. |
+| [Mimir](https://huggingface.co/mdonigian/mimir-vote-predictor) and [scotus-vocal-data](https://huggingface.co/datasets/mdonigian/scotus-vocal-data) | Mimir uses acoustic features of justices' own speech during oral argument to predict their votes. |
+| [WWTD-2025](https://huggingface.co/datasets/LightningRodLabs/WWTD-2025) and [Trump-Forecaster](https://huggingface.co/LightningRodLabs/Trump-Forecaster) | The target is whether a specified event involving Trump or his administration occurs by a deadline. |
+| [InterviewSim](https://arxiv.org/abs/2602.20294) | It evaluates simulated replies on later interviews. Its [public examples](https://github.com/SalesforceAIResearch/InterviewSim/blob/main/docs/RELEASE_BOUNDARY.md) are fictional, and the real interviews remain private. |
+| [Twin-2K-500](https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500) | It tests predictions of later survey responses from participants whose identities are withheld. |
+
+We found no public release combining one named interviewee's dated signed stances, host-only question coding and a frozen non-LLM model evaluated on later interviews; this is a bounded search, not a priority claim.

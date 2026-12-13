@@ -1,10 +1,10 @@
 # Public release v2
 
-[Download the 18 files at the immutable dataset revision](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/tree/db368664c4bbd5063c0b370a2f8d6b2a9e4c240b). The release uses CC BY 4.0. The [dataset card](../../docs/model-card.md) describes the tables, joins and evaluation limitations. The six original files remain available at [v1](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/tree/e58f0de1997178bc6d7633d60bc08d9a44222e3a).
+[Download the 18 files at the immutable dataset revision](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/tree/080b85f50c60bae33073b5399a8d9aedbf3beb6b). The release uses CC BY 4.0. The [dataset card](../../docs/model-card.md) describes the tables, joins and evaluation limitations. The six original files remain available at [v1](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/tree/e58f0de1997178bc6d7633d60bc08d9a44222e3a).
 
 ## Verify a download
 
-In the downloaded folder, compare the SHA256 of `SHA256SUMS` to `ba0f8b99db69d4e8fc61ee45ce4894300e1d3d0782a396fb22c99c9feb917a71`, then run `shasum -a 256 -c SHA256SUMS`. The same [manifest](SHA256SUMS) is pinned here.
+In the downloaded folder, compare the SHA256 of `SHA256SUMS` to `a7d812acf8f4e0a86b692bfc07dd06e79392f4bf000b54923a5fb6980715f5aa`, then run `shasum -a 256 -c SHA256SUMS`. The same [manifest](SHA256SUMS) is pinned here.
 
 ## Data preparation
 
