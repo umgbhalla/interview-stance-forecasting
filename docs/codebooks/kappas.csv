@@ -1,0 +1,6 @@
+split,stage,coder_a,coder_b,field,questions,matches,chance_numerator,cohen_kappa
+train,pre_resolution,Opus,Sonnet,parent_code,347,277,12490,0.7749237854316663
+train,pre_resolution,Opus,Sonnet,topic_code,347,232,4266,0.6564149367589954
+train,pre_resolution,Opus,Sonnet,invites,347,308,65084,0.7553908721192951
+train,pre_resolution,Opus,Sonnet,tone,347,321,73300,0.8084867010550001
+train,pre_resolution,Opus,Sonnet,qtype,347,305,38873,0.8212568681318682
