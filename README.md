@@ -2,7 +2,7 @@
 
 [Interview Stance Forecasting](https://github.com/umgbhalla/interview-stance-forecasting) estimates how likely Ben Affleck is to express a negative stance from the host’s question topic and the interview occasion.
 
-[Ben Affleck Interview Stances](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances) is the public CC BY 4.0 dataset. See the [dataset card](docs/model-card.md) for table definitions and the [release manifest](reports/public-v2/README.md) for verification.
+[Ben Affleck Interview Stances](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances) is the public CC BY 4.0 dataset. See the [dataset card](docs/model-card.md) for table definitions and the [release manifest](reports/public-benchmark/README.md) for verification.
 
 Run the public-text pilot through training extraction, audit preparation and train-only cross-validation. The held-out evaluation stays closed.
 
