@@ -1,0 +1,142 @@
+{
+  "sealed_2026": {
+    "P0.uniform": {
+      "W_A": {
+        "appearances": 2,
+        "brier": 0.12500000000000003,
+        "ece": 0.29166666666666663,
+        "log_loss": 0.43434624063149524,
+        "questions": 4,
+        "stances": 11
+      },
+      "W_B": {
+        "appearances": 6,
+        "brier": 0.2105943152454782,
+        "ece": 0.034883720930232495,
+        "log_loss": 0.6123346154845822,
+        "questions": 86,
+        "stances": 119
+      },
+      "pooled": {
+        "appearances": 8,
+        "brier": 0.20679012345679015,
+        "ece": 0.04629629629629623,
+        "log_loss": 0.604424021046667,
+        "questions": 90,
+        "stances": 130
+      }
+    },
+    "P3": {
+      "W_A": {
+        "appearances": 2,
+        "brier": 0.08828013598783423,
+        "ece": 0.2053450398155633,
+        "log_loss": 0.3444380189225008,
+        "questions": 4,
+        "stances": 11
+      },
+      "W_B": {
+        "appearances": 6,
+        "brier": 0.20393246990057107,
+        "ece": 0.0943814892396539,
+        "log_loss": 0.5920965990576643,
+        "questions": 86,
+        "stances": 119
+      },
+      "pooled": {
+        "appearances": 8,
+        "brier": 0.1987923661711161,
+        "ece": 0.09233578261488642,
+        "log_loss": 0.5810895510516568,
+        "questions": 90,
+        "stances": 130
+      }
+    }
+  },
+  "train_folds": {
+    "P0.uniform": {
+      "1": {
+        "appearances": 5,
+        "brier": 0.1958689458689458,
+        "ece": 0.079059829059829,
+        "log_loss": 0.5817140706864411,
+        "questions": 39,
+        "stances": 86
+      },
+      "2": {
+        "appearances": 8,
+        "brier": 0.2149074074074072,
+        "ece": 0.0219444444444443,
+        "log_loss": 0.6213034384991899,
+        "questions": 60,
+        "stances": 145
+      },
+      "3": {
+        "appearances": 5,
+        "brier": 0.1720430107526882,
+        "ece": 0.1505376344086021,
+        "log_loss": 0.5321694314363266,
+        "questions": 31,
+        "stances": 50
+      },
+      "4": {
+        "appearances": 8,
+        "brier": 0.237719298245614,
+        "ece": 0.0464912280701754,
+        "log_loss": 0.6687394319524241,
+        "questions": 19,
+        "stances": 46
+      },
+      "pooled": {
+        "appearances": 26,
+        "brier": 0.2039149888143174,
+        "ece": 0.0549217002237136,
+        "log_loss": 0.5984453466331868,
+        "questions": 149,
+        "stances": 327
+      }
+    },
+    "P3": {
+      "1": {
+        "appearances": 5,
+        "brier": 0.188231894766413,
+        "ece": 0.1149213080790189,
+        "log_loss": 0.5630529841240718,
+        "questions": 39,
+        "stances": 86
+      },
+      "2": {
+        "appearances": 8,
+        "brier": 0.2119097098704343,
+        "ece": 0.1071627309337793,
+        "log_loss": 0.6170866487046697,
+        "questions": 60,
+        "stances": 145
+      },
+      "3": {
+        "appearances": 5,
+        "brier": 0.142721656229899,
+        "ece": 0.0843990372781644,
+        "log_loss": 0.4617799800350682,
+        "questions": 31,
+        "stances": 50
+      },
+      "4": {
+        "appearances": 8,
+        "brier": 0.2341029529030736,
+        "ece": 0.1326613367521879,
+        "log_loss": 0.6676700182723524,
+        "questions": 19,
+        "stances": 46
+      },
+      "pooled": {
+        "appearances": 26,
+        "brier": 0.1941473418550433,
+        "ece": 0.0683620674628678,
+        "log_loss": 0.5770817116200049,
+        "questions": 149,
+        "stances": 327
+      }
+    }
+  }
+}
