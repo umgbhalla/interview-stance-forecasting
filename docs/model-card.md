@@ -1,4 +1,7 @@
 ---
+pretty_name: "Ben Affleck Interview Stances"
+task_categories: [tabular-classification]
+size_categories: [n<1K]
 license: cc-by-4.0
 configs:
 - config_name: labels-train
@@ -54,7 +57,7 @@ tags:
 - stance-detection
 ---
 
-# Decode Predict | Ben Affleck stance study
+# Ben Affleck Interview Stances
 
 Version 2 includes TRAIN and completed evaluation labels for Ben Affleck's public answers, host-side annotations and two frozen model states. P3 estimates the probability that an eligible, on-target stance will be negative given the host's topic and the occasion. It conditions on a stance being present. It cannot tell whether the person will answer, what words they will use or what they privately believe.
 

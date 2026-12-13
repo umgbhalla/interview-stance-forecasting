@@ -1,5 +1,7 @@
 # decode-predict
 
+[Ben Affleck Interview Stances](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances) is the public CC BY 4.0 dataset. See the [dataset card](docs/model-card.md) for table definitions and the [release manifest](reports/public-v2/README.md) for verification.
+
 Run the public-text pilot through training extraction, audit preparation and train-only cross-validation. The held-out evaluation stays closed.
 Use Python 3.13 and uv on Hyperion. Load credentials in the shell only.
 
