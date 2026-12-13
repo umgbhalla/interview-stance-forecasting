@@ -1,5 +1,7 @@
 # TRAIN host-topic agreement
 
+See the [standalone codebooks](codebooks/README.md) for the topic hierarchy, framing definitions, agreement counts and Stance Point crosswalk.
+
 Opus and Sonnet independently coded the same 347 host questions using only host text. They agreed on 79.8% of parents and 66.9% of exact codes. Batch 005 had the lowest agreement at both levels.
 
 | Batch | Questions | Same parent | Parent kappa | Same leaf | Leaf kappa |
