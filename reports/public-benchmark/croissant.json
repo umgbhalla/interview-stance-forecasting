@@ -1,0 +1,1463 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "conformsTo": "dct:conformsTo",
+    "cr": "http://mlcommons.org/croissant/",
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "dct": "http://purl.org/dc/terms/",
+    "equivalentProperty": "cr:equivalentProperty",
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileProperty": "cr:fileProperty",
+    "fileObject": "cr:fileObject",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "includes": "cr:includes",
+    "isLiveDataset": "cr:isLiveDataset",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "md5": "cr:md5",
+    "parentField": "cr:parentField",
+    "path": "cr:path",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "regex": "cr:regex",
+    "repeated": "cr:repeated",
+    "replace": "cr:replace",
+    "samplingRate": "cr:samplingRate",
+    "sc": "https://schema.org/",
+    "separator": "cr:separator",
+    "source": "cr:source",
+    "subField": "cr:subField",
+    "transform": "cr:transform"
+  },
+  "@type": "sc:Dataset",
+  "name": "Ben Affleck Interview Stances",
+  "url": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "creator": {
+    "@type": "sc:Person",
+    "name": "umgbhalla",
+    "url": "https://huggingface.co/umgbhalla"
+  },
+  "datePublished": "2026-12-13",
+  "version": "2.1.0",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "description": "Coded interview stances, host features, occasion metadata, coverage and historical forecast splits for one interviewee.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "train-folds_file",
+      "name": "train-folds.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/benchmark/train-folds.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "5f8e035377d9e7c6e8bb9f00fd8dd94474079641729f9ed9f48b3470714e0210"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "train_folds_file",
+      "name": "train.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/benchmark/train.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "1877e4968019dbb8673df400b68b852ac089357b5ea83db4e070f876f060ac2d"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "coverage_file",
+      "name": "coverage.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/coverage.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "1bd73dbe9c9f249587af2f35fa038267ef9c03834a0a5784b06d0b35c4f7f49b"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "framing-sealed_file",
+      "name": "framing-sealed.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/framing-sealed.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "203010a0e2a9db2f9eedce7c6112fc8cd313a769a9b9e40fd5597dd27fcc1c72"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "framing-train_file",
+      "name": "framing-train.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/framing-train.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "6c43bf01ba03a85750232b245895ba3de3f19ffa701f32c939597c8445e5e708"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "host-topics-sealed_file",
+      "name": "host-topics-sealed.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/host-topics-sealed.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "26cffda6884c19e37fc8bb64966de450f24bee24b4aef6894aefafb1a689163b"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "host-topics-train_file",
+      "name": "host-topics-train.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/host-topics-train.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "65a6c5f49b2cbd28edb07d9230d6e8333f4d2c440c3a2b12a780033cf1d41b99"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "sealed_2026_file",
+      "name": "labels-sealed.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/labels-sealed.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "d2f8e5b095087ba222a10e733142271dd7d2fce39eb7394bcc28aea332919a98"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "labels-train_file",
+      "name": "labels-train.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/labels-train.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "2f085b59be345abba899f7a80730081899a6bbb404ae3fc422dcf562cc674676"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "occasion-sealed_file",
+      "name": "occasion-sealed.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/occasion-sealed.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "4f7aaa9ffb19b3fc0935806a8ba759f6844b5d27ac990a58365bfc305db6969c"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "occasion-train_file",
+      "name": "occasion-train.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/occasion-train.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "97bb33e1250c87e08d09c57dab3b9e0e1ee2b68f4c881bcd471270d0540e0473"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "registry-public_file",
+      "name": "registry-public.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/registry-public.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "1b4ef222da68779ffbd36dc0e359616d0892ab07736b5000d9ce221af104d6b5"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "stance-proposals_file",
+      "name": "stance-proposals.csv",
+      "contentUrl": "https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/stance-proposals.csv",
+      "encodingFormat": "text/csv",
+      "sha256": "fe1bb9a55ebfb1b67a247804cf1dd58af94ad72b34a1394416d6f004ca3313c4"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "train-folds",
+      "name": "train-folds",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "train-folds/question_id",
+          "name": "question_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "train-folds_file"
+            },
+            "extract": {
+              "column": "question_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "train-folds/fold",
+          "name": "fold",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "train-folds_file"
+            },
+            "extract": {
+              "column": "fold"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "train-folds/question_id"
+      }
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "train_folds",
+      "name": "train_folds",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "train_folds/stance_id",
+          "name": "stance_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "train_folds_file"
+            },
+            "extract": {
+              "column": "stance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "train_folds/source_id",
+          "name": "source_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "train_folds_file"
+            },
+            "extract": {
+              "column": "source_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "train_folds/question_id",
+          "name": "question_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "train_folds_file"
+            },
+            "extract": {
+              "column": "question_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "train_folds/episode_id",
+          "name": "episode_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "train_folds_file"
+            },
+            "extract": {
+              "column": "episode_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "train_folds/appearance_id",
+          "name": "appearance_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "train_folds_file"
+            },
+            "extract": {
+              "column": "appearance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "train_folds/date",
+          "name": "date",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "train_folds_file"
+            },
+            "extract": {
+              "column": "date"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "train_folds/sign",
+          "name": "sign",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "train_folds_file"
+            },
+            "extract": {
+              "column": "sign"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "train_folds/answer_topic_code",
+          "name": "answer_topic_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "train_folds_file"
+            },
+            "extract": {
+              "column": "answer_topic_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "train_folds/host_topic_code",
+          "name": "host_topic_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "train_folds_file"
+            },
+            "extract": {
+              "column": "host_topic_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "train_folds/host_parent_code",
+          "name": "host_parent_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "train_folds_file"
+            },
+            "extract": {
+              "column": "host_parent_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "train_folds/fold",
+          "name": "fold",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "train_folds_file"
+            },
+            "extract": {
+              "column": "fold"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "train_folds/stance_id"
+      }
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "coverage",
+      "name": "coverage",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "coverage/source_id",
+          "name": "source_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "coverage_file"
+            },
+            "extract": {
+              "column": "source_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "coverage/window",
+          "name": "window",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "coverage_file"
+            },
+            "extract": {
+              "column": "window"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "coverage/status",
+          "name": "status",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "coverage_file"
+            },
+            "extract": {
+              "column": "status"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "coverage/reason_code",
+          "name": "reason_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "coverage_file"
+            },
+            "extract": {
+              "column": "reason_code"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "coverage/source_id"
+      }
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "framing-sealed",
+      "name": "framing-sealed",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "framing-sealed/question_id",
+          "name": "question_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "framing-sealed_file"
+            },
+            "extract": {
+              "column": "question_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "framing-sealed/invites",
+          "name": "invites",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "framing-sealed_file"
+            },
+            "extract": {
+              "column": "invites"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "framing-sealed/tone",
+          "name": "tone",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "framing-sealed_file"
+            },
+            "extract": {
+              "column": "tone"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "framing-sealed/qtype",
+          "name": "qtype",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "framing-sealed_file"
+            },
+            "extract": {
+              "column": "qtype"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "framing-sealed/source",
+          "name": "source",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "framing-sealed_file"
+            },
+            "extract": {
+              "column": "source"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "framing-sealed/question_id"
+      }
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "framing-train",
+      "name": "framing-train",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "framing-train/question_id",
+          "name": "question_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "framing-train_file"
+            },
+            "extract": {
+              "column": "question_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "framing-train/invites",
+          "name": "invites",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "framing-train_file"
+            },
+            "extract": {
+              "column": "invites"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "framing-train/tone",
+          "name": "tone",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "framing-train_file"
+            },
+            "extract": {
+              "column": "tone"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "framing-train/qtype",
+          "name": "qtype",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "framing-train_file"
+            },
+            "extract": {
+              "column": "qtype"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "framing-train/source",
+          "name": "source",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "framing-train_file"
+            },
+            "extract": {
+              "column": "source"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "framing-train/question_id"
+      }
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "host-topics-sealed",
+      "name": "host-topics-sealed",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "host-topics-sealed/question_id",
+          "name": "question_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "host-topics-sealed_file"
+            },
+            "extract": {
+              "column": "question_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "host-topics-sealed/topic_code",
+          "name": "topic_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "host-topics-sealed_file"
+            },
+            "extract": {
+              "column": "topic_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "host-topics-sealed/parent_code",
+          "name": "parent_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "host-topics-sealed_file"
+            },
+            "extract": {
+              "column": "parent_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "host-topics-sealed/source",
+          "name": "source",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "host-topics-sealed_file"
+            },
+            "extract": {
+              "column": "source"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "host-topics-sealed/question_id"
+      }
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "host-topics-train",
+      "name": "host-topics-train",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "host-topics-train/question_id",
+          "name": "question_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "host-topics-train_file"
+            },
+            "extract": {
+              "column": "question_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "host-topics-train/topic_code",
+          "name": "topic_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "host-topics-train_file"
+            },
+            "extract": {
+              "column": "topic_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "host-topics-train/parent_code",
+          "name": "parent_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "host-topics-train_file"
+            },
+            "extract": {
+              "column": "parent_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "host-topics-train/source",
+          "name": "source",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "host-topics-train_file"
+            },
+            "extract": {
+              "column": "source"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "host-topics-train/question_id"
+      }
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "sealed_2026",
+      "name": "sealed_2026",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "sealed_2026/stance_id",
+          "name": "stance_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sealed_2026_file"
+            },
+            "extract": {
+              "column": "stance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sealed_2026/source_id",
+          "name": "source_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sealed_2026_file"
+            },
+            "extract": {
+              "column": "source_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sealed_2026/question_id",
+          "name": "question_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sealed_2026_file"
+            },
+            "extract": {
+              "column": "question_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sealed_2026/episode_id",
+          "name": "episode_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sealed_2026_file"
+            },
+            "extract": {
+              "column": "episode_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sealed_2026/appearance_id",
+          "name": "appearance_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sealed_2026_file"
+            },
+            "extract": {
+              "column": "appearance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sealed_2026/date",
+          "name": "date",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sealed_2026_file"
+            },
+            "extract": {
+              "column": "date"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sealed_2026/sign",
+          "name": "sign",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "sealed_2026_file"
+            },
+            "extract": {
+              "column": "sign"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sealed_2026/answer_topic_code",
+          "name": "answer_topic_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sealed_2026_file"
+            },
+            "extract": {
+              "column": "answer_topic_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sealed_2026/host_topic_code",
+          "name": "host_topic_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sealed_2026_file"
+            },
+            "extract": {
+              "column": "host_topic_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sealed_2026/host_parent_code",
+          "name": "host_parent_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sealed_2026_file"
+            },
+            "extract": {
+              "column": "host_parent_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sealed_2026/window",
+          "name": "window",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sealed_2026_file"
+            },
+            "extract": {
+              "column": "window"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "sealed_2026/stance_id"
+      }
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "labels-train",
+      "name": "labels-train",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "labels-train/stance_id",
+          "name": "stance_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "labels-train_file"
+            },
+            "extract": {
+              "column": "stance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "labels-train/source_id",
+          "name": "source_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "labels-train_file"
+            },
+            "extract": {
+              "column": "source_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "labels-train/question_id",
+          "name": "question_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "labels-train_file"
+            },
+            "extract": {
+              "column": "question_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "labels-train/episode_id",
+          "name": "episode_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "labels-train_file"
+            },
+            "extract": {
+              "column": "episode_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "labels-train/appearance_id",
+          "name": "appearance_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "labels-train_file"
+            },
+            "extract": {
+              "column": "appearance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "labels-train/date",
+          "name": "date",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "labels-train_file"
+            },
+            "extract": {
+              "column": "date"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "labels-train/sign",
+          "name": "sign",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "labels-train_file"
+            },
+            "extract": {
+              "column": "sign"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "labels-train/answer_topic_code",
+          "name": "answer_topic_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "labels-train_file"
+            },
+            "extract": {
+              "column": "answer_topic_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "labels-train/host_topic_code",
+          "name": "host_topic_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "labels-train_file"
+            },
+            "extract": {
+              "column": "host_topic_code"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "labels-train/host_parent_code",
+          "name": "host_parent_code",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "labels-train_file"
+            },
+            "extract": {
+              "column": "host_parent_code"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "labels-train/stance_id"
+      }
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "occasion-sealed",
+      "name": "occasion-sealed",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "occasion-sealed/episode_id",
+          "name": "episode_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "occasion-sealed_file"
+            },
+            "extract": {
+              "column": "episode_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "occasion-sealed/appearance_id",
+          "name": "appearance_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "occasion-sealed_file"
+            },
+            "extract": {
+              "column": "appearance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "occasion-sealed/date",
+          "name": "date",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "occasion-sealed_file"
+            },
+            "extract": {
+              "column": "date"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "occasion-sealed/occasion",
+          "name": "occasion",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "occasion-sealed_file"
+            },
+            "extract": {
+              "column": "occasion"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "occasion-sealed/medium",
+          "name": "medium",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "occasion-sealed_file"
+            },
+            "extract": {
+              "column": "medium"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "occasion-sealed/host_stance_prior",
+          "name": "host_stance_prior",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "occasion-sealed_file"
+            },
+            "extract": {
+              "column": "host_stance_prior"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "occasion-sealed/episode_id"
+      }
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "occasion-train",
+      "name": "occasion-train",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "occasion-train/episode_id",
+          "name": "episode_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "occasion-train_file"
+            },
+            "extract": {
+              "column": "episode_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "occasion-train/appearance_id",
+          "name": "appearance_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "occasion-train_file"
+            },
+            "extract": {
+              "column": "appearance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "occasion-train/date",
+          "name": "date",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "occasion-train_file"
+            },
+            "extract": {
+              "column": "date"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "occasion-train/occasion",
+          "name": "occasion",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "occasion-train_file"
+            },
+            "extract": {
+              "column": "occasion"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "occasion-train/medium",
+          "name": "medium",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "occasion-train_file"
+            },
+            "extract": {
+              "column": "medium"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "occasion-train/host_stance_prior",
+          "name": "host_stance_prior",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "occasion-train_file"
+            },
+            "extract": {
+              "column": "host_stance_prior"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "occasion-train/episode_id"
+      }
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "registry-public",
+      "name": "registry-public",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "registry-public/source_id",
+          "name": "source_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "registry-public_file"
+            },
+            "extract": {
+              "column": "source_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "registry-public/date",
+          "name": "date",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "registry-public_file"
+            },
+            "extract": {
+              "column": "date"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "registry-public/medium",
+          "name": "medium",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "registry-public_file"
+            },
+            "extract": {
+              "column": "medium"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "registry-public/split",
+          "name": "split",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "registry-public_file"
+            },
+            "extract": {
+              "column": "split"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "registry-public/source_id"
+      }
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "stance-proposals",
+      "name": "stance-proposals",
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "stance-proposals/stance_id",
+          "name": "stance_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "stance-proposals_file"
+            },
+            "extract": {
+              "column": "stance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "stance-proposals/source_id",
+          "name": "source_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "stance-proposals_file"
+            },
+            "extract": {
+              "column": "source_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "stance-proposals/question_id",
+          "name": "question_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "stance-proposals_file"
+            },
+            "extract": {
+              "column": "question_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "stance-proposals/episode_id",
+          "name": "episode_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "stance-proposals_file"
+            },
+            "extract": {
+              "column": "episode_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "stance-proposals/appearance_id",
+          "name": "appearance_id",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "stance-proposals_file"
+            },
+            "extract": {
+              "column": "appearance_id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "stance-proposals/extractor_sign",
+          "name": "extractor_sign",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "stance-proposals_file"
+            },
+            "extract": {
+              "column": "extractor_sign"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "stance-proposals/vote_1",
+          "name": "vote_1",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "stance-proposals_file"
+            },
+            "extract": {
+              "column": "vote_1"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "stance-proposals/vote_2",
+          "name": "vote_2",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "stance-proposals_file"
+            },
+            "extract": {
+              "column": "vote_2"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "stance-proposals/vote_3",
+          "name": "vote_3",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "stance-proposals_file"
+            },
+            "extract": {
+              "column": "vote_3"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "stance-proposals/decision",
+          "name": "decision",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "stance-proposals_file"
+            },
+            "extract": {
+              "column": "decision"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "stance-proposals/eligibility_reason",
+          "name": "eligibility_reason",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "stance-proposals_file"
+            },
+            "extract": {
+              "column": "eligibility_reason"
+            }
+          }
+        }
+      ],
+      "key": {
+        "@id": "stance-proposals/stance_id"
+      }
+    }
+  ],
+  "citeAs": "umgbhalla (2026). Ben Affleck Interview Stances, version 2.1.0. https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances"
+}
