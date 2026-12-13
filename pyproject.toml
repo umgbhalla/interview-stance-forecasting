@@ -24,6 +24,10 @@ dependencies = [
     "yt-dlp>=2026.12.6",
 ]
 
+[project.urls]
+Repository = "https://github.com/umgbhalla/interview-stance-forecasting"
+Issues = "https://github.com/umgbhalla/interview-stance-forecasting/issues"
+
 [project.scripts]
 dp = "decode_predict.cli:main"
 

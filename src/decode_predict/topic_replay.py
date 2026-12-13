@@ -14,7 +14,7 @@ from .v1_run import HASHES, load, run
 
 INPUTS = "30c6f458dbb0793676ff7bef7183a5869f1f13049acc96a84b704949bafcd98d"
 CROSSWALK = "de518a9f8a7b74345895935c3d8715ad379670157954db3c1e3eadfdeb8eefb8"
-BANK = "b73dece7a8be92c50c26fc5272b4bdaa327cc2bee053e414cafbe606c6f3b3f7"
+BANK = "4171835a57b68d0504f0908587283c4cca8778ce971dfebb1bb9ce7f9ca4b19a"
 PINS = Path("reports/paths/host-topics/pins.json")
 
 

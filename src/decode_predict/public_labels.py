@@ -106,7 +106,7 @@ def stage(out, state_path=Path("reports/terminal/p3-state.json")):
     rows.to_csv(out / "labels-train.csv", index=False, lineterminator="\n")
     (out / "README.md").write_bytes(Path("docs/model-card-v1.md").read_bytes())
     refs = {
-        "repository": "https://github.com/umgbhalla/decode-predict",
+        "repository": "https://github.com/umgbhalla/interview-stance-forecasting",
         "registration": REGISTRATION,
         "fit_receipt_sha256": FIT,
         "p3_state_sha256": STATE,

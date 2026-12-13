@@ -45,7 +45,7 @@ def main():
     bank = pd.read_csv(
         pinned(
             Path("research/topic_bank.csv"),
-            "b73dece7a8be92c50c26fc5272b4bdaa327cc2bee053e414cafbe606c6f3b3f7",
+            "4171835a57b68d0504f0908587283c4cca8778ce971dfebb1bb9ce7f9ca4b19a",
         )
     )
     tags = ["ref_topic_parent", "ref_topic_leaf"]

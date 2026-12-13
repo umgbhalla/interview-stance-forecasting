@@ -23,5 +23,5 @@
     "reports/prereg/train-fit.json",
     "reports/prereg/refit.py"
   ],
-  "repository": "github.com/umgbhalla/decode-predict"
+  "repository": "github.com/umgbhalla/interview-stance-forecasting"
 }

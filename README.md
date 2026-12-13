@@ -1,8 +1,14 @@
-# decode-predict
+# Interview Stance Forecasting
+
+[Interview Stance Forecasting](https://github.com/umgbhalla/interview-stance-forecasting) estimates how likely Ben Affleck is to express a negative stance from the host’s question topic and the interview occasion.
 
 [Ben Affleck Interview Stances](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances) is the public CC BY 4.0 dataset. See the [dataset card](docs/model-card.md) for table definitions and the [release manifest](reports/public-v2/README.md) for verification.
 
 Run the public-text pilot through training extraction, audit preparation and train-only cross-validation. The held-out evaluation stays closed.
+
+The public topic bank uses short paraphrases with training IDs. All 83 topic IDs and parent mappings are unchanged.
+Historical registrations and exact replay scripts such as P7 require the original private codebook bytes.
+The published model states and evaluation receipts retain their original hashes.
 Use Python 3.13 and uv on Hyperion. Load credentials in the shell only.
 
 ```sh

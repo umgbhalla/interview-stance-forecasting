@@ -14,7 +14,7 @@ from .host_eval import sha
 from .negativity import _predict_logistic
 from .occasion import OCCASIONS
 
-BANK = "b73dece7a8be92c50c26fc5272b4bdaa327cc2bee053e414cafbe606c6f3b3f7"
+BANK = "4171835a57b68d0504f0908587283c4cca8778ce971dfebb1bb9ce7f9ca4b19a"
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "reports/terminal/p3-state.json"
@@ -142,7 +142,7 @@ def code_topic(question, codes):
     if (
         sha(brief) != "a36ba08a8d0950ba8a411ffc80311f1c869bf080e25d3235bbd0d3e81ae539ff"
         or sha(manual)
-        != "a63621487c576a18aa6f6326533fc2dc0ac2cfea71bf7a8e105e5bf17e479b78"
+        != "cc2460fce5d51f6497821af1023515c9b7d334e008ee38d8e987fac1bc9a556e"
     ):
         raise ValueError("Host coding brief changed")
     system = (

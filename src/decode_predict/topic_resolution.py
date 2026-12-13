@@ -12,7 +12,7 @@ from .score import cluster_weights
 from .v1_run import load, run
 
 FINAL = "c4de0193bc117bcafc5c2dd203ecc1c4dcbf3dba11cf46052e3a52b18f33f52b"
-BANK = "b73dece7a8be92c50c26fc5272b4bdaa327cc2bee053e414cafbe606c6f3b3f7"
+BANK = "4171835a57b68d0504f0908587283c4cca8778ce971dfebb1bb9ce7f9ca4b19a"
 
 
 def read_codes(path):
