@@ -1,0 +1,9 @@
+{
+  "appearances": 26,
+  "code_sha256": "b0e18e6d706c93e9ee8ac08c0e9285d0dd23cdcce8bdcdbc43e5cdd06783a645",
+  "folds_sha256": "5f8e035377d9e7c6e8bb9f00fd8dd94474079641729f9ed9f48b3470714e0210",
+  "intercept": -0.2495090968970291,
+  "questions": 149,
+  "slope": 0.9168837273612723,
+  "stances": 327
+}
