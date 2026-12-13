@@ -1,6 +1,6 @@
 # Interview stance benchmark release
 
-[Download version 2.1](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/tree/af02063c1e2701f258c29a8bf159bb279a85bee3) and run `shasum -a 256 -c SHA256SUMS` from its root. The [manifest](SHA256SUMS) has SHA256 `0202726cfe2996f5abb0b2ee4c1270a83d2b5af3a9a9cd281ac1cca788a95acc`. It covers all 23 companion files. The 16 data and model files from [v2](../public-v2/README.md) retain their original bytes.
+[Download version 2.1](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/tree/b2d16b103366440d39b893a1e745c9cb1946ac06) and run `shasum -a 256 -c SHA256SUMS` from its root. The [manifest](SHA256SUMS) has SHA256 `8eb2de07e68e81ab3cf2476491d22a29bfecc40d25940063666dbc8af5c2f148`. It covers all 23 companion files. The 16 data and model files from [v2](../public-v2/README.md) retain their original bytes.
 
 Use the [dataset card](../../docs/model-card.md) for a runnable example and the full study report. The [datasheet](../../docs/datasheet.md) covers attribution, sampling, intended use and limitations. [Croissant 1.0](croissant.json) describes 13 CSV tables with field mappings and file hashes. Its URLs follow the current dataset. Use the pinned snapshot above for exact reproduction.
 
