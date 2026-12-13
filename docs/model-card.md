@@ -79,7 +79,7 @@ Use the dataset viewer's configuration menu to select a table. The files named `
 | `p3-state.json`, `p3-fit-receipt.json` | Registered P3 numeric state and verification digests for the 84-cell TRAIN fit. |
 | `p11-state.json` | Frozen 206-cell TRAIN framing model with the TRAIN comparison receipt hash. |
 | `models.json` | Rolling TRAIN and aggregate evaluation metrics, comparison roles and W_C registration hash. P5 has no available metrics. |
-| `code-refs.json`, `SHA256SUMS` | Original P3 source and registration references, plus a checksum for each of the other 17 release files. |
+| `code-refs.json`, `SHA256SUMS` | [P3 source](https://github.com/umgbhalla/interview-stance-forecasting) and registration references, plus a checksum for each of the other 17 release files. |
 
 ### Keys and codes
 

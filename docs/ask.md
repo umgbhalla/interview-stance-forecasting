@@ -12,7 +12,7 @@ Omit `--topic` to use one Opus topic coder with Anthropic credentials and the sh
 
 Cell effects add on the logit scale. P3 integrates over posterior uncertainty to produce the probability. Counts are distinct TRAIN questions and overlap across terms. A root code has no separate leaf effect. The CLI warns below three exact topic observations. X and N codes use the registered pooled missing category.
 
-The [numeric state](../reports/terminal/p3-state.json) contains 84 cells. To recover it from pinned TRAIN inputs, run `scripts/export-p3.py --scale LABEL_SCALE_DIR --folder OCCASION_DIR --topics FINAL_JSON` with the archived b8c9900 source on PYTHONPATH, from the repository root. It checks the TRAIN row digest and all five [registration](../reports/prereg/train-fit.json) digests. Asking a question requires no fit or outcome file.
+The [numeric state](../reports/terminal/p3-state.json) contains 84 cells. To recover it from pinned TRAIN inputs, run `scripts/export-p3.py --scale LABEL_SCALE_DIR --folder OCCASION_DIR --topics FINAL_JSON` with the [archived model source](https://github.com/umgbhalla/interview-stance-forecasting/tree/af3cbae8eb06ff5de3c467220371ec37557868f3) on PYTHONPATH, from the repository root. It checks the TRAIN row digest and all five [registration](../reports/prereg/train-fit.json) digests. Asking a question requires no fit or outcome file.
 
 ## Compare wording with P11
 

@@ -16,7 +16,7 @@ REFERENCE = (
     / "projects/decode-predict/decode-predict/data/derived/ben-affleck/host_questions_reference.csv"
 )
 MANIFEST = "30c6f458dbb0793676ff7bef7183a5869f1f13049acc96a84b704949bafcd98d"
-BANK = "4171835a57b68d0504f0908587283c4cca8778ce971dfebb1bb9ce7f9ca4b19a"
+BANK = "51ac3eca5b123c83a1ccad17f05f6e50e0d935b204b0c00c3f674540dfd8dad8"
 ORIGINAL = "9422576df147f8379ba68acabf761edb38d1411831deabfbd33d8052cf5575be"
 
 

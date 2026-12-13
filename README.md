@@ -6,7 +6,7 @@
 
 Run the public-text pilot through training extraction, audit preparation and train-only cross-validation. The held-out evaluation stays closed.
 
-The public topic bank uses short paraphrases with training IDs. All 83 topic IDs and parent mappings are unchanged.
+The [public topic bank](research/topic_bank.csv) uses short paraphrases with training IDs. See the [redaction record](docs/redaction.md). All 83 topic IDs and parent mappings are unchanged.
 Historical registrations and exact replay scripts such as P7 require the original private codebook bytes.
 The published model states and evaluation receipts retain their original hashes.
 Use Python 3.13 and uv on Hyperion. Load credentials in the shell only.

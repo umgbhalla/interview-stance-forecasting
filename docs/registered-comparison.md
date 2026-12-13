@@ -9,13 +9,13 @@ the published TRAIN host-topic final.json.
 ```sh
 mkdir -p runs
 snapshot=$(mktemp -d runs/check.XXXXXX)
-git archive b8c9900d76cd8816e94499fc1e2004388f11bc7b src/decode_predict | tar -x -C "$snapshot"
+git archive af3cbae8eb06ff5de3c467220371ec37557868f3 src/decode_predict | tar -x -C "$snapshot"
 cp src/decode_predict/terminal_eval.py "$snapshot/src/decode_predict/"
 HF_HUB_OFFLINE=1 PYTHONPATH="$snapshot/src" .venv/bin/python scripts/registered-comparison.py \
   --scale "$TRAIN_SCALE" --folder "$TRAIN_OCCASION_DIR" --topics "$TRAIN_FINAL_JSON"
 ```
 
-The archived model package is required for the registered source hashes.
+The exact historical preflight requires the privately retained, original codebook in an isolated checkout. See [redaction notes](redaction.md). Never commit that input. The archived model package is required for the registered source hashes.
 The check compares the complete TRAIN receipt including the posterior
 state. The evaluator is separate from the original model package.
 

@@ -1,4 +1,4 @@
-"""Recover registered sufficient statistics using the archived b8c9900 source."""
+"""Recover registered sufficient statistics using the archived model source."""
 
 import argparse
 import json
@@ -20,9 +20,14 @@ def export(scale, folder, topics):
     receipt = json.loads(fit.read_text())
     digest = run_path("reports/prereg/refit.py")["digest"]
     bank = Path("research/topic_bank.csv")
+    # The public bank preserves all 83 topic codes and parent mappings.
+    if sha(bank) not in {
+        receipt["inputs"][bank.name],
+        "51ac3eca5b123c83a1ccad17f05f6e50e0d935b204b0c00c3f674540dfd8dad8",
+    }:
+        raise ValueError("Changed topic bank")
     for path in (
         topics,
-        bank,
         folder / "occasion-v1.parquet",
         folder / "occasion-v1-episodes.parquet",
         scale / "labels-v1.parquet",

@@ -14,7 +14,7 @@ from .host_eval import sha
 from .negativity import _predict_logistic
 from .occasion import OCCASIONS
 
-BANK = "4171835a57b68d0504f0908587283c4cca8778ce971dfebb1bb9ce7f9ca4b19a"
+BANK = "51ac3eca5b123c83a1ccad17f05f6e50e0d935b204b0c00c3f674540dfd8dad8"
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "reports/terminal/p3-state.json"

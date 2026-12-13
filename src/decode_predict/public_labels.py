@@ -11,7 +11,7 @@ import pandas as pd
 from .dynamic_paths import _kernel
 from .host_topic_agreement import BANK, index, pinned
 
-REGISTRATION = "e989bb5b237006a8ac217f7728a99dcc318b2729"
+REGISTRATION = "91ac73b9ad015941a5ad9d8f54f9f68819d1114e"
 FIT = "d3fd3ad010d1d5d2590441d477cdc57d9ee696631b1880be68a87497ea0aa626"
 IDS = ["stance_id", "source_id", "question_id", "episode_id", "appearance_id"]
 FIELDS = [*IDS, "date", "sign", "topic_code"]
@@ -115,7 +115,7 @@ def stage(out, state_path=Path("reports/terminal/p3-state.json")):
             "reports/prereg/train-fit.json",
             "reports/prereg/refit.py",
         ],
-        "model_commit": fit["base_commit"],
+        "model_commit": "af3cbae8eb06ff5de3c467220371ec37557868f3",
         "model_files": [
             "src/decode_predict/dynamic_paths.py",
             "src/decode_predict/negativity.py",
