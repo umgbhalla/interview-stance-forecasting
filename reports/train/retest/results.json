@@ -1,0 +1,50 @@
+{
+  "pair_sha256": "86c80c667fd888ef0a0b5a295cc533ca838365158ca3c748682739d458c64baf",
+  "eligible": 289,
+  "cells": 33,
+  "dominant": [
+    "E04.1",
+    "neutral"
+  ],
+  "dominant_pairs": 411,
+  "appearances": 36,
+  "all": {
+    "pairs": 959,
+    "questions": 217,
+    "agreement": 0.6323279457768508,
+    "interval": [
+      0.5460514543422733,
+      0.7139130317435278
+    ],
+    "valid_draws": 1000,
+    "chance": 0.6275565128017204,
+    "kappa": 0.012811159650081876,
+    "binary_agreement": 0.6747115050399721
+  },
+  "unanimous": {
+    "pairs": 513,
+    "questions": 148,
+    "agreement": 0.723196881091618,
+    "interval": [
+      0.5840412190620415,
+      0.8388487040385775
+    ],
+    "valid_draws": 1000,
+    "chance": 0.7280245773628353,
+    "kappa": -0.01775048724773149,
+    "binary_agreement": 0.7543859649122807
+  },
+  "without_largest": {
+    "pairs": 548,
+    "questions": 186,
+    "agreement": 0.5957010340632604,
+    "interval": [
+      0.5022305185185185,
+      0.6962001207172275
+    ],
+    "valid_draws": 1000,
+    "chance": 0.5864586473669638,
+    "kappa": 0.022349365154052492,
+    "binary_agreement": 0.6485066909975669
+  }
+}

@@ -44,7 +44,9 @@ def test_manual(capsys, monkeypatch):
         ask, "code_topic", lambda *_: pytest.fail("unexpected provider")
     )
     ask.main(ARGS + ["--topic", "E01", "--date", "2026-01-01"])
-    assert "P3 0.211120" in capsys.readouterr().out
+    assert "Calibrated P3 0.188753" in capsys.readouterr().out
+    ask.main(ARGS + ["--topic", "E01", "--raw"])
+    assert "Registered P3 0.211120" in capsys.readouterr().out
     ask.main(ARGS + ["--topic", "N02"])
     assert "thin data" in capsys.readouterr().out
     ask.main(ARGS + ["--topic", "P01.105"])
@@ -84,7 +86,7 @@ def test_manual_p11_changes_only_framed_probability(monkeypatch, capsys):
             P11 + ["--invites", invitation, "--tone", "neutral", "--qtype", "opinion"]
         )
         output = capsys.readouterr().out
-        assert "P3 0.231887" in output and "Uniform 0.333333" in output
+        assert "Calibrated P3 0.206255" in output and "Uniform 0.333333" in output
         assert f"P11 exploratory, TRAIN only, not confirmed {expected}" in output
     with pytest.raises(SystemExit):
         ask.main(ARGS + ["--tone", "warm"])
@@ -120,3 +122,21 @@ def test_p11_state_pin(tmp_path, monkeypatch):
     monkeypatch.setattr(ask, "P11_STATE", bad)
     with pytest.raises(ValueError, match="state changed"):
         ask.main(P11 + ["--tone", "neutral", "--qtype", "fact", "--invites", "neutral"])
+
+
+def test_raw_p11_and_calibration_guard(tmp_path, monkeypatch, capsys):
+    bad = tmp_path / "bad.json"
+    bad.write_text("{}")
+    monkeypatch.setattr(ask, "PLATT", bad)
+    monkeypatch.setattr(
+        model, "ask", lambda *_a, **_kw: pytest.fail("unexpected provider")
+    )
+    with pytest.raises(ValueError, match="Platt"):
+        ask.main(ARGS)
+    ask.main(
+        P11
+        + ["--raw", "--invites", "negative", "--tone", "neutral", "--qtype", "opinion"]
+    )
+    line = capsys.readouterr().out
+    assert "Registered P3 0.231887" in line
+    assert "P11 exploratory, TRAIN only, not confirmed 0.363682" in line

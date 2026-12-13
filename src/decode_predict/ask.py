@@ -1,4 +1,4 @@
-"""Ask Ben Affleck's frozen P3 model, optionally comparing exploratory P11 a new host question."""
+"""Ask a new host question using calibrated P3 and optionally compare exploratory P11."""
 
 import argparse
 import json
@@ -13,10 +13,13 @@ from .framing import FIELDS, covariance
 from .host_eval import sha
 from .negativity import _predict_logistic
 from .occasion import OCCASIONS
+from .train_calibration import calibrate
 
 BANK = "51ac3eca5b123c83a1ccad17f05f6e50e0d935b204b0c00c3f674540dfd8dad8"
 
 ROOT = Path(__file__).resolve().parents[2]
+PLATT = ROOT / "reports/prereg/W_C-platt.json"
+PLATT_PIN = "0bd7f58ec97b29784a125007b82cf8001c33ecdb26d83490c5afb3c0044f6301"
 STATE = ROOT / "reports/terminal/p3-state.json"
 PIN = "11d0e64e7b0e0035b67dca5bc5ca6dd5a7046ca9c2ff05f5ea5b93c248b4d2b7"
 
@@ -169,6 +172,11 @@ def main(argv=None):
     parser.add_argument("--date", type=date.fromisoformat)
     parser.add_argument("--topic")
     parser.add_argument(
+        "--raw",
+        action="store_true",
+        help="Show registered P3 without TRAIN Platt calibration.",
+    )
+    parser.add_argument(
         "--model",
         choices=["p3", "p11"],
         default="p3",
@@ -189,6 +197,10 @@ def main(argv=None):
     state = load_state()
     if args.date and args.date <= date.fromisoformat(state["last_date"]):
         parser.error("Date must be later than TRAIN ending " + state["last_date"])
+    if not args.raw:
+        if sha(PLATT) != PLATT_PIN:
+            raise ValueError("Frozen Platt parameters changed")
+        params = json.loads(PLATT.read_text())
     codes = bank()
     code = args.topic if args.topic is not None else code_topic(args.question, codes)
     if code not in codes.index:
@@ -203,7 +215,11 @@ def main(argv=None):
         f"Topic {code} ({codes.loc[code, 'label']}) via {'manual' if args.topic else 'Opus'}"
     )
     print("P(negative | eligible on-target stance)")
-    line = f"P3 {prob:.6f}"
+    line = (
+        f"Registered P3 {prob:.6f}"
+        if args.raw
+        else f"Calibrated P3 {calibrate(prob, params):.6f} (TRAIN Platt, pending confirmation)"
+    )
     if args.model == "p11":
         missing = [k for k in FIELDS if k not in tags]
         if missing:
