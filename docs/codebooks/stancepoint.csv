@@ -1,0 +1,26 @@
+topic_code,relation,mapping_basis,question_url
+P17,adjacent,Capability timeline,https://getstancepoint.com/topics/agi-timelines/agi-before-2030
+P17,adjacent,Continuity of development,https://getstancepoint.com/topics/agi-timelines/agi-will-emerge-gradually-through-continuous-improvement-rather
+P17,adjacent,Current capability,https://getstancepoint.com/topics/agi-timelines/current-ai-systems-already-match-or-exceed-humanlevel
+P17,adjacent,Scaling and general intelligence,https://getstancepoint.com/topics/agi-timelines/scaling-reaches-agi
+P17,adjacent,Transition beyond human capability,https://getstancepoint.com/topics/agi-timelines/superintelligence-soon-after-agi
+P06,adjacent,Learning outcomes,https://getstancepoint.com/topics/ai-and-education/ai-will-improve-the-quality-of-education-rather
+P15,broad,Market concentration,https://getstancepoint.com/topics/ai-market-structure/a-single-company-will-end-up-dominating-the
+,unmapped,Net social impact spans domains,https://getstancepoint.com/topics/ais-overall-impact/overall-ais-benefits-to-humanity-will-outweigh-its
+P17,adjacent,Hardware capacity,https://getstancepoint.com/topics/compute-and-infrastructure/compute-main-bottleneck
+P08,adjacent,Electricity supply constraints,https://getstancepoint.com/topics/compute-and-infrastructure/energy-limits-scaling
+P15,adjacent,Investment valuations,https://getstancepoint.com/topics/economy-and-work/ai-bubble
+P01,broad,Growth expectations,https://getstancepoint.com/topics/economy-and-work/faster-economic-growth
+P05,broad,Employment effects,https://getstancepoint.com/topics/economy-and-work/net-job-losses
+P17,broad,Model release policy,https://getstancepoint.com/topics/open-vs-closed/open-weights-net-positive
+P17,adjacent,Rate of innovation,https://getstancepoint.com/topics/pace-of-ai-progress/the-pace-of-ai-capability-gains-will-not
+P18,broad,Trade restrictions on processors,https://getstancepoint.com/topics/regulation-and-policy/chip-export-controls
+P17,broad,Technology regulation,https://getstancepoint.com/topics/regulation-and-policy/government-regulation
+P19.1926,broad,International governance body,https://getstancepoint.com/topics/regulation-and-policy/international-oversight
+P17,adjacent,Catastrophic technology risk,https://getstancepoint.com/topics/risk-and-safety/ai-existential-risk
+P17,adjacent,Technical alignment,https://getstancepoint.com/topics/risk-and-safety/alignment-solvable-in-time
+P17,adjacent,Misuse risk,https://getstancepoint.com/topics/risk-and-safety/frontier-ai-models-substantially-increase-attackers-ability-to
+P17,broad,Research moratorium,https://getstancepoint.com/topics/risk-and-safety/pause-frontier-ai
+P17,adjacent,Technical risk mitigation,https://getstancepoint.com/topics/risk-and-safety/the-risks-of-advanced-ai-can-be-reduced
+P17,adjacent,Training resources and progress,https://getstancepoint.com/topics/scaling-and-ai-progress/scaling-up-pretraining-with-more-data-and-compute
+P17,adjacent,Relative technical capabilities,https://getstancepoint.com/topics/us-china-ai-race/chinese-ai-labs-are-roughly-at-parity-with

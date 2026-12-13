@@ -1,0 +1,11 @@
+field,value,definition
+invites,negative,"The wording encourages criticism, disapproval or a negative assessment of the target."
+invites,neutral,"The question leaves the direction open, including balanced alternatives."
+invites,positive,"The wording encourages praise, agreement with a favorable view or approval of the target."
+tone,hostile,"The host challenges, accuses or confronts the interviewee."
+tone,neutral,"The host takes an even or matter-of-fact approach without clear warmth or hostility."
+tone,warm,"The host expresses friendliness, sympathy or encouragement toward the interviewee."
+qtype,opinion,"The main request asks for a judgment, preference or view."
+qtype,story,"The main request asks for a narrative, experience or account of events."
+qtype,fact,"The main request asks for a specific detail or confirmation of information."
+qtype,none,"The host makes no request, as in a transition or closing remark."
