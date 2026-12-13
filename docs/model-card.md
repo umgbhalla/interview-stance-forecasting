@@ -49,6 +49,14 @@ configs:
   data_files:
   - split: metadata
     path: registry-public.csv
+- config_name: train_folds
+  data_files:
+  - split: train
+    path: benchmark/train.csv
+- config_name: sealed_2026
+  data_files:
+  - split: test
+    path: labels-sealed.csv
 language:
 - en
 tags:
@@ -59,9 +67,37 @@ tags:
 
 # Ben Affleck Interview Stances
 
-Version 2 includes TRAIN and completed evaluation labels for Ben Affleck's public answers, host-side annotations and two frozen model states. P3 estimates the probability that an eligible, on-target stance will be negative given the host's topic and the occasion. It conditions on a stance being present. It cannot tell whether the person will answer, what words they will use or what they privately believe.
+Version 2.1 includes TRAIN and completed evaluation labels for Ben Affleck's public answers, host-side annotations and two frozen model states. P3 estimates the probability that an eligible, on-target stance will be negative given the host's topic and the occasion. It conditions on a stance being present. It cannot tell whether the person will answer, what words they will use or what they privately believe.
 
 Use the release to study annotation reliability and topic coverage. Avoid personal assessments, individual decisions or treating inferred labels as quotations. The study does not establish performance for other speakers.
+
+## Reproduce the benchmark
+
+The [datasheet](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/blob/main/datasheet.md) describes sampling, annotation and limitations. [Croissant metadata](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/resolve/main/croissant.json) describes all 13 CSV tables. Download the repository snapshot at one revision and run the [standalone Python scorer](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/blob/main/benchmark/score.py) from the snapshot root. Keep `benchmark/train-folds.csv` beside the script.
+
+| Hub configuration | Submission | Uniform log loss | P3 log loss |
+|---|---|---:|---:|
+| `train_folds` | 149 validation questions over four rolling folds | .598445 | .577082 |
+| `sealed_2026` | 90 questions across W_A and W_B, including 2025 | .604424 | .581090 |
+
+For `train_folds`, join by `question_id` or use the included fold column in `benchmark/train.csv`. Drop fold -1. For each k from 1 through 4, fit on folds 0 through k-1 and forecast fold k without updates. Use pre-answer features only. For `sealed_2026`, fit once on all nonnegative TRAIN folds. The historical outcomes are public. Reuse cannot supply independent confirmation.
+
+Submit exactly two columns, `question_id,p_neg`, with one finite probability from 0 to 1 per required ID. Average binary log loss over eligible stances within each question, then over questions. The [reference scores](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances/blob/main/benchmark/reference.json) include Brier score and ten-bin calibration error. To check uniform on TRAIN with Python 3, run these commands in the downloaded snapshot.
+
+```sh
+python - <<'PYTHON'
+import csv
+with open("benchmark/train-folds.csv") as src, open("submission.csv", "w", newline="") as dst:
+    out = csv.writer(dst)
+    out.writerow(["question_id", "p_neg"])
+    for row in csv.DictReader(src):
+        if int(row["fold"]) > 0:
+            out.writerow([row["question_id"], 1 / 3])
+PYTHON
+python benchmark/score.py train_folds . submission.csv
+```
+
+For a retrospective submission, use `python benchmark/score.py sealed_2026 . later.csv`. The original P3 comparison used the uncalibrated model.
 
 ## Files and scope
 
@@ -79,7 +115,7 @@ Use the dataset viewer's configuration menu to select a table. The files named `
 | `p3-state.json`, `p3-fit-receipt.json` | Registered P3 numeric state and verification digests for the 84-cell TRAIN fit. |
 | `p11-state.json` | Frozen 206-cell TRAIN framing model with the TRAIN comparison receipt hash. |
 | `models.json` | Rolling TRAIN and aggregate evaluation metrics, comparison roles and W_C registration hash. P5 has no available metrics. |
-| `code-refs.json`, `SHA256SUMS` | [P3 source](https://github.com/umgbhalla/interview-stance-forecasting) and registration references, plus a checksum for each of the other 17 release files. |
+| `code-refs.json`, `SHA256SUMS` | [P3 source](https://github.com/umgbhalla/interview-stance-forecasting) and registration references, plus a checksum for each of the other release files. |
 
 ### Keys and codes
 
@@ -105,7 +141,7 @@ P11 adds the direction of the invitation (negative, neutral or positive), tone (
 
 The estimated probability of a negative stance was **16.4 percentage points higher for negative than positive invitations** (95% appearance-bootstrap interval +7.8 to +25.6 points). The comparison holds other features fixed and averages over the 336 TRAIN questions. Only one of 184 otherwise matching groups contained both invitation types. Most of this contrast relies on extrapolation. It does not establish that rewording a question would cause the change.
 
-Rolling TRAIN log loss was 0.5725 for P11 and 0.5771 for P3. The gain of 0.0046 fell below the selection margin of 0.0306. The registered future W_C comparison retains P3 versus uniform alone, at the first complete interview date reaching at least 60 eligible questions after 2026-12-12.
+Rolling TRAIN log loss was 0.5725 for P11 and 0.5771 for P3. The gain of 0.0046 fell below the selection margin of 0.0306. The registered future W_C comparison retains P3 versus uniform as its primary test, at the first complete interview date reaching at least 60 eligible questions after 2026-12-12.
 
 ## Validation and limitations
 
@@ -127,6 +163,63 @@ Only 10 of 31 registered sources yielded pairs. Thirteen were unreadable and eig
 | [Twin-2K-500](https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500) | It tests predictions of later survey responses from participants whose identities are withheld. |
 
 We found no public release combining one named interviewee's dated signed stances, host-only question coding and a frozen non-LLM model evaluated on later interviews; this is a bounded search, not a priority claim.
+
+## Can a host’s question help forecast Ben Affleck’s stance?
+
+**A model using topic and occasion scored better than a fixed one-third probability on 90 questions from eight later appearances.** Average log loss fell from 0.6044 to 0.5811. The paired 95% interval for the difference barely excluded zero. The model’s calibration error was higher. These data offer limited evidence about a single interviewee under the conditions represented in the sample.
+
+### What was forecast
+
+For a new host question, suppose Ben Affleck expresses an identifiable stance on its target. What is the probability that the stance is negative? The other two signs, balanced and positive, count together for this binary outcome. A question without an eligible stance contributes to coverage counts only. The analysis cannot predict whether a stance will be expressed, what words Affleck will use or what he privately believes.
+
+The [public dataset](https://huggingface.co/datasets/umgbhalla/ben-affleck-interview-stances) provides IDs, codes, signs, model parameters and aggregate results. It omits transcript text. The [benchmark guide](#reproduce-the-benchmark) explains how to submit one probability per question, reproduce the development folds and check the reference scores.
+
+### From interviews to predictions
+
+The project linked host questions to attributed answers in dated interview sources and grouped duplicate sources by appearance. An extractor proposed stances. Three blind verifiers voted on each proposal. At least two had to accept it, and a majority of accepting votes had to agree on the sign. Off-target, unresolved and excluded items were removed. Independent host-topic coders saw only host text. A third coder resolved disagreements. The occasion came from pre-answer metadata. Language models supplied annotations. The forecasters and scoring code were numerical.
+
+The TRAIN release contains 670 eligible stances on 347 questions. The original host screen retained 654 stances on 336 questions in 41 appearances. At four rolling cutoffs (2011, 2013, 2016 and 2019), models trained on earlier appearances and forecast later ones. Validation covered 149 questions in 26 appearances. Each question carried one unit of weight divided equally among its eligible stances.
+
+The [registered comparison](https://github.com/umgbhalla/interview-stance-forecasting/blob/main/reports/prereg/README.md) fixed two models before the later outcomes were opened. M0 was the simple policy selected by the one-standard-error rule on TRAIN. It gives each sign equal probability, so P(negative) is 1/3. M1, called P3 in the development tables, estimates negative probability from topic area, more specific topic, occasion and their interactions. It shares information across related groups so sparse categories can borrow strength. It had the lowest observed loss in the original TRAIN comparison. Its TRAIN advantage over the historical negative rate was uncertain.
+
+### Registered result
+
+Lower log loss is better. The difference subtracts M0 from M1. Only the pooled comparison determined the decision.
+
+| Window | Questions | Appearances | M0 | M1 | Difference [95% interval] |
+|---|---:|---:|---:|---:|---:|
+| W_A · 2025 from April 17 | 4 | 2 | .4343 | .3444 | −.0899 [−.1103, −.0286] |
+| W_B · 2026 in the original registry | 86 | 6 | .6123 | .5921 | −.0202 [−.0940, −.0015] |
+| Pooled | 90 | 8 | .6044 | .5811 | −.0233 [−.0929, −.0031] |
+
+The [saved result](https://github.com/umgbhalla/interview-stance-forecasting/blob/main/reports/terminal/result.json) met the prespecified rule because the entire pooled interval was below zero. The 1,000 paired bootstrap draws resampled whole appearances, keeping related answers together. With just eight appearances the interval is coarse, and its upper limit is close to zero. W_B contributed 86 of 90 questions.
+
+The Brier score improved from .2068 to .1988. Ten-bin expected calibration error rose from .0463 to .0923. The model’s probabilities therefore require caution. This absolute error metric cannot tell us the direction of miscalibration. The comparison establishes no advantage over every competing baseline.
+
+### Coverage and measurement limits
+
+Only 10 of 31 registered sources yielded pairs. Thirteen were unreadable and eight lacked a verified pairing. One appearance supplied 127 of 173 paired questions. Of those 173 questions, 62 had no proposed stance and another 21 had no eligible stance. The remaining 90 questions yielded 130 eligible stances. The [coverage ledger](https://github.com/umgbhalla/interview-stance-forecasting/blob/main/reports/terminal/coverage.md) documents these losses. The sample leans toward entertainment interviews and podcasts. None of the ten paired appearances was a hearing. Some caption attribution remains unverified.
+
+The owner accepted a blind five-agent panel in place of a human hand-check for the original comparison. On 50 fresh TRAIN passages the extraction pipeline and panel agreed on stance presence in 48. Sign agreed on 116 of 118 matched claims. Negative precision was 38/41 and recall was 38/45. Only four panel references were neutral. This [model-based validation](https://github.com/umgbhalla/interview-stance-forecasting/blob/main/reports/paths/rolling/fresh-panel.md) cannot detect omissions shared by all coders. Errors in attribution, target or sign can affect both the training labels and measured performance.
+
+### What further analyses showed
+
+- **Wording.** On TRAIN, adding the direction invited by the question, tone and question type gave log loss .5725 versus .5771 for P3. The .0046 gain was smaller than one standard error (.0306). The fitted model estimated a 16.4 percentage-point higher probability for negative versus positive invitations (95% interval 7.8–25.6 points). Only one of 184 otherwise matching groups contained both kinds of invitation. The [framing estimate](https://github.com/umgbhalla/interview-stance-forecasting/blob/main/reports/train/framing/README.md) relies heavily on model assumptions and cannot establish causation.
+- **Consistency.** The cross-year analysis found 959 pairs with the same topic leaf and invitation. Three-way sign agreement was 63.2% versus 62.8% expected from the sign mix. Questions in a category can concern different claims. A genuine same-claim retest ceiling remains unknown.
+- **Further looks at the same outcomes.** The [secondary boosted tree](https://github.com/umgbhalla/interview-stance-forecasting/blob/main/reports/secondary/p7/README.md) scored .5936 and the [exploratory item-response model](https://github.com/umgbhalla/interview-stance-forecasting/blob/main/reports/exploratory/p8/README.md) scored .5910. Both comparisons reused the original later interviews. Neither supplied independent confirmation.
+- **Beyond one person.** A separate Stance Point time split evaluated 225 later person–recording–proposition units for 24 people. A person, proposition and time model had four-class log loss .6328 versus .8372 for a person-specific prior. Every proposition had appeared earlier. An item-only comparison left the size of the personalization benefit uncertain under equal-person weighting. This task used retrospective proposition mappings and a different target. It cannot validate the Affleck coefficients.
+
+### A candidate for replication
+
+A source inventory identified Michael Moore as a candidate for a research replication. His filmmaking and policy interviews overlap with Affleck’s subject areas. The screen found 113 distinct question–answer pairs across 23 dates in nine active years, with 90 pairs outside the busiest date. These are candidate pairs from adjacent named turns. Attribution, replay duplication and source rights need review before use. Eligible stance yield is unknown.
+
+### Related work
+
+[Stance Point](https://getstancepoint.com/data) maps dated statements by named people to shared propositions. The [Supreme Court Forecasting Project](https://wusct.wustl.edu/forecast.php.html) and [Katz and colleagues](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0174698) forecast individual votes from case and historical information. [Mimir](https://huggingface.co/mdonigian/mimir-vote-predictor) incorporates vocal features, while [WWTD-2025](https://huggingface.co/datasets/LightningRodLabs/WWTD-2025) concerns events involving a public figure. [InterviewSim](https://arxiv.org/abs/2602.20294) evaluates simulated interview responses and [Twin-2K-500](https://huggingface.co/datasets/LLM-Digital-Twin/Twin-2K-500) tests later survey responses. Here the unit is a host question to a named interviewee, and the outcome is the sign of an attributed stance in a later interview. This comparison is a bounded review.
+
+### Next confirmation
+
+[W_C](https://github.com/umgbhalla/interview-stance-forecasting/blob/main/reports/prereg/W_C.md) covers interviews after December 12, 2026. The first complete interview date reaching 60 eligible questions closes accrual. The primary comparison remains frozen P3 versus uniform. The prospective addendum specifies two separate secondary tests, the invitation association and whether a calibration fitted only on earlier out-of-fold predictions reduces loss. Neither changes the primary decision. No W_C outcome is reported here.
 
 ## Licence
 
