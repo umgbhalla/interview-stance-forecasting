@@ -96,3 +96,9 @@ def test_state_integrity():
     ):
         with pytest.raises(ValueError):
             verify_state(json.dumps(state | patch), expected)
+
+
+def test_public_id_length_limit():
+    assert len(export(fixture_rows().assign(stance_id="a" * 40))) == 1
+    with pytest.raises(ValueError, match="Invalid ID"):
+        export(fixture_rows().assign(stance_id="a" * 41))

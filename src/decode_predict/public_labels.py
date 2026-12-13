@@ -26,7 +26,7 @@ def project(frame, hosts, bank):
     if not rows.stance_id.is_unique or not rows.sign.isin([-1, 0, 1]).all():
         raise ValueError("Invalid stance or sign")
     for col in IDS:
-        if not rows[col].str.fullmatch(r"[A-Za-z0-9_.:-]{1,80}").all():
+        if not rows[col].str.fullmatch(r"[A-Za-z0-9_.:-]{1,40}").all():
             raise ValueError("Invalid ID")
     if not rows.date.str.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}").all():
         raise ValueError("Invalid date")
@@ -97,6 +97,10 @@ def stage(out, state_path=Path("reports/terminal/p3-state.json")):
         {-1: 224, 0: 15, 1: 431},
     ):
         raise ValueError("Unexpected release cohort")
+    if any(
+        len(str(value)) > 40 for row in rows.itertuples(index=False) for value in row
+    ):
+        raise ValueError("Public CSV field exceeds 40 characters")
     out.mkdir(parents=True, exist_ok=False)
     (out / "p3-state.json").write_bytes(raw)
     rows.to_csv(out / "labels-train.csv", index=False, lineterminator="\n")

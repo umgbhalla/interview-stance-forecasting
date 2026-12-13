@@ -1,4 +1,5 @@
 ---
+license: cc-by-4.0
 language:
 - en
 tags:
@@ -41,4 +42,4 @@ Only 10 of 31 registered sources yielded pairs. Eight appearances contributed el
 
 ## Licence
 
-No redistribution licence has been specified for this draft. No rights to underlying interviews or transcripts are granted.
+This release is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The licence does not cover the underlying interviews or transcripts.
