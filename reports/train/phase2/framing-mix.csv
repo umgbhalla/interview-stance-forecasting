@@ -1,0 +1,68 @@
+field,level,train_n,sealed_n,train_share,sealed_share,cohort
+invites,negative,52,26,0.1498559078,0.1502890173,All coded questions
+invites,neutral,247,114,0.7118155620,0.6589595376,All coded questions
+invites,positive,48,33,0.1383285303,0.1907514451,All coded questions
+tone,hostile,19,2,0.0547550432,0.0115606936,All coded questions
+tone,neutral,263,130,0.7579250720,0.7514450867,All coded questions
+tone,warm,65,41,0.1873198847,0.2369942197,All coded questions
+qtype,opinion,165,64,0.4755043228,0.3699421965,All coded questions
+qtype,story,41,8,0.1181556196,0.0462427746,All coded questions
+qtype,fact,61,11,0.1757925072,0.0635838150,All coded questions
+qtype,none,80,90,0.2305475504,0.5202312139,All coded questions
+joint,negative/hostile/none,2,0,0.0057636888,0.0000000000,All coded questions
+joint,negative/hostile/opinion,13,1,0.0374639769,0.0057803468,All coded questions
+joint,negative/neutral/fact,0,1,0.0000000000,0.0057803468,All coded questions
+joint,negative/neutral/none,1,4,0.0028818444,0.0231213873,All coded questions
+joint,negative/neutral/opinion,29,16,0.0835734870,0.0924855491,All coded questions
+joint,negative/neutral/story,3,1,0.0086455331,0.0057803468,All coded questions
+joint,negative/warm/opinion,4,3,0.0115273775,0.0173410405,All coded questions
+joint,neutral/hostile/none,1,0,0.0028818444,0.0000000000,All coded questions
+joint,neutral/hostile/opinion,3,1,0.0086455331,0.0057803468,All coded questions
+joint,neutral/neutral/fact,52,8,0.1498559078,0.0462427746,All coded questions
+joint,neutral/neutral/none,57,68,0.1642651297,0.3930635838,All coded questions
+joint,neutral/neutral/opinion,84,18,0.2420749280,0.1040462428,All coded questions
+joint,neutral/neutral/story,29,3,0.0835734870,0.0173410405,All coded questions
+joint,neutral/warm/fact,5,1,0.0144092219,0.0057803468,All coded questions
+joint,neutral/warm/none,6,9,0.0172910663,0.0520231214,All coded questions
+joint,neutral/warm/opinion,6,4,0.0172910663,0.0231213873,All coded questions
+joint,neutral/warm/story,4,2,0.0115273775,0.0115606936,All coded questions
+joint,positive/neutral/none,3,0,0.0086455331,0.0000000000,All coded questions
+joint,positive/neutral/opinion,5,10,0.0144092219,0.0578034682,All coded questions
+joint,positive/neutral/story,0,1,0.0000000000,0.0057803468,All coded questions
+joint,positive/warm/fact,4,1,0.0115273775,0.0057803468,All coded questions
+joint,positive/warm/none,10,9,0.0288184438,0.0520231214,All coded questions
+joint,positive/warm/opinion,21,11,0.0605187320,0.0635838150,All coded questions
+joint,positive/warm/story,5,1,0.0144092219,0.0057803468,All coded questions
+invites,negative,51,16,0.1517857143,0.1777777778,Scoring eligible
+invites,neutral,238,56,0.7083333333,0.6222222222,Scoring eligible
+invites,positive,47,18,0.1398809524,0.2000000000,Scoring eligible
+tone,hostile,19,2,0.0565476190,0.0222222222,Scoring eligible
+tone,neutral,253,71,0.7529761905,0.7888888889,Scoring eligible
+tone,warm,64,17,0.1904761905,0.1888888889,Scoring eligible
+qtype,opinion,159,42,0.4732142857,0.4666666667,Scoring eligible
+qtype,story,41,2,0.1220238095,0.0222222222,Scoring eligible
+qtype,fact,57,4,0.1696428571,0.0444444444,Scoring eligible
+qtype,none,79,42,0.2351190476,0.4666666667,Scoring eligible
+joint,negative/hostile/none,2,0,0.0059523810,0.0000000000,Scoring eligible
+joint,negative/hostile/opinion,13,1,0.0386904762,0.0111111111,Scoring eligible
+joint,negative/neutral/fact,0,1,0.0000000000,0.0111111111,Scoring eligible
+joint,negative/neutral/none,1,2,0.0029761905,0.0222222222,Scoring eligible
+joint,negative/neutral/opinion,28,8,0.0833333333,0.0888888889,Scoring eligible
+joint,negative/neutral/story,3,1,0.0089285714,0.0111111111,Scoring eligible
+joint,negative/warm/opinion,4,3,0.0119047619,0.0333333333,Scoring eligible
+joint,neutral/hostile/none,1,0,0.0029761905,0.0000000000,Scoring eligible
+joint,neutral/hostile/opinion,3,1,0.0089285714,0.0111111111,Scoring eligible
+joint,neutral/neutral/fact,48,3,0.1428571429,0.0333333333,Scoring eligible
+joint,neutral/neutral/none,56,35,0.1666666667,0.3888888889,Scoring eligible
+joint,neutral/neutral/opinion,80,13,0.2380952381,0.1444444444,Scoring eligible
+joint,neutral/neutral/story,29,0,0.0863095238,0.0000000000,Scoring eligible
+joint,neutral/warm/fact,5,0,0.0148809524,0.0000000000,Scoring eligible
+joint,neutral/warm/none,6,2,0.0178571429,0.0222222222,Scoring eligible
+joint,neutral/warm/opinion,6,2,0.0178571429,0.0222222222,Scoring eligible
+joint,neutral/warm/story,4,0,0.0119047619,0.0000000000,Scoring eligible
+joint,positive/neutral/none,3,0,0.0089285714,0.0000000000,Scoring eligible
+joint,positive/neutral/opinion,5,8,0.0148809524,0.0888888889,Scoring eligible
+joint,positive/warm/fact,4,0,0.0119047619,0.0000000000,Scoring eligible
+joint,positive/warm/none,10,3,0.0297619048,0.0333333333,Scoring eligible
+joint,positive/warm/opinion,20,6,0.0595238095,0.0666666667,Scoring eligible
+joint,positive/warm/story,5,1,0.0148809524,0.0111111111,Scoring eligible

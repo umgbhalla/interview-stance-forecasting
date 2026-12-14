@@ -1,0 +1,58 @@
+[
+  {
+    "origin": "2011-01-01",
+    "fit_questions": 187,
+    "valid_questions": 39,
+    "valid_appearances": 5,
+    "seen_show_questions": 0,
+    "seen_show_appearances": 0,
+    "max_fit_appearance_questions": 54,
+    "fit_weight": {
+      "Appearance cap": 100.0,
+      "Time decay": 86.33384068341758,
+      "Combined": 50.57235876599155
+    }
+  },
+  {
+    "origin": "2013-01-01",
+    "fit_questions": 226,
+    "valid_questions": 60,
+    "valid_appearances": 8,
+    "seen_show_questions": 31,
+    "seen_show_appearances": 3,
+    "max_fit_appearance_questions": 54,
+    "fit_weight": {
+      "Appearance cap": 137.0,
+      "Time decay": 101.94409789803018,
+      "Combined": 72.90912807424394
+    }
+  },
+  {
+    "origin": "2016-01-01",
+    "fit_questions": 286,
+    "valid_questions": 31,
+    "valid_appearances": 5,
+    "seen_show_questions": 17,
+    "seen_show_appearances": 1,
+    "max_fit_appearance_questions": 54,
+    "fit_weight": {
+      "Appearance cap": 189.0,
+      "Time decay": 113.36361187723244,
+      "Combined": 88.6591793714328
+    }
+  },
+  {
+    "origin": "2019-01-01",
+    "fit_questions": 317,
+    "valid_questions": 19,
+    "valid_appearances": 8,
+    "seen_show_questions": 0,
+    "seen_show_appearances": 0,
+    "max_fit_appearance_questions": 54,
+    "fit_weight": {
+      "Appearance cap": 213.0,
+      "Time decay": 97.51208135548416,
+      "Combined": 75.9348819005076
+    }
+  }
+]
